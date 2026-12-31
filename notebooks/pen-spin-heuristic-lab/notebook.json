@@ -8,7 +8,7 @@
   "inspection": true,
   "defaultFrame": "evolve",
   "theme": {
-    "defaultMode": "light"
+    "defaultMode": "dark"
   },
   "sources": [
     {
