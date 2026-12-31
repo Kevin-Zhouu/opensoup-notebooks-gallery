@@ -1,12 +1,12 @@
 {
   "version": 1,
   "title": "Heuristic Learning Lab: Beating a CNN with 14 Lines of Code",
-  "subtitle": "No neural nets · No gradient descent · Draw digits on Frame 1 · Evolve code on Frame 2 · Race a real pretrained CNN on Frame 3",
-  "summary": "Explore Jiayi Weng's Heuristic Learning paradigm directly on 3,900 real MNIST handwritten digits. Draw any digit on Frame 1 to watch 14 readable lines of code X-ray loops, stroke angles, and wave harmonics in 0.4ms: click any line to ablate it live. Switch to Frame 2 to evolve the code from 2 lines (36%) to 14 lines (97.5%) via discrete program search and 1-shot closed-form Ridge regression with 0% catastrophic forgetting. Then race your heuristic live against OpenSoup's real pretrained 1,210-weight CNN on Frame 3.",
-  "topic": "Heuristic Learning vs. Convolutional Neural Networks: explicit geometric/spectral code, discrete program evolution, closed-form Ridge regression, and head-to-head MNIST evaluation",
+  "subtitle": "Compare a 14-line heuristic model against a trained CNN live, inspect each feature and code line, and see how code improves with zero backprop",
+  "summary": "Draw any handwritten digit on Frame 1 to race 14 readable lines of code against a real 1,210-weight trained CNN on 3,900 MNIST digits. Switch to Frame 2 to trace each feature and line of Python live, or Frame 3 to watch the program grow from 2 lines to 14 lines with zero backpropagation and 0% forgetting.",
+  "topic": "Heuristic Learning vs. Convolutional Neural Networks: hand-written geometric features, direct linear weights, discrete code evolution, and head-to-head MNIST evaluation",
   "trust": "computed",
   "inspection": true,
-  "defaultFrame": "infer",
+  "defaultFrame": "compare",
   "theme": {
     "defaultMode": "light"
   },
@@ -14,172 +14,40 @@
     {
       "title": "Beating Neural Nets with Code (Jiayi Weng / Trinkle23897, Dec 2026)",
       "url": "https://trinkle23897.github.io/beating-neural-nets/",
-      "note": "Demonstrated coding-agent heuristic pipelines (Fisher power normalization + closed-form ridge regression) beating AlexNet on ImageNet-1K without neural nets or gradient descent."
+      "note": "Demonstrated coding-agent heuristic pipelines (square-root normalized features + direct linear solver) beating AlexNet on ImageNet-1K without neural nets or gradient descent."
     },
     {
       "title": "Learning Beyond Gradients (Jiayi Weng / Trinkle23897, May 2026)",
       "url": "https://trinkle23897.github.io/learning-beyond-gradients/",
-      "note": "Foundational essay on Heuristic Learning: optimizing explicit code + regression tests through failure-replay loops to avoid catastrophic forgetting."
+      "note": "Foundational essay on Heuristic Learning: improving explicit code through mistake inspection and regression tests to avoid catastrophic forgetting."
     },
     {
       "title": "The MNIST Database of Handwritten Digits (LeCun, Cortes & Burges)",
       "url": "https://storage.googleapis.com/cvdf-datasets/mnist/",
-      "note": "3,500 real training digits + 400 held-out validation digits packed in OpenSoup Data Pack v1 (OSDS), shared identically with SoupConv-Live CNN."
+      "note": "3,500 real training digits + 400 held-out test digits packed in OpenSoup Data Pack v1 (OSDS), shared identically with the trained CNN."
     }
   ],
   "frameLinks": [
     {
-      "type": "evolves",
-      "from": "evolve",
+      "type": "drills_into",
+      "from": "compare",
       "to": "infer",
-      "label": "live-syncs evolved code & patches"
+      "label": "inspect every feature & code line"
     },
     {
-      "type": "contrasts",
-      "from": "evolve",
-      "to": "compare",
-      "label": "races pretrained 1,210-param CNN"
+      "type": "evolves",
+      "from": "infer",
+      "to": "evolve",
+      "label": "watch the code grow (0 backprop)"
     }
   ],
   "frames": [
     {
-      "id": "infer",
-      "title": "1 · Live Code & X-Ray",
-      "tag": "Inference",
-      "stages": [
-        { "id": "xray", "title": "14-Line Heuristic Code & Visual X-Ray" }
-      ],
-      "heuristicLab": {
-        "id": "heuristic-lab-infer",
-        "sharedId": "heuristic-mnist-v1",
-        "role": "infer",
-        "initialSampleClass": 6,
-        "initialGeneration": 5,
-        "dataPacks": {
-          "dataset": {
-            "format": "opensoup-datapack-v1",
-            "kind": "dataset",
-            "url": "/models/mnist-16x16-q4.osds",
-            "sha256": "f81579a73fba52a864872fe76328fcdbcec0744732cbf4dce6b54b15f095acba",
-            "totalBytes": 503320
-          },
-          "cnnWeights": {
-            "format": "opensoup-datapack-v1",
-            "kind": "tensors",
-            "url": "/models/cnn-mnist-v1.osdp",
-            "sha256": "d966b57652e6c5b3b4876f1ab90db6bfda39bfd185daf5c8f360180a8a7194df",
-            "totalBytes": 5744
-          }
-        }
-      },
-      "steps": [
-        {
-          "stage": "xray",
-          "title": "1. Draw on the 16×16 Pad with Live X-Ray Overlay",
-          "caption": "Draw any digit (or erase 1 pixel from a closed loop of 6 or 8!) and watch the heuristic X-ray react in under 0.5 ms.",
-          "do": [{ "hlFocus": "stage:input" }]
-        },
-        {
-          "stage": "xray",
-          "title": "2. The Entire Model Fits in 14 Clickable Lines of Code",
-          "caption": "Zero hidden layers, zero backprop. Click any code block (Topology, Edge Compass, Spectral DCT, Fisher √-Norm, Shift) to ablate it live.",
-          "do": [{ "hlFocus": "stage:code" }]
-        },
-        {
-          "stage": "xray",
-          "title": "3. Topology X-Ray: Flood-Fill Finds Enclosed Loops Instantly",
-          "caption": "Two lines of flood-fill separate 0 (center loop), 6 (bottom loop), 8 (two loops), and 9 (top loop) without learning a single filter.",
-          "do": [{ "hlFocus": "stage:topology" }]
-        },
-        {
-          "stage": "xray",
-          "title": "4. 4×4 Oriented Edge Compass Replaces Conv1's 160 Epochs",
-          "caption": "Explicit atan2(gy, gx) immediately extracts horizontal, vertical, and diagonal stroke geometry: skipping Conv1 filter birth entirely.",
-          "do": [{ "hlFocus": "stage:hog" }]
-        },
-        {
-          "stage": "xray",
-          "title": "5. Spectral 5×5 DCT Waves & Readable Feature Votes",
-          "caption": "Low-frequency 2D cosine harmonics + closed-form Ridge weights show the exact human-readable reason why the winning digit won.",
-          "do": [{ "hlFocus": "stage:evidence" }]
-        },
-        {
-          "stage": "xray",
-          "title": "6. Closed-Form Prediction (0.4 ms · 0 Backprop)",
-          "caption": "Inspect calibrated 0–9 scores, then jump to Frame 2 to evolve the code from scratch or Frame 3 to race the trained CNN.",
-          "do": [{ "hlFocus": "stage:output" }]
-        }
-      ]
-    },
-    {
-      "id": "evolve",
-      "title": "2 · Evolve & Train",
-      "tag": "Training",
-      "stages": [
-        { "id": "evolve", "title": "Discrete Code Evolution & Zero-Forgetting Patching" }
-      ],
-      "heuristicLab": {
-        "id": "heuristic-lab-evolve",
-        "sharedId": "heuristic-mnist-v1",
-        "role": "evolve",
-        "initialSampleClass": 6,
-        "initialGeneration": 5,
-        "dataPacks": {
-          "dataset": {
-            "format": "opensoup-datapack-v1",
-            "kind": "dataset",
-            "url": "/models/mnist-16x16-q4.osds",
-            "sha256": "f81579a73fba52a864872fe76328fcdbcec0744732cbf4dce6b54b15f095acba",
-            "totalBytes": 503320
-          },
-          "cnnWeights": {
-            "format": "opensoup-datapack-v1",
-            "kind": "tensors",
-            "url": "/models/cnn-mnist-v1.osdp",
-            "sha256": "d966b57652e6c5b3b4876f1ab90db6bfda39bfd185daf5c8f360180a8a7194df",
-            "totalBytes": 5744
-          }
-        }
-      },
-      "steps": [
-        {
-          "stage": "evolve",
-          "title": "1. Gen 0 (2 Lines): Naive Ink Quadrants Only Score ~36%",
-          "caption": "Instead of random float weights, Heuristic Learning starts with minimal explicit code and audits real failure cases.",
-          "do": [{ "hlFocus": "stage:code" }]
-        },
-        {
-          "stage": "evolve",
-          "title": "2. Discrete Code Search Tree (Not 3D Gradient Descent!)",
-          "caption": "Click any generation G0–G5 to inspect accepted code patches climbing accuracy vs. pruned dead-end branches.",
-          "do": [{ "hlFocus": "stage:tree" }]
-        },
-        {
-          "stage": "evolve",
-          "title": "3. Watch Real MNIST Failure Replays Flip from Red ✗ to Green ✓",
-          "caption": "Each 2–3 line code patch cures an entire family of failures: and the 10-class regression suite proves 0% forgetting.",
-          "do": [{ "hlFocus": "stage:replays" }]
-        },
-        {
-          "stage": "evolve",
-          "title": "4. Cross the Pretrained CNN Reference Line in Just 11–14 Lines",
-          "caption": "Drag the Generation Scrubber to watch Accuracy per Line of Code overtake the 94.8% pretrained CNN without a single gradient step.",
-          "do": [{ "hlFocus": "stage:curves" }]
-        },
-        {
-          "stage": "evolve",
-          "title": "5. Teach Your Own Handwriting in 4 ms (0% Catastrophic Forgetting)",
-          "caption": "Switch to Teach Drawing, draw a tricky digit, pick y*, and click + Patch & Refit for an instant rank-1 Cholesky Ridge solve.",
-          "do": [{ "hlFocus": "stage:input" }]
-        }
-      ]
-    },
-    {
       "id": "compare",
-      "title": "3 · vs. Trained CNN",
-      "tag": "Showdown",
+      "title": "1 · Heuristic vs. CNN",
+      "tag": "Compare",
       "stages": [
-        { "id": "arena", "title": "Head-to-Head: 14-Line Heuristic vs. Pretrained 1,210-Weight CNN" }
+        { "id": "arena", "title": "14-Line Heuristic Model vs. Trained 1,210-Weight CNN" }
       ],
       "heuristicLab": {
         "id": "heuristic-lab-compare",
@@ -207,27 +75,153 @@
       "steps": [
         {
           "stage": "arena",
-          "title": "1. One Shared Drawing Pad: Stress-Test Both Paradigms Live",
-          "caption": "Draw any digit or click Shift +2px, + Noise, Thin, or Find Disagreement to feed identical pixels into both engines.",
+          "title": "1. Draw Any Digit on the Pad",
+          "caption": "Draw directly on the 16x16 grid to send the exact same pixels to both models in real time.",
           "do": [{ "hlFocus": "stage:input" }]
         },
         {
           "stage": "arena",
-          "title": "2. Top Lane: 14-Line Heuristic Model (Transparent & 97.5% Val)",
-          "caption": "Inspect live holes, edge compasses, and exact feature votes running with zero neural layers.",
+          "title": "2. Top: 14-Line Heuristic Model (97.3% Accuracy, 0 Epochs)",
+          "caption": "Four readable features and one direct linear layer classify your digit with zero neural layers. Click any feature or line of code to trace it.",
           "do": [{ "hlFocus": "stage:heuristic" }]
         },
         {
           "stage": "arena",
-          "title": "3. Bottom Lane: Real Pretrained SoupConv-Live CNN (94.8% Val)",
-          "caption": "Runs the exact 1,210-parameter Conv1 → Pool1 → Conv2 → Pool2 → FC weights from OpenSoup's CNN Lab on the same pixels.",
+          "title": "3. Bottom: Trained CNN (94.8% Accuracy, 160 Epochs)",
+          "caption": "Runs a real 1,210-parameter Conv1 -> Pool1 -> Conv2 -> Pool2 -> Dense network trained with Adam backpropagation on the same pixels.",
           "do": [{ "hlFocus": "stage:cnn" }]
+        }
+      ]
+    },
+    {
+      "id": "infer",
+      "title": "2 · Feature Playground",
+      "tag": "Interactive",
+      "stages": [
+        { "id": "xray", "title": "Inspect Each Hand-Written Feature & Live Code Line" }
+      ],
+      "heuristicLab": {
+        "id": "heuristic-lab-infer",
+        "sharedId": "heuristic-mnist-v1",
+        "role": "infer",
+        "initialSampleClass": 6,
+        "initialGeneration": 5,
+        "dataPacks": {
+          "dataset": {
+            "format": "opensoup-datapack-v1",
+            "kind": "dataset",
+            "url": "/models/mnist-16x16-q4.osds",
+            "sha256": "f81579a73fba52a864872fe76328fcdbcec0744732cbf4dce6b54b15f095acba",
+            "totalBytes": 503320
+          },
+          "cnnWeights": {
+            "format": "opensoup-datapack-v1",
+            "kind": "tensors",
+            "url": "/models/cnn-mnist-v1.osdp",
+            "sha256": "d966b57652e6c5b3b4876f1ab90db6bfda39bfd185daf5c8f360180a8a7194df",
+            "totalBytes": 5744
+          }
+        }
+      },
+      "steps": [
+        {
+          "stage": "xray",
+          "title": "1. Draw on the 16x16 Pad",
+          "caption": "Draw any digit (try breaking a loop on 6 or 8) and watch all four hand-written features react in under 0.5 ms.",
+          "do": [{ "hlFocus": "stage:input" }]
         },
         {
-          "stage": "arena",
-          "title": "4. First-Principles Scorecard & Honest Tradeoffs",
-          "caption": "Compare real held-out MNIST accuracy, training compute, inspectability, and where each paradigm genuinely wins.",
-          "do": [{ "hlFocus": "stage:scorecard" }]
+          "stage": "xray",
+          "title": "2. Step Through heuristic_digit(X) Line by Line",
+          "caption": "Click any code line or feature card to highlight them together, or toggle any feature switch off to test its impact.",
+          "do": [{ "hlFocus": "stage:code" }]
+        },
+        {
+          "stage": "xray",
+          "title": "3. Loop Detection Replaces Learned Ring Filters",
+          "caption": "Two lines count enclosed loops and vertical position, separating 0 (middle), 6 (bottom), 8 (two loops), and 9 (top).",
+          "do": [{ "hlFocus": "stage:topology" }]
+        },
+        {
+          "stage": "xray",
+          "title": "4. Edge Angles Replace Conv1's 160 Epochs",
+          "caption": "Computing atan2(gy, gx) directly measures stroke directions on a 4x4 grid without training convolutional filters.",
+          "do": [{ "hlFocus": "stage:hog" }]
+        },
+        {
+          "stage": "xray",
+          "title": "5. One-Step Linear Weights & Score Readout",
+          "caption": "A single direct linear solve maps the normalized features straight to 0-9 class scores with zero backpropagation.",
+          "do": [{ "hlFocus": "stage:evidence" }]
+        },
+        {
+          "stage": "xray",
+          "title": "6. Final Prediction (0.4 ms, 0 Backprop)",
+          "caption": "Inspect the winning class score and margin, then open Frame 3 to see how the code improves step by step.",
+          "do": [{ "hlFocus": "stage:output" }]
+        }
+      ]
+    },
+    {
+      "id": "evolve",
+      "title": "3 · How It Learns",
+      "tag": "No Backprop",
+      "stages": [
+        { "id": "evolve", "title": "Improving Code Step by Step Without Backprop" }
+      ],
+      "heuristicLab": {
+        "id": "heuristic-lab-evolve",
+        "sharedId": "heuristic-mnist-v1",
+        "role": "evolve",
+        "initialSampleClass": 6,
+        "initialGeneration": 5,
+        "dataPacks": {
+          "dataset": {
+            "format": "opensoup-datapack-v1",
+            "kind": "dataset",
+            "url": "/models/mnist-16x16-q4.osds",
+            "sha256": "f81579a73fba52a864872fe76328fcdbcec0744732cbf4dce6b54b15f095acba",
+            "totalBytes": 503320
+          },
+          "cnnWeights": {
+            "format": "opensoup-datapack-v1",
+            "kind": "tensors",
+            "url": "/models/cnn-mnist-v1.osdp",
+            "sha256": "d966b57652e6c5b3b4876f1ab90db6bfda39bfd185daf5c8f360180a8a7194df",
+            "totalBytes": 5744
+          }
+        }
+      },
+      "steps": [
+        {
+          "stage": "evolve",
+          "title": "1. Start Simple (v0, 2 Lines): ~36% Accuracy",
+          "caption": "Instead of random weights, Heuristic Learning starts with 2 simple lines of code and inspects real mistakes.",
+          "do": [{ "hlFocus": "stage:code" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "2. Search Over Code Versions (Not Gradient Descent)",
+          "caption": "Click any version v0 to v5 to see accepted code improvements climb accuracy while weaker ideas are discarded.",
+          "do": [{ "hlFocus": "stage:tree" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "3. Watch Real Mistakes Flip From Wrong to Right",
+          "caption": "Each 2 to 3 line addition fixes a whole family of mistakes while per-digit tests confirm 0% forgetting.",
+          "do": [{ "hlFocus": "stage:replays" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "4. Pass the Trained CNN in 14 Lines",
+          "caption": "Drag the Version scrubber to watch accuracy cross the 94.8% trained CNN line with zero gradient steps.",
+          "do": [{ "hlFocus": "stage:curves" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "5. Teach Your Own Handwriting in 4 ms",
+          "caption": "Switch to Teach digit, draw a digit, pick its label, and refit the linear weights instantly with 0% forgetting.",
+          "do": [{ "hlFocus": "stage:input" }]
         }
       ]
     }

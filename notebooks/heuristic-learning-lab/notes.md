@@ -71,7 +71,7 @@ Draw on the `16×16` pad below (or on the big canvas pad to the left). Try drawi
               "type": "actions",
               "items": [
                 { "label": "Heal Ablated Rules", "kind": "dispatch", "target": "healRules", "tone": "accent", "when": "bridge:hasAblations" },
-                { "label": "Compare vs CNN →", "kind": "dispatch", "target": "openFrame", "payload": { "frame": "compare" } }
+                { "label": "Open Feature Playground →", "kind": "dispatch", "target": "openFrame", "payload": { "frame": "infer" } }
               ]
             }
           ]
