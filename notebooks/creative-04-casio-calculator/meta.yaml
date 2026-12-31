@@ -1,0 +1,10 @@
+id: creative-04-casio-calculator
+status: published
+title: "CASIO SOUP-991: Tactile Atomic Keypad & Silicon ALU X-Ray"
+tagline: Custom Canvas2D Hardware Keycaps (spec.templates) · 7-Segment LCD · 8-Bit Ripple-Carry
+  Adder · Function Graph
+description: A pocket scientific calculator whose entire 28-key Dieter Rams hardware keypad is built
+  from custom declarative Canvas2D Atomic Interactive Components (`custom:CasioDigitKey`,
+  `custom:CasioOpKey`, `ui:TactileKey`)—with tactile press physics, true 7-segment LCD, 8-bit
+  Ripple-Carry Full Adder X-ray, and live function graph.
+updatedAt: 2026-12-23T21:30:50.000Z

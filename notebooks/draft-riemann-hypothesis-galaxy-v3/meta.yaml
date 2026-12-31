@@ -1,0 +1,9 @@
+id: draft-riemann-hypothesis-galaxy-v3
+status: published
+title: Riemann Hypothesis — 10,698-Node Lean 4 Proof Galaxy
+tagline: Lossless 200× zoom from 3 kernel axioms & 10 continents down to every Lean 4 lemma + 5
+  interactive instruments
+description: A lossless, Google Maps-style interactive proof galaxy of Levent Alpöge's Lean 4
+  formalization of the Riemann Hypothesis (10,698 declarations, 33,166 skeleton edges, 0 sorry, 3
+  axioms) paired with 5 interactive Zoom-2 mathematical instruments.
+updatedAt: 2026-12-23T18:27:25.000Z

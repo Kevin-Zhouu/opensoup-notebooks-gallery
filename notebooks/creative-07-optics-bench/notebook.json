@@ -1,0 +1,1209 @@
+{
+  "version": 1,
+  "title": "OPTICS BENCH: Live Laser Ray-Tracing, Prism & Total Internal Reflection",
+  "subtitle": "Drag the 2D Laser Puck · 7-Color Cauchy Rainbow Dispersion · Snell’s Law · Critical Angle Snap",
+  "summary": "An interactive darkroom optical table powered by live analytical ray-tracing. Drag the amber laser emitter puck in 2D to shoot white light through a crystal prism (7-wavelength Cauchy rainbow dispersion) or push a glass-to-air beam past its critical angle to snap into Total Internal Reflection.",
+  "topic": "OPTICS BENCH Laser Prism and TIR",
+  "trust": "computed",
+  "theme": {
+    "preset": "midnight",
+    "gridStyle": "none"
+  },
+  "params": [
+    {
+      "id": "mode",
+      "label": "Optical Bench Mode",
+      "type": "choice",
+      "default": "prism",
+      "options": [
+        "prism",
+        "tir"
+      ],
+      "optionLabels": {
+        "prism": "Crystal Prism",
+        "tir": "Glass→Air TIR"
+      }
+    },
+    {
+      "id": "material",
+      "label": "Crystal Medium",
+      "type": "choice",
+      "default": "flint",
+      "options": [
+        "water",
+        "glass",
+        "flint",
+        "diamond"
+      ],
+      "optionLabels": {
+        "water": "Water (1.33)",
+        "glass": "Crown Glass (1.52)",
+        "flint": "Flint Glass (1.75)",
+        "diamond": "Diamond (2.42)"
+      }
+    },
+    {
+      "id": "dispersion",
+      "label": "Chromatic Dispersion",
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 3,
+      "step": 0.2
+    },
+    {
+      "id": "lx",
+      "label": "Laser X",
+      "type": "number",
+      "default": -4.6,
+      "min": -5.6,
+      "max": -0.6,
+      "step": 0.1
+    },
+    {
+      "id": "ly",
+      "label": "Laser Y",
+      "type": "number",
+      "default": -1.1,
+      "min": -3.6,
+      "max": 2.2,
+      "step": 0.1
+    },
+    {
+      "id": "auto_sweep",
+      "label": "Playback Angle Sweep",
+      "type": "boolean",
+      "default": false
+    }
+  ],
+  "stages": [
+    {
+      "id": "sweep",
+      "title": "Angle Sweep"
+    }
+  ],
+  "state": {
+    "dn": [
+      -0.045,
+      -0.028,
+      -0.012,
+      0,
+      0.02,
+      0.042,
+      0.068
+    ],
+    "sweep_deg": 26
+  },
+  "derived": {
+    "n_mat": "material == 'water' ? 1.33 : material == 'glass' ? 1.52 : material == 'flint' ? 1.75 : 2.42",
+    "eff_lx": "auto_sweep ? (-3.8 * sin(sweep_deg * pi / 180)) : clamp(lx, -5.6, -0.5)",
+    "eff_ly": "auto_sweep ? (mode == 'tir' ? (-3.8 * cos(sweep_deg * pi / 180)) : (-2.5 + sweep_deg * 0.055)) : (mode == 'tir' ? min(-0.35, ly) : ly)",
+    "inc_rad": "mode == 'tir' ? atan2(max(0.05, -eff_lx), max(0.05, -eff_ly)) : clamp(abs(atan2(-eff_ly, max(0.3, -1.05 - eff_lx))), 0.05, 1.35)",
+    "inc_deg": "inc_rad * 180 / pi",
+    "prism_tilt": "clamp(atan2(0.0 - eff_ly, max(0.3, -1.05 - eff_lx)), -0.9, 0.9)",
+    "crit_deg": "asin(clamp(1 / n_mat, 0, 1)) * 180 / pi",
+    "sin_ref": "mode == 'tir' ? (n_mat * sin(inc_rad)) : (sin(inc_rad) / n_mat)",
+    "is_tir": "mode == 'tir' && sin_ref >= 0.995 ? 1 : 0",
+    "ref_deg": "is_tir == 1 ? 90 : (asin(clamp(sin_ref, -1, 1)) * 180 / pi)",
+    "spec_rays": "seq(k, 0, 6, mode == 'tir' ? (((n_mat + dn[k] * dispersion) * sin(inc_rad) < 0.995) ? [[0, 0], [5.4 * (n_mat + dn[k] * dispersion) * sin(inc_rad), 5.4 * sqrt(max(0.001, 1 - ((n_mat + dn[k] * dispersion) * sin(inc_rad)) ^ 2))]] : [[0, 0], [5.4 * sin(inc_rad), -5.4 * cos(inc_rad)]]) : ([[-1.05, 0.0], [1.05, clamp(prism_tilt * 0.45 - (n_mat + dn[k] * dispersion - 1.0) * 0.72, -1.5, 1.3)], [5.7, clamp(prism_tilt * 0.45 - (n_mat + dn[k] * dispersion - 1.0) * 0.72 - (n_mat + dn[k] * dispersion - 1.0) * 2.55 - dn[k] * dispersion * 6.5, -3.7, 3.5)]]))",
+    "spec_vis": "seq(k, 0, 6, mode == 'prism' ? 0.95 : (((n_mat + dn[k] * dispersion) * sin(inc_rad) < 0.995) ? 0.95 : 0.0))"
+  },
+  "atoms": [
+    {
+      "id": "optics_bench",
+      "atom": "stack",
+      "layout": "overlay",
+      "children": [
+        {
+          "id": "opt_bg",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 976,
+          "h": 616,
+          "radius": 16,
+          "fill": "#070a10",
+          "stroke": "#1e293b",
+          "strokeWidth": 2
+        },
+        {
+          "id": "opt_hdr",
+          "atom": "text",
+          "format": "mono",
+          "text": "OPTICS BENCH  //  LIVE RAY-TRACING LASER, CAUCHY PRISM & TOTAL INTERNAL REFLECTION",
+          "x": 24,
+          "y": 14,
+          "w": 680,
+          "h": 20,
+          "size": 12.5,
+          "weight": 800,
+          "color": "#f8fafc"
+        },
+        {
+          "id": "opt_badge",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "mode == 'tir' ? (is_tir == 1 ? 'TOTAL INTERNAL REFLECTION!' : 'REFRACTION (GLASS -> AIR)') : 'PRISM CHROMATIC DISPERSION'"
+          },
+          "x": 680,
+          "y": 16,
+          "w": 272,
+          "h": 18,
+          "size": 11,
+          "weight": 800,
+          "align": "right",
+          "color": {
+            "bind": "is_tir == 1 ? '#fbbf24' : '#38bdf8'",
+            "fallback": "#38bdf8"
+          }
+        },
+        {
+          "id": "optics_table",
+          "atom": "space",
+          "coord": "cartesian",
+          "domainX": [
+            -6,
+            6
+          ],
+          "domainY": [
+            -4,
+            4
+          ],
+          "children": [
+            {
+              "id": "glass_slab",
+              "atom": "shape",
+              "kind": "poly",
+              "x": 0,
+              "y": 0,
+              "w": 632,
+              "h": 440,
+              "points": [
+                [
+                  -6,
+                  -4
+                ],
+                [
+                  6,
+                  -4
+                ],
+                [
+                  6,
+                  0
+                ],
+                [
+                  -6,
+                  0
+                ]
+              ],
+              "fill": "#0c243b",
+              "stroke": "#38bdf8",
+              "strokeWidth": 1.8,
+              "opacity": {
+                "bind": "mode == 'tir' ? 0.65 : 0",
+                "fallback": 0.65
+              }
+            },
+            {
+              "id": "glass_prism",
+              "atom": "shape",
+              "kind": "poly",
+              "x": 0,
+              "y": 0,
+              "w": 632,
+              "h": 440,
+              "points": [
+                [
+                  0,
+                  2.6
+                ],
+                [
+                  -2.5,
+                  -1.9
+                ],
+                [
+                  2.5,
+                  -1.9
+                ]
+              ],
+              "fill": "#102a43",
+              "stroke": "#7dd3fc",
+              "strokeWidth": 2.2,
+              "opacity": {
+                "bind": "mode == 'prism' ? 0.72 : 0",
+                "fallback": 0
+              }
+            },
+            {
+              "id": "normal_line",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 632,
+              "h": 440,
+              "points": {
+                "bind": "mode == 'tir' ? [[0, -3.6], [0, 3.6]] : [[-2.6, 1.0], [0.8, -1.0]]"
+              },
+              "stroke": "#64748b",
+              "strokeWidth": 1.4,
+              "dash": [
+                5,
+                5
+              ]
+            },
+            {
+              "id": "incident_beam",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 632,
+              "h": 440,
+              "points": {
+                "bind": "mode == 'tir' ? [[eff_lx, eff_ly], [0, 0]] : [[eff_lx, eff_ly], [-1.05, 0.0]]"
+              },
+              "stroke": "#f8fafc",
+              "strokeWidth": 3.4
+            },
+            {
+              "id": "reflected_beam",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 632,
+              "h": 440,
+              "points": {
+                "bind": "mode == 'tir' ? [[0, 0], [5.4 * sin(inc_rad), -5.4 * cos(inc_rad)]] : [[-1.05, 0.0], [-4.5, -2.5]]"
+              },
+              "stroke": {
+                "bind": "is_tir == 1 ? '#fde047' : '#94a3b8'",
+                "fallback": "#94a3b8"
+              },
+              "strokeWidth": {
+                "bind": "is_tir == 1 ? 4.2 : 1.5",
+                "fallback": 1.5
+              },
+              "opacity": {
+                "bind": "mode == 'tir' ? (is_tir == 1 ? 1 : 0.45) : 0.25",
+                "fallback": 0.45
+              }
+            },
+            {
+              "id": "ray_r",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 632,
+              "h": 440,
+              "points": {
+                "bind": "spec_rays[0]"
+              },
+              "stroke": "#ef4444",
+              "strokeWidth": 2.6,
+              "opacity": {
+                "bind": "spec_vis[0]",
+                "fallback": 1
+              }
+            },
+            {
+              "id": "ray_o",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 632,
+              "h": 440,
+              "points": {
+                "bind": "spec_rays[1]"
+              },
+              "stroke": "#f97316",
+              "strokeWidth": 2.6,
+              "opacity": {
+                "bind": "spec_vis[1]",
+                "fallback": 1
+              }
+            },
+            {
+              "id": "ray_y",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 632,
+              "h": 440,
+              "points": {
+                "bind": "spec_rays[2]"
+              },
+              "stroke": "#facc15",
+              "strokeWidth": 2.6,
+              "opacity": {
+                "bind": "spec_vis[2]",
+                "fallback": 1
+              }
+            },
+            {
+              "id": "ray_g",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 632,
+              "h": 440,
+              "points": {
+                "bind": "spec_rays[3]"
+              },
+              "stroke": "#22c55e",
+              "strokeWidth": 2.6,
+              "opacity": {
+                "bind": "spec_vis[3]",
+                "fallback": 1
+              }
+            },
+            {
+              "id": "ray_c",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 632,
+              "h": 440,
+              "points": {
+                "bind": "spec_rays[4]"
+              },
+              "stroke": "#06b6d4",
+              "strokeWidth": 2.6,
+              "opacity": {
+                "bind": "spec_vis[4]",
+                "fallback": 1
+              }
+            },
+            {
+              "id": "ray_b",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 632,
+              "h": 440,
+              "points": {
+                "bind": "spec_rays[5]"
+              },
+              "stroke": "#3b82f6",
+              "strokeWidth": 2.6,
+              "opacity": {
+                "bind": "spec_vis[5]",
+                "fallback": 1
+              }
+            },
+            {
+              "id": "ray_v",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 632,
+              "h": 440,
+              "points": {
+                "bind": "spec_rays[6]"
+              },
+              "stroke": "#a855f7",
+              "strokeWidth": 2.6,
+              "opacity": {
+                "bind": "spec_vis[6]",
+                "fallback": 1
+              }
+            },
+            {
+              "id": "laser_handle",
+              "atom": "control",
+              "kind": "handle",
+              "bindX": "lx",
+              "bindY": "ly",
+              "label": "DRAG LASER",
+              "constraint": "bounds"
+            }
+          ],
+          "x": 24,
+          "y": 48,
+          "w": 632,
+          "h": 440,
+          "showGrid": true,
+          "showAxes": false,
+          "gridStep": 1,
+          "bg": "#04060a",
+          "border": "#1e293b",
+          "radius": 12
+        },
+        {
+          "id": "optics_hud",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "oh_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 284,
+              "h": 440,
+              "radius": 12,
+              "fill": "#0d131f",
+              "stroke": "#1e293b",
+              "strokeWidth": 1.4
+            },
+            {
+              "id": "oh_hdr",
+              "atom": "text",
+              "format": "mono",
+              "text": "SNELL’S LAW TELEMETRY",
+              "x": 16,
+              "y": 14,
+              "w": 252,
+              "h": 16,
+              "size": 10.5,
+              "weight": 800,
+              "color": "#38bdf8"
+            },
+            {
+              "id": "oh_eq",
+              "atom": "text",
+              "format": "tex",
+              "text": "n_1 \\sin\\theta_1 = n_2 \\sin\\theta_2",
+              "x": 16,
+              "y": 38,
+              "w": 252,
+              "h": 30,
+              "size": 16
+            },
+            {
+              "id": "oh_box1",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 16,
+              "y": 80,
+              "w": 252,
+              "h": 94,
+              "radius": 8,
+              "fill": "#111827",
+              "stroke": "#1f2937",
+              "strokeWidth": 1
+            },
+            {
+              "id": "oh_mat",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'MEDIUM: ' + upper(material) + '  (n = ' + fixed(n_mat, 2) + ')'"
+              },
+              "x": 26,
+              "y": 90,
+              "w": 232,
+              "h": 16,
+              "size": 11,
+              "weight": 700,
+              "color": "#7dd3fc"
+            },
+            {
+              "id": "oh_t1",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'Incident Angle θ1 = ' + fixed(inc_deg, 1) + '°'"
+              },
+              "x": 26,
+              "y": 112,
+              "w": 232,
+              "h": 16,
+              "size": 11.5,
+              "weight": 700,
+              "color": "#f8fafc"
+            },
+            {
+              "id": "oh_tc",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'Critical Angle θc = ' + fixed(crit_deg, 1) + '°'"
+              },
+              "x": 26,
+              "y": 134,
+              "w": 232,
+              "h": 16,
+              "size": 11.5,
+              "weight": 700,
+              "color": "#fbbf24"
+            },
+            {
+              "id": "oh_t2",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "is_tir == 1 ? 'Refracted θ2 = NONE (TIR!)' : ('Refracted θ2 = ' + fixed(ref_deg, 1) + '°')"
+              },
+              "x": 26,
+              "y": 154,
+              "w": 232,
+              "h": 16,
+              "size": 11,
+              "weight": 700,
+              "color": {
+                "bind": "is_tir == 1 ? '#fde047' : '#34d399'",
+                "fallback": "#34d399"
+              }
+            },
+            {
+              "id": "oh_bar_l",
+              "atom": "text",
+              "format": "mono",
+              "text": "CRITICAL ANGLE METER (θ1 / θc)",
+              "x": 16,
+              "y": 188,
+              "w": 252,
+              "h": 14,
+              "size": 9.5,
+              "weight": 700,
+              "color": "#94a3b8"
+            },
+            {
+              "id": "oh_bar_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 16,
+              "y": 206,
+              "w": 252,
+              "h": 16,
+              "radius": 8,
+              "fill": "#1e293b"
+            },
+            {
+              "id": "oh_bar_fill",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 16,
+              "y": 206,
+              "w": {
+                "bind": "clamp((inc_deg / max(1, crit_deg)) * 180, 8, 252)",
+                "fallback": 80
+              },
+              "h": 16,
+              "radius": 8,
+              "fill": {
+                "bind": "is_tir == 1 ? '#f59e0b' : '#22c55e'",
+                "fallback": "#22c55e"
+              }
+            },
+            {
+              "id": "oh_bar_tick",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 196,
+              "y": 202,
+              "w": 2.5,
+              "h": 24,
+              "fill": "#f8fafc"
+            },
+            {
+              "id": "oh_spec",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 16,
+              "y": 238,
+              "w": 252,
+              "h": 184,
+              "radius": 8,
+              "fill": "#0a0f18",
+              "stroke": "#1e293b",
+              "strokeWidth": 1
+            },
+            {
+              "id": "oh_sp_h",
+              "atom": "text",
+              "format": "mono",
+              "text": "CAUCHY DISPERSION n(λ)",
+              "x": 26,
+              "y": 248,
+              "w": 232,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "color": "#c084fc"
+            },
+            {
+              "id": "sw_r",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 26,
+              "y": 270,
+              "w": 14,
+              "h": 12,
+              "radius": 3,
+              "fill": "#ef4444"
+            },
+            {
+              "id": "sn_r",
+              "atom": "text",
+              "format": "mono",
+              "text": "Red 650nm",
+              "x": 48,
+              "y": 270,
+              "w": 118,
+              "h": 14,
+              "size": 10,
+              "weight": 600,
+              "color": "#cbd5e1"
+            },
+            {
+              "id": "sv_r",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'n=' + fixed(n_mat + -0.045 * dispersion, 3)"
+              },
+              "x": 164,
+              "y": 270,
+              "w": 94,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "right",
+              "color": "#ef4444"
+            },
+            {
+              "id": "sw_o",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 26,
+              "y": 290,
+              "w": 14,
+              "h": 12,
+              "radius": 3,
+              "fill": "#f97316"
+            },
+            {
+              "id": "sn_o",
+              "atom": "text",
+              "format": "mono",
+              "text": "Orange 600nm",
+              "x": 48,
+              "y": 290,
+              "w": 118,
+              "h": 14,
+              "size": 10,
+              "weight": 600,
+              "color": "#cbd5e1"
+            },
+            {
+              "id": "sv_o",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'n=' + fixed(n_mat + -0.028 * dispersion, 3)"
+              },
+              "x": 164,
+              "y": 290,
+              "w": 94,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "right",
+              "color": "#f97316"
+            },
+            {
+              "id": "sw_y",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 26,
+              "y": 310,
+              "w": 14,
+              "h": 12,
+              "radius": 3,
+              "fill": "#facc15"
+            },
+            {
+              "id": "sn_y",
+              "atom": "text",
+              "format": "mono",
+              "text": "Yellow 580nm",
+              "x": 48,
+              "y": 310,
+              "w": 118,
+              "h": 14,
+              "size": 10,
+              "weight": 600,
+              "color": "#cbd5e1"
+            },
+            {
+              "id": "sv_y",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'n=' + fixed(n_mat + -0.012 * dispersion, 3)"
+              },
+              "x": 164,
+              "y": 310,
+              "w": 94,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "right",
+              "color": "#facc15"
+            },
+            {
+              "id": "sw_g",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 26,
+              "y": 330,
+              "w": 14,
+              "h": 12,
+              "radius": 3,
+              "fill": "#22c55e"
+            },
+            {
+              "id": "sn_g",
+              "atom": "text",
+              "format": "mono",
+              "text": "Green 530nm",
+              "x": 48,
+              "y": 330,
+              "w": 118,
+              "h": 14,
+              "size": 10,
+              "weight": 600,
+              "color": "#cbd5e1"
+            },
+            {
+              "id": "sv_g",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'n=' + fixed(n_mat + 0 * dispersion, 3)"
+              },
+              "x": 164,
+              "y": 330,
+              "w": 94,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "right",
+              "color": "#22c55e"
+            },
+            {
+              "id": "sw_c",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 26,
+              "y": 350,
+              "w": 14,
+              "h": 12,
+              "radius": 3,
+              "fill": "#06b6d4"
+            },
+            {
+              "id": "sn_c",
+              "atom": "text",
+              "format": "mono",
+              "text": "Cyan 490nm",
+              "x": 48,
+              "y": 350,
+              "w": 118,
+              "h": 14,
+              "size": 10,
+              "weight": 600,
+              "color": "#cbd5e1"
+            },
+            {
+              "id": "sv_c",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'n=' + fixed(n_mat + 0.02 * dispersion, 3)"
+              },
+              "x": 164,
+              "y": 350,
+              "w": 94,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "right",
+              "color": "#06b6d4"
+            },
+            {
+              "id": "sw_b",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 26,
+              "y": 370,
+              "w": 14,
+              "h": 12,
+              "radius": 3,
+              "fill": "#3b82f6"
+            },
+            {
+              "id": "sn_b",
+              "atom": "text",
+              "format": "mono",
+              "text": "Blue 450nm",
+              "x": 48,
+              "y": 370,
+              "w": 118,
+              "h": 14,
+              "size": 10,
+              "weight": 600,
+              "color": "#cbd5e1"
+            },
+            {
+              "id": "sv_b",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'n=' + fixed(n_mat + 0.042 * dispersion, 3)"
+              },
+              "x": 164,
+              "y": 370,
+              "w": 94,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "right",
+              "color": "#3b82f6"
+            },
+            {
+              "id": "sw_v",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 26,
+              "y": 390,
+              "w": 14,
+              "h": 12,
+              "radius": 3,
+              "fill": "#a855f7"
+            },
+            {
+              "id": "sn_v",
+              "atom": "text",
+              "format": "mono",
+              "text": "Violet 400nm",
+              "x": 48,
+              "y": 390,
+              "w": 118,
+              "h": 14,
+              "size": 10,
+              "weight": 600,
+              "color": "#cbd5e1"
+            },
+            {
+              "id": "sv_v",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'n=' + fixed(n_mat + 0.068 * dispersion, 3)"
+              },
+              "x": 164,
+              "y": 390,
+              "w": 94,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "right",
+              "color": "#a855f7"
+            }
+          ],
+          "x": 668,
+          "y": 48,
+          "w": 284,
+          "h": 440
+        },
+        {
+          "id": "oc_bg",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 24,
+          "y": 500,
+          "w": 928,
+          "h": 100,
+          "radius": 12,
+          "fill": "#111827",
+          "stroke": "#1f2937",
+          "strokeWidth": 1.2
+        },
+        {
+          "id": "oc_tip",
+          "atom": "text",
+          "format": "mono",
+          "text": "DRAG THE AMBER LASER PUCK ON THE OPTICAL TABLE  ·  OR CHANGE MATERIAL & DISPERSION LIVE",
+          "x": 40,
+          "y": 510,
+          "w": 880,
+          "h": 14,
+          "size": 10,
+          "weight": 700,
+          "color": "#38bdf8"
+        },
+        {
+          "id": "c_omode",
+          "atom": "control",
+          "kind": "choice",
+          "x": 40,
+          "y": 530,
+          "w": 210,
+          "h": 30,
+          "param": "mode",
+          "options": [
+            "prism",
+            "tir"
+          ]
+        },
+        {
+          "id": "c_mat",
+          "atom": "control",
+          "kind": "choice",
+          "x": 264,
+          "y": 530,
+          "w": 316,
+          "h": 30,
+          "param": "material",
+          "options": [
+            "water",
+            "glass",
+            "flint",
+            "diamond"
+          ]
+        },
+        {
+          "id": "c_disp",
+          "atom": "control",
+          "kind": "slider",
+          "x": 594,
+          "y": 530,
+          "w": 232,
+          "h": 30,
+          "param": "dispersion",
+          "label": "Dispersion",
+          "min": 0,
+          "max": 3,
+          "step": 0.2
+        },
+        {
+          "id": "c_sweep",
+          "atom": "control",
+          "kind": "toggle",
+          "x": 838,
+          "y": 531,
+          "w": 102,
+          "h": 28,
+          "param": "auto_sweep",
+          "label": "Sweep"
+        },
+        {
+          "id": "b_prism",
+          "atom": "control",
+          "kind": "button",
+          "x": 40,
+          "y": 566,
+          "w": 210,
+          "h": 26,
+          "label": "Dark Side Rainbow Prism",
+          "onClick": {
+            "mode": "prism",
+            "material": "flint",
+            "dispersion": 2.2,
+            "lx": -4.6,
+            "ly": -1.1,
+            "auto_sweep": false
+          }
+        },
+        {
+          "id": "b_tir1",
+          "atom": "control",
+          "kind": "button",
+          "x": 262,
+          "y": 566,
+          "w": 210,
+          "h": 26,
+          "label": "Glass TIR (48° > 41.1°)",
+          "onClick": {
+            "mode": "tir",
+            "material": "glass",
+            "dispersion": 1.4,
+            "lx": -3.4,
+            "ly": -3,
+            "auto_sweep": false
+          }
+        },
+        {
+          "id": "b_diam",
+          "atom": "control",
+          "kind": "button",
+          "x": 484,
+          "y": 566,
+          "w": 224,
+          "h": 26,
+          "label": "Diamond Sparkle (θc = 24.4°)",
+          "onClick": {
+            "mode": "tir",
+            "material": "diamond",
+            "dispersion": 2.4,
+            "lx": -2,
+            "ly": -3.2,
+            "auto_sweep": false
+          }
+        },
+        {
+          "id": "b_water",
+          "atom": "control",
+          "kind": "button",
+          "x": 720,
+          "y": 566,
+          "w": 220,
+          "h": 26,
+          "label": "Water Refraction (28°)",
+          "onClick": {
+            "mode": "tir",
+            "material": "water",
+            "dispersion": 1.2,
+            "lx": -1.8,
+            "ly": -3.4,
+            "auto_sweep": false
+          }
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "w": 976,
+      "h": 616
+    }
+  ],
+  "steps": [
+    {
+      "stage": "sweep",
+      "title": "Steep Incidence (14°): Clean Refraction",
+      "explain": "Incident angle θ1 = {{fixed(inc_deg, 1)}}° vs Critical Angle θc = {{fixed(crit_deg, 1)}}° for {{material}} (n = {{fixed(n_mat, 2)}}).",
+      "watch": "Almost straight up—light enters air with minimal bending.",
+      "do": [
+        {
+          "let": {
+            "sweep_deg": 14
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "sweep",
+      "title": "Medium Angle (26°): Chromatic Split Emerges",
+      "explain": "Incident angle θ1 = {{fixed(inc_deg, 1)}}° vs Critical Angle θc = {{fixed(crit_deg, 1)}}° for {{material}} (n = {{fixed(n_mat, 2)}}).",
+      "watch": "Violet bends noticeably further toward the horizon than Red.",
+      "do": [
+        {
+          "let": {
+            "sweep_deg": 26
+          },
+          "tween": "sweep"
+        }
+      ]
+    },
+    {
+      "stage": "sweep",
+      "title": "Approaching Critical Angle (36°)",
+      "explain": "Incident angle θ1 = {{fixed(inc_deg, 1)}}° vs Critical Angle θc = {{fixed(crit_deg, 1)}}° for {{material}} (n = {{fixed(n_mat, 2)}}).",
+      "watch": "Watch the violet ray flatten out almost parallel to the glass surface!",
+      "do": [
+        {
+          "let": {
+            "sweep_deg": 36
+          },
+          "tween": "sweep"
+        }
+      ]
+    },
+    {
+      "stage": "sweep",
+      "title": "Critical Threshold (~41.5°): Spectrum Grazing!",
+      "explain": "Incident angle θ1 = {{fixed(inc_deg, 1)}}° vs Critical Angle θc = {{fixed(crit_deg, 1)}}° for {{material}} (n = {{fixed(n_mat, 2)}}).",
+      "watch": "Shorter wavelengths hit Total Internal Reflection first while Red still escapes!",
+      "do": [
+        {
+          "let": {
+            "sweep_deg": 41.5
+          },
+          "tween": "sweep"
+        }
+      ]
+    },
+    {
+      "stage": "sweep",
+      "title": "Past Critical Angle (52°): Total Internal Reflection!",
+      "explain": "Incident angle θ1 = {{fixed(inc_deg, 1)}}° vs Critical Angle θc = {{fixed(crit_deg, 1)}}° for {{material}} (n = {{fixed(n_mat, 2)}}).",
+      "watch": "100% of the laser snaps into blazing gold internal reflection—zero light escapes into air!",
+      "do": [
+        {
+          "let": {
+            "sweep_deg": 52
+          },
+          "tween": "sweep"
+        }
+      ]
+    },
+    {
+      "stage": "sweep",
+      "title": "Grazing Fiber-Optic Bounce (64°)",
+      "explain": "Incident angle θ1 = {{fixed(inc_deg, 1)}}° vs Critical Angle θc = {{fixed(crit_deg, 1)}}° for {{material}} (n = {{fixed(n_mat, 2)}}).",
+      "watch": "This exact phenomenon traps light inside fiber-optic cables across oceans.",
+      "do": [
+        {
+          "let": {
+            "sweep_deg": 64
+          },
+          "tween": "sweep"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "prism_rainbow",
+      "title": "Crystal Prism Rainbow",
+      "description": "White laser enters a Flint Glass prism and splits into 7 Cauchy-dispersed rainbow rays.",
+      "params": {
+        "mode": "prism",
+        "material": "flint",
+        "dispersion": 2,
+        "lx": -4.6,
+        "ly": -1.1,
+        "auto_sweep": false
+      }
+    },
+    {
+      "id": "tir_sweep",
+      "title": "Sweep Across Critical Angle (TIR)",
+      "description": "Press Play to watch the laser sweep smoothly from 14° past 41.1° into Total Internal Reflection.",
+      "params": {
+        "mode": "tir",
+        "material": "glass",
+        "dispersion": 1.5,
+        "auto_sweep": true
+      }
+    },
+    {
+      "id": "diamond",
+      "title": "Why Diamonds Sparkle (n = 2.42)",
+      "description": "Diamond’s tiny 24.4° critical angle traps nearly all internal light, reflecting it back out as fire!",
+      "params": {
+        "mode": "tir",
+        "material": "diamond",
+        "dispersion": 2.4,
+        "lx": -2,
+        "ly": -3.2,
+        "auto_sweep": false
+      }
+    }
+  ],
+  "markdown": "# OPTICS BENCH: Live Laser Ray-Tracing & Prism Lab\n\nDrag the **amber `DRAG LASER` puck** directly on the optical table to aim a real Snell’s Law ray-tracer at 60fps.\n\n## Things to Discover\n- **Crystal Prism Mode:** Watch white light refract twice through Flint Glass and fan into 7 wavelengths (`650nm Red` → `400nm Violet`) via Cauchy dispersion `n(λ)`.\n- **Glass → Air TIR Mode:** Slowly drag the laser handle sideways to increase `θ₁`. The moment `θ₁` crosses the Critical Angle `θc = arcsin(1/n)`, the refracted rainbow **snaps off** and 100% of the beam locks into blazing gold **Total Internal Reflection**—the exact principle behind fiber optics and diamond brilliance!\n"
+}

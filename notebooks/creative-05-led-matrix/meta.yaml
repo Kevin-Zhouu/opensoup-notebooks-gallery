@@ -1,0 +1,8 @@
+id: creative-05-led-matrix
+status: published
+title: "SOUP-LED 24×12: Typeable RGB Billboard & Atomic Game of Life Pad"
+tagline: 288 Live RGB LEDs · Type Any 5×7 Marquee · Canvas2D ui:PixelPad (localState) · ui:RotaryKnob
+description: A 24×12 (288-pixel) hardware RGB LED dot-matrix wall combining an inline text box (live
+  5×7 bitmap font encoder) with declarative Canvas2D Atomic Interactive Components (`ui:PixelPad`
+  using scoped `localState.brush` and `ui:RotaryKnob`).
+updatedAt: 2026-12-23T21:30:50.000Z

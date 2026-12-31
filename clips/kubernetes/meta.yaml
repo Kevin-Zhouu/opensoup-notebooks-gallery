@@ -1,0 +1,21 @@
+id: kubernetes
+status: published
+title: Kubernetes
+shortTitle: Kubernetes
+recordings:
+  hero:
+    label: Kubernetes
+    durationSec: 6
+    width: 960
+    height: 600
+    caption: Animate control-plane reconciliation from kubectl through apiserver, etcd, scheduler, and pod.
+    alt: Real-rendered OpenSoup systems diagram animating a Kubernetes Deployment from kubectl through
+      kube-apiserver, etcd, scheduler, kubelet, and running pod
+    light:
+      poster: ./poster-light.webp
+      mp4: r2://v1/media/kubernetes/hero-light-4d940e0c1a63.mp4
+      webm: r2://v1/media/kubernetes/hero-light-0a2b7804f9a2.webm
+    dark:
+      poster: ./poster-dark.webp
+      mp4: r2://v1/media/kubernetes/hero-dark-c946670ae74d.mp4
+      webm: r2://v1/media/kubernetes/hero-dark-c2198a533f21.webm

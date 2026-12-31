@@ -1,0 +1,934 @@
+{
+  "version": 1,
+  "title": "46 Chromosomes in One White Blood Cell",
+  "subtitle": "One zoom from a white blood cell to the letters of its DNA",
+  "summary": "The violet blob in a white blood cell is 46 separate chromosomes, packed side by side. Move closer and each one turns out to be a single folded thread, where machines read, copy and loop the DNA.",
+  "topic": "How 46 chromosomes fill the nucleus of a white blood cell, and what works on their DNA",
+  "trust": "computed",
+  "theme": {
+    "defaultMode": "dark",
+    "gridStyle": "none",
+    "frameBorder": "transparent",
+    "frameBg": "#0E1111"
+  },
+  "sources": [
+    {
+      "title": "Keenan et al. (2021), Chromosomes distribute randomly to, but not within, human neutrophil nuclear lobes, iScience 24",
+      "url": "https://doi.org/10.1016/j.isci.2021.102161",
+      "note": "Which lobe a chromosome is in is random. Its distance from the edge depends on its length."
+    },
+    {
+      "title": "Ou et al. (2017), ChromEMT: Visualizing 3D chromatin structure and compaction in interphase and mitotic cells, Science 357",
+      "url": "https://doi.org/10.1126/science.aag0025",
+      "note": "Chromatin is a disordered chain 5 to 24 nm wide that fills 12 to 52 percent of the space."
+    },
+    {
+      "title": "H\u00fcbner et al. (2015), Remodeling of nuclear landscapes during human myelopoietic cell differentiation, Epigenetics and Chromatin 8",
+      "url": "https://doi.org/10.1186/s13072-015-0038-0",
+      "note": "In human granulocytes, dense chromatin lines the envelope and leaves channels at the pores."
+    },
+    {
+      "title": "Tachiwana et al. (2010), Structural basis of instability of the nucleosome containing a testis-specific histone variant, human H3T, PNAS 107",
+      "url": "https://www.rcsb.org/structure/3AFA",
+      "note": "Shape of the human nucleosome, PDB entry 3AFA."
+    },
+    {
+      "title": "Jones et al. (2021), Structure of a human replisome shows the organisation and interactions of a DNA replication machine, EMBO J 40",
+      "url": "https://www.rcsb.org/structure/7PFO",
+      "note": "Shape of the machine that opens and copies DNA, PDB entry 7PFO."
+    },
+    {
+      "title": "He et al. (2016), Near-atomic resolution visualization of human transcription promoter opening, Nature 533",
+      "url": "https://www.rcsb.org/structure/5IYD",
+      "note": "Shape of the enzyme that reads genes, PDB entry 5IYD."
+    },
+    {
+      "title": "Shi et al. (2020), Cryo-EM structure of the human cohesin-NIPBL-DNA complex, Science 368",
+      "url": "https://www.rcsb.org/structure/6WG3",
+      "note": "Shape of the ring that pulls DNA into loops, PDB entry 6WG3."
+    },
+    {
+      "title": "Harrison et al. (2024), Ensembl 2024, Nucleic Acids Research 52",
+      "url": "https://www.ensembl.org/Homo_sapiens/Info/Index",
+      "note": "Name, place and direction of about 20,000 human genes, release 116, GRCh38."
+    },
+    {
+      "title": "Human Protein Atlas, RNA in immune cells of human blood",
+      "url": "https://www.proteinatlas.org/humanproteome/immune+cell",
+      "note": "Which genes a neutrophil uses, and how much. CC BY-SA 4.0."
+    },
+    {
+      "title": "Chen et al. (2021), Structures of the human Mediator and Mediator-bound preinitiation complex, Science 372",
+      "url": "https://www.rcsb.org/structure/7ENC",
+      "note": "Shape of the machine at the start of a gene, PDB entry 7ENC, human parts only."
+    },
+    {
+      "title": "Mosalaganti et al. (2022), AI-based structure prediction empowers integrative structural analysis of human nuclear pores, Science 376",
+      "url": "https://www.rcsb.org/structure/7R5K",
+      "note": "Shape of the gates in the wall of the nucleus, PDB entry 7R5K."
+    },
+    {
+      "title": "Chen et al. (2021), Structural basis of long-range to short-range synaptic transition in NHEJ, Nature 593",
+      "url": "https://www.rcsb.org/structure/7LSY",
+      "note": "Shape of the proteins that hold and weld a broken strand, PDB entry 7LSY."
+    },
+    {
+      "title": "He et al. (2020), Structure of nucleosome-bound human BAF complex, Science 367",
+      "url": "https://www.rcsb.org/structure/6LTJ",
+      "note": "Shape of the motor that slides beads, PDB entry 6LTJ, its human parts only."
+    },
+    {
+      "title": "Mihardja et al. (2006), Effect of force on mononucleosomal dynamics, PNAS 103",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1635095",
+      "note": "Force and length at which DNA comes off a bead: 3 pN and 21 nm, then 8 to 9 pN and 22 nm."
+    },
+    {
+      "title": "Rief et al. (1999), Sequence-dependent mechanics of single DNA molecules, Nature Structural Biology 6",
+      "url": "https://www.nature.com/articles/nsb0499_346",
+      "note": "Force that parts letter pairs: about 9 pN for A with T, about 20 pN for G with C."
+    },
+    {
+      "title": "Galburt et al. (2007), Backtracking determines the force sensitivity of RNAP II in a factor-dependent manner, Nature 446",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17361130/",
+      "note": "The enzyme that reads genes stalls at about 7.5 pN. Measured in yeast."
+    },
+    {
+      "title": "Zhang et al. (2006), DNA translocation and loop formation mechanism of chromatin remodeling by SWI/SNF and RSC, Molecular Cell 24",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17188033/",
+      "note": "Machines of the family that slides beads pull about 13 letter pairs a second, with up to 12 pN. Measured in yeast."
+    },
+    {
+      "title": "Gruenwald and Singer (2010), In vivo imaging of labelled endogenous beta-actin mRNA during nucleocytoplasmic transport, Nature 467",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3005609",
+      "note": "An RNA takes about 0.2 seconds to pass a pore."
+    },
+    {
+      "title": "Badie et al. (1995), Induction and rejoining of DNA double-strand breaks and interphase chromosome breaks after exposure to X rays, Radiation Research 144",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/7568768/",
+      "note": "A day after they were made, almost no breaks are left in normal human fibroblasts."
+    }
+  ],
+  "stages": [
+    {
+      "id": "cell",
+      "title": "The nucleus"
+    },
+    {
+      "id": "thread",
+      "title": "The thread"
+    },
+    {
+      "id": "work",
+      "title": "DNA at work"
+    },
+    {
+      "id": "wall",
+      "title": "The wall"
+    },
+    {
+      "id": "genes",
+      "title": "The genes"
+    },
+    {
+      "id": "code",
+      "title": "The letters"
+    }
+  ],
+  "tensorGraph": {
+    "id": "cell-clock",
+    "autoplay": true,
+    "checkpointInterval": 36000,
+    "tensors": {
+      "clock_x": {
+        "kind": "gaussian",
+        "shape": [
+          4,
+          4
+        ],
+        "cx": 0.5,
+        "cy": 0.5,
+        "sigma": 0.6,
+        "amplitude": 1.0
+      },
+      "clock_y": {
+        "kind": "literal",
+        "shape": [
+          4,
+          4
+        ],
+        "data": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "ops": [
+      {
+        "op": "binary",
+        "fn": "mul",
+        "a": "clock_x",
+        "b": 0.992546152,
+        "out": "xc"
+      },
+      {
+        "op": "binary",
+        "fn": "mul",
+        "a": "clock_y",
+        "b": 0.121869343,
+        "out": "ys"
+      },
+      {
+        "op": "binary",
+        "fn": "sub",
+        "a": "xc",
+        "b": "ys",
+        "out": "x_raw"
+      },
+      {
+        "op": "binary",
+        "fn": "mul",
+        "a": "clock_x",
+        "b": 0.121869343,
+        "out": "xs"
+      },
+      {
+        "op": "binary",
+        "fn": "mul",
+        "a": "clock_y",
+        "b": 0.992546152,
+        "out": "yc"
+      },
+      {
+        "op": "binary",
+        "fn": "add",
+        "a": "xs",
+        "b": "yc",
+        "out": "y_raw"
+      },
+      {
+        "op": "unary",
+        "fn": "clamp",
+        "in": "x_raw",
+        "min": -1.0,
+        "max": 1.0,
+        "out": "x_next"
+      },
+      {
+        "op": "unary",
+        "fn": "clamp",
+        "in": "y_raw",
+        "min": -1.0,
+        "max": 1.0,
+        "out": "y_next"
+      }
+    ],
+    "feedback": [
+      {
+        "from": "x_next",
+        "to": "clock_x"
+      },
+      {
+        "from": "y_next",
+        "to": "clock_y"
+      }
+    ],
+    "views": []
+  },
+  "scaleField": {
+    "rootNodeId": "white_cell",
+    "initialPose": {
+      "nodeId": "white_cell",
+      "fovMeters": 1.6000000000000003e-05,
+      "localOffsetMeters": [
+        2.2e-06,
+        -8.000000000000001e-07
+      ]
+    },
+    "nodes": [
+      {
+        "id": "white_cell",
+        "title": "White Blood Cell",
+        "subtitle": "Measured sizes. Positions, folding and colors are generated",
+        "archetype": "topological-polymer-field",
+        "rendererPluginId": "opus-cell-gene",
+        "instrumentMode": "Optical Epi-Microscopy",
+        "provenance": "STATISTICAL MATERIAL MODEL",
+        "fovRangeMeters": [
+          2.0000000000000003e-06,
+          2.4e-05
+        ],
+        "navigation": "planar",
+        "envContext": {
+          "materialClass": "nucleated-cell",
+          "baseRgb": [
+            0.93,
+            0.82,
+            0.75
+          ]
+        },
+        "tuningParams": {
+          "blur": {
+            "label": "Lens blur",
+            "default": 1.0,
+            "min": 0.0,
+            "max": 2.0,
+            "step": 0.05
+          },
+          "vignette": {
+            "label": "Lens vignette",
+            "default": 0.2,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.02
+          }
+        },
+        "portals": [
+          {
+            "id": "deeper",
+            "anchor": [
+              0.5,
+              0.5
+            ],
+            "apertureMeters": 1.2e-06,
+            "targetNodeId": "chromatin",
+            "handoffMode": "constructive-nest",
+            "handoffLogMeters": [
+              -5.6383,
+              -5.699
+            ]
+          }
+        ],
+        "credits": [
+          {
+            "label": "Chromosome lengths",
+            "source": "NCBI GRCh38.p14",
+            "license": "No restrictions placed by NCBI",
+            "url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001405.40/"
+          }
+        ]
+      },
+      {
+        "id": "chromatin",
+        "title": "Packed Chromatin",
+        "subtitle": "Measured protein shapes. Positions, folding and colors are generated",
+        "archetype": "topological-polymer-field",
+        "rendererPluginId": "opus-cell-gene",
+        "instrumentMode": "Cryo-EM / X-Ray PDB",
+        "provenance": "STATISTICAL MATERIAL MODEL",
+        "fovRangeMeters": [
+          3.2e-08,
+          2.0000000000000003e-06
+        ],
+        "navigation": "planar",
+        "envContext": {
+          "materialClass": "nucleated-cell",
+          "baseRgb": [
+            0.92,
+            0.87,
+            0.93
+          ]
+        },
+        "tuningParams": {
+          "blur": {
+            "label": "Lens blur",
+            "default": 1.0,
+            "min": 0.0,
+            "max": 2.0,
+            "step": 0.05
+          },
+          "vignette": {
+            "label": "Lens vignette",
+            "default": 0.2,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.02
+          }
+        },
+        "portals": [
+          {
+            "id": "deeper",
+            "anchor": [
+              0.5,
+              0.5
+            ],
+            "apertureMeters": 1.92e-08,
+            "targetNodeId": "dna_helix",
+            "handoffMode": "constructive-nest",
+            "handoffLogMeters": [
+              -7.4342,
+              -7.4949
+            ]
+          }
+        ],
+        "credits": [
+          {
+            "label": "Nucleosome 3AFA",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/3AFA"
+          },
+          {
+            "label": "Replisome 7PFO",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/7PFO"
+          },
+          {
+            "label": "DNA polymerase delta 6TNY",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/6TNY"
+          },
+          {
+            "label": "DNA polymerase alpha with primase 5EXR",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/5EXR"
+          },
+          {
+            "label": "DNA ligase 1 1X9N",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/1X9N"
+          },
+          {
+            "label": "RPA 1L1O",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/1L1O"
+          },
+          {
+            "label": "RNA polymerase II 5IYD",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/5IYD"
+          },
+          {
+            "label": "Cohesin 6WG3",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/6WG3"
+          },
+          {
+            "label": "CTCF 5YEL",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/5YEL"
+          },
+          {
+            "label": "Nuclear pore 7R5K",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/7R5K"
+          },
+          {
+            "label": "26S proteasome 5GJQ",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/5GJQ"
+          },
+          {
+            "label": "Ku70/80 1JEQ",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/1JEQ"
+          },
+          {
+            "label": "Ran with RCC1 1I2M",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/1I2M"
+          },
+          {
+            "label": "hnRNP A1 1L3K",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/1L3K"
+          },
+          {
+            "label": "Nucleophosmin 2P1B",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/2P1B"
+          },
+          {
+            "label": "HMGB1 2YRQ",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/2YRQ"
+          },
+          {
+            "label": "Repair of a break 7LSY",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/7LSY"
+          },
+          {
+            "label": "BAF 6LTJ",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/6LTJ"
+          },
+          {
+            "label": "Places of human genes",
+            "source": "Ensembl release 116, GRCh38",
+            "license": "No restrictions on use",
+            "url": "https://www.ensembl.org/Homo_sapiens/Info/Index"
+          },
+          {
+            "label": "Active genes in neutrophils",
+            "source": "Human Protein Atlas",
+            "license": "CC BY-SA 4.0",
+            "url": "https://www.proteinatlas.org/humanproteome/immune+cell"
+          }
+        ]
+      },
+      {
+        "id": "dna_helix",
+        "title": "DNA Double Helix",
+        "subtitle": "Every atom at its measured place. Colors are added",
+        "archetype": "topological-polymer-field",
+        "rendererPluginId": "opus-cell-gene",
+        "instrumentMode": "Cryo-EM / X-Ray PDB",
+        "provenance": "STATISTICAL MATERIAL MODEL",
+        "fovRangeMeters": [
+          1e-09,
+          3.2e-08
+        ],
+        "navigation": "planar",
+        "envContext": {
+          "materialClass": "nucleated-cell",
+          "baseRgb": [
+            0.12,
+            0.1,
+            0.17
+          ]
+        },
+        "tuningParams": {
+          "blur": {
+            "label": "Lens blur",
+            "default": 1.0,
+            "min": 0.0,
+            "max": 2.0,
+            "step": 0.05
+          },
+          "vignette": {
+            "label": "Lens vignette",
+            "default": 0.2,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.02
+          }
+        },
+        "credits": [
+          {
+            "label": "Nucleosome 3AFA",
+            "source": "RCSB Protein Data Bank",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/3AFA"
+          },
+          {
+            "label": "HBB gene letters",
+            "source": "NCBI GRCh38.p14, chromosome 11",
+            "license": "No restrictions placed by NCBI",
+            "url": "https://www.ncbi.nlm.nih.gov/gene/3043"
+          }
+        ]
+      }
+    ],
+    "bookmarks": [
+      {
+        "id": "cell",
+        "label": "White blood cell",
+        "nodeId": "white_cell",
+        "fovMeters": 1.6000000000000003e-05,
+        "localOffsetMeters": [
+          2.2e-06,
+          -8.000000000000001e-07
+        ]
+      },
+      {
+        "id": "chromosomes",
+        "label": "Chromosomes",
+        "nodeId": "white_cell",
+        "fovMeters": 4.000000000000001e-06,
+        "localOffsetMeters": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "chromatin",
+        "label": "Packed thread",
+        "nodeId": "chromatin",
+        "fovMeters": 6.000000000000001e-07,
+        "localOffsetMeters": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "beads",
+        "label": "Beads and proteins",
+        "nodeId": "chromatin",
+        "fovMeters": 1.6e-07,
+        "localOffsetMeters": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "reading",
+        "label": "A gene is read",
+        "nodeId": "chromatin",
+        "fovMeters": 1.5000000000000002e-07,
+        "localOffsetMeters": [
+          -5.5e-08,
+          1.0600000000000001e-07
+        ]
+      },
+      {
+        "id": "copying",
+        "label": "DNA is copied",
+        "nodeId": "chromatin",
+        "fovMeters": 1.3e-07,
+        "localOffsetMeters": [
+          1.0600000000000001e-07,
+          -3.0000000000000004e-08
+        ]
+      },
+      {
+        "id": "loop",
+        "label": "A loop is pulled",
+        "nodeId": "chromatin",
+        "fovMeters": 1.8000000000000002e-07,
+        "localOffsetMeters": [
+          -9.5e-08,
+          -1.0000000000000001e-07
+        ]
+      },
+      {
+        "id": "pak1",
+        "label": "PAK1 is read",
+        "nodeId": "chromatin",
+        "fovMeters": 1.6e-07,
+        "localOffsetMeters": [
+          -1.9e-07,
+          4.3600000000000004e-07
+        ]
+      },
+      {
+        "id": "origin",
+        "label": "Copying beside LMNB2",
+        "nodeId": "chromatin",
+        "fovMeters": 1.4e-07,
+        "localOffsetMeters": [
+          5.0460000000000005e-06,
+          -1.3660000000000001e-06
+        ]
+      },
+      {
+        "id": "sliding",
+        "label": "A bead is moved",
+        "nodeId": "chromatin",
+        "fovMeters": 9.600000000000001e-08,
+        "localOffsetMeters": [
+          4.92e-07,
+          3.68e-07
+        ]
+      },
+      {
+        "id": "mending",
+        "label": "A break is mended",
+        "nodeId": "chromatin",
+        "fovMeters": 1.1e-07,
+        "localOffsetMeters": [
+          9.600000000000001e-08,
+          -4.68e-07
+        ]
+      },
+      {
+        "id": "bench",
+        "label": "Pull it yourself",
+        "nodeId": "chromatin",
+        "fovMeters": 1.6e-07,
+        "localOffsetMeters": [
+          -4.61e-07,
+          -4.02e-07
+        ]
+      },
+      {
+        "id": "zipper",
+        "label": "Unzip it yourself",
+        "nodeId": "chromatin",
+        "fovMeters": 1.2000000000000002e-07,
+        "localOffsetMeters": [
+          -3.6000000000000005e-07,
+          -4.64e-07
+        ]
+      },
+      {
+        "id": "wall",
+        "label": "The wall of the nucleus",
+        "nodeId": "chromatin",
+        "fovMeters": 2.6e-07,
+        "localOffsetMeters": [
+          5.973e-06,
+          1.14e-07
+        ]
+      },
+      {
+        "id": "leaving",
+        "label": "RNA leaves",
+        "nodeId": "chromatin",
+        "fovMeters": 1.9e-07,
+        "localOffsetMeters": [
+          5.985e-06,
+          1.2000000000000002e-07
+        ]
+      },
+      {
+        "id": "atp1b2",
+        "label": "ATP1B2",
+        "nodeId": "chromatin",
+        "fovMeters": 9.000000000000001e-08,
+        "localOffsetMeters": [
+          5.033e-06,
+          -1.033e-06
+        ]
+      },
+      {
+        "id": "tp53",
+        "label": "TP53",
+        "nodeId": "chromatin",
+        "fovMeters": 9.000000000000001e-08,
+        "localOffsetMeters": [
+          5.02e-06,
+          -1.0420000000000001e-06
+        ]
+      },
+      {
+        "id": "wrap53",
+        "label": "WRAP53",
+        "nodeId": "chromatin",
+        "fovMeters": 9.000000000000001e-08,
+        "localOffsetMeters": [
+          5.006e-06,
+          -1.046e-06
+        ]
+      },
+      {
+        "id": "efnb3",
+        "label": "EFNB3",
+        "nodeId": "chromatin",
+        "fovMeters": 9.000000000000001e-08,
+        "localOffsetMeters": [
+          4.998e-06,
+          -1.055e-06
+        ]
+      },
+      {
+        "id": "dnah2",
+        "label": "DNAH2",
+        "nodeId": "chromatin",
+        "fovMeters": 9.000000000000001e-08,
+        "localOffsetMeters": [
+          5.006e-06,
+          -1.088e-06
+        ]
+      },
+      {
+        "id": "gene",
+        "label": "The HBB gene",
+        "nodeId": "chromatin",
+        "fovMeters": 4e-08,
+        "localOffsetMeters": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "letters",
+        "label": "Letters of DNA",
+        "nodeId": "dna_helix",
+        "fovMeters": 5e-09,
+        "localOffsetMeters": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "s_cell",
+      "stage": "cell",
+      "title": "One white blood cell",
+      "explain": "A neutrophil. The violet shape inside is its nucleus.",
+      "watch": "The nucleus is pinched into lobes.",
+      "do": [
+        {
+          "scaleJump": "cell"
+        }
+      ]
+    },
+    {
+      "id": "s_chromosomes",
+      "stage": "cell",
+      "title": "Not one blob",
+      "explain": "The nucleus is filled by 46 chromosomes, side by side. Each tint is a different one.",
+      "watch": "They touch everywhere. No space is left between them.",
+      "do": [
+        {
+          "scaleJump": "chromosomes"
+        }
+      ]
+    },
+    {
+      "id": "s_chromatin",
+      "stage": "thread",
+      "title": "One long thread",
+      "explain": "Each chromosome is a single thread of DNA wound around beads of protein.",
+      "watch": "It is packed tightly in some places and opens up in others.",
+      "do": [
+        {
+          "scaleJump": "chromatin"
+        }
+      ]
+    },
+    {
+      "id": "s_beads",
+      "stage": "thread",
+      "title": "Beads in a crowd",
+      "explain": "Each bead is about 11 nm wide. Smaller proteins fill the space between them.",
+      "watch": "Follow the DNA from one bead to the next.",
+      "do": [
+        {
+          "scaleJump": "beads"
+        }
+      ]
+    },
+    {
+      "id": "s_reading",
+      "stage": "work",
+      "title": "A gene is read",
+      "explain": "Three copies of one enzyme walk along ACTB, a gene this cell uses all the time. Each writes down what it reads.",
+      "watch": "The next one waits in the start machine on the right. The farther it walks, the longer its thread.",
+      "do": [
+        {
+          "scaleJump": "reading"
+        }
+      ]
+    },
+    {
+      "id": "s_copying",
+      "stage": "work",
+      "title": "DNA is copied",
+      "explain": "A ring pulls the two strands apart. One is copied without a break, the other piece by piece.",
+      "watch": "The lower strand waits, gets filled, then waits again.",
+      "do": [
+        {
+          "scaleJump": "copying"
+        }
+      ]
+    },
+    {
+      "id": "s_loop",
+      "stage": "work",
+      "title": "A loop is pulled",
+      "explain": "A protein ring reels in the DNA from both sides, until two markers on the thread stop it.",
+      "watch": "The markers ride toward the ring. When both arrive, the loop is full.",
+      "do": [
+        {
+          "scaleJump": "loop"
+        }
+      ]
+    },
+    {
+      "id": "s_mending",
+      "stage": "work",
+      "title": "A break is mended",
+      "explain": "Rings thread onto both loose ends. Then a holder brings the ends together and welds them.",
+      "watch": "Click the ring marked \"cut\" and break it yourself.",
+      "do": [
+        {
+          "scaleJump": "mending"
+        }
+      ]
+    },
+    {
+      "id": "s_bench",
+      "stage": "work",
+      "title": "Your turn",
+      "explain": "Two pieces of DNA you can pull. One carries two beads, the other opens like a zipper.",
+      "watch": "Drag a ring. The number shows how hard you pull.",
+      "do": [
+        {
+          "scaleJump": "bench"
+        }
+      ]
+    },
+    {
+      "id": "s_wall",
+      "stage": "wall",
+      "title": "A gate in the wall",
+      "explain": "Two thin membranes wrap the nucleus. At a pore they turn into each other, and a ring of protein holds the hole open.",
+      "watch": "The membranes ripple. The pore stays stiff.",
+      "do": [
+        {
+          "scaleJump": "wall"
+        }
+      ]
+    },
+    {
+      "id": "s_tp53",
+      "stage": "genes",
+      "title": "A real address",
+      "explain": "Every stretch of thread has its real place in the genome. This one is TP53, on chromosome 17.",
+      "watch": "The name at the bottom left follows whatever is in the middle.",
+      "do": [
+        {
+          "scaleJump": "tp53"
+        }
+      ]
+    },
+    {
+      "id": "s_gene",
+      "stage": "code",
+      "title": "The HBB gene",
+      "explain": "This stretch holds the plan for a part of hemoglobin. White blood cells keep it switched off.",
+      "watch": "The DNA runs almost twice around each bead.",
+      "do": [
+        {
+          "scaleJump": "gene"
+        }
+      ]
+    },
+    {
+      "id": "s_letters",
+      "stage": "code",
+      "title": "Four letters",
+      "explain": "The rungs of the ladder come in four kinds: A, T, G and C. Their order is the gene.",
+      "watch": "Each rung is 0.34 nm from the next.",
+      "do": [
+        {
+          "scaleJump": "letters"
+        }
+      ]
+    }
+  ]
+}

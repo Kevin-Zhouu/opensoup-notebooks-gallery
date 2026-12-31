@@ -1,0 +1,29 @@
+id: dna-lab
+status: published
+title: Human Biology DNA Lab
+shortTitle: DNA Lab
+tagline: Cut DNA strands inside a living nucleus and watch repair crews respond in real time.
+description: Work inside the nucleus of a living cell. Cut its DNA, damage it or rewrite a single
+  letter, and watch the repair crews arrive. Or push the cell too far and see it give up.
+tags:
+  - biology
+  - interactive-lab
+  - scale-field
+updatedAt: 2026-12-30T14:51:56.000Z
+card:
+  image: ./card.webp
+  alt: Repair proteins joining the two ends of a cut strand of DNA
+recordings:
+  hero:
+    label: DNA Lab
+    durationSec: 8
+    width: 960
+    height: 600
+    bgDark: "#0e1111"
+    caption: Zoom inside a living cell nucleus, cut DNA strands, and watch repair crews respond in real
+      time.
+    alt: Real-rendered OpenSoup simulation inside a living cell nucleus cutting DNA strands and watching
+      repair crews respond
+    default:
+      poster: ./poster.webp
+      mp4: r2://v1/media/dna-lab/hero-dda438d9a2cb.mp4

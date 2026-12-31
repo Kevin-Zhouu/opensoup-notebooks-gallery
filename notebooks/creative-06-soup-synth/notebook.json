@@ -1,0 +1,2747 @@
+{
+  "version": 1,
+  "title": "SOUP-SYNTH OP-8: Modular Synth, Atomic Piano & Harmonic EQ",
+  "subtitle": "Canvas2D ui:HarmonicBars · Pressable 13-Key Piano · ui:RotaryKnob Dials · Dual CRT Scopes",
+  "summary": "A 100% Canvas2D visual modular synthesizer built from declarative Atomic Interactive Components (`ui:HarmonicBars`, `ui:RotaryKnob`, `custom:PianoWhiteKey`, `custom:PianoBlackKey`). Sweep the purple 8-band Harmonic EQ bars, press piano keys directly, and twist rotary knobs for FM Index and XY Phase.",
+  "topic": "SOUP-SYNTH OP-8 Modular Synthesizer",
+  "trust": "computed",
+  "theme": {
+    "preset": "midnight",
+    "gridStyle": "none"
+  },
+  "templates": {
+    "custom:PianoWhiteKey": {
+      "id": "PianoWhiteKey",
+      "pkg": "custom",
+      "description": "Directly pressable Canvas2D white synthesizer key with tactile depress & electric-blue held glow.",
+      "props": {
+        "semi": {
+          "type": "number",
+          "required": true
+        },
+        "name": {
+          "type": "string",
+          "required": true
+        }
+      },
+      "template": {
+        "id": "$id",
+        "atom": "stack",
+        "layout": "overlay",
+        "w": 44,
+        "h": 110,
+        "interact": {
+          "cursor": "pointer",
+          "onPress": {
+            "note_hold": "$semi"
+          },
+          "hint": "Press piano key to play & hold pitch"
+        },
+        "children": [
+          {
+            "id": "$id.cap",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": {
+              "bind": "$pressed ? 2 : 0"
+            },
+            "w": 44,
+            "h": 108,
+            "radius": 5,
+            "fill": {
+              "bind": "cur_note == $semi ? '#38bdf8' : ($hovered ? '#f8fafc' : '#e2e8f0')"
+            },
+            "stroke": {
+              "bind": "$hovered || $pressed ? '#38bdf8' : '#0f172a'"
+            },
+            "strokeWidth": 1.5
+          },
+          {
+            "id": "$id.lbl",
+            "atom": "text",
+            "format": "mono",
+            "x": 0,
+            "y": {
+              "bind": "86 + ($pressed ? 2 : 0)"
+            },
+            "w": 44,
+            "size": 10,
+            "weight": 800,
+            "align": "center",
+            "color": {
+              "bind": "cur_note == $semi ? '#082f49' : '#475569'"
+            },
+            "text": "$name"
+          }
+        ]
+      }
+    },
+    "custom:PianoBlackKey": {
+      "id": "PianoBlackKey",
+      "pkg": "custom",
+      "description": "Directly pressable Canvas2D sharp/flat black synthesizer key (renders cleanly above white keys).",
+      "props": {
+        "semi": {
+          "type": "number",
+          "required": true
+        },
+        "name": {
+          "type": "string",
+          "required": true
+        }
+      },
+      "template": {
+        "id": "$id",
+        "atom": "stack",
+        "layout": "overlay",
+        "w": 28,
+        "h": 66,
+        "interact": {
+          "cursor": "pointer",
+          "onPress": {
+            "note_hold": "$semi"
+          },
+          "hint": "Press sharp/flat key to play & hold pitch"
+        },
+        "children": [
+          {
+            "id": "$id.cap",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": {
+              "bind": "$pressed ? 2 : 0"
+            },
+            "w": 28,
+            "h": 64,
+            "radius": 4,
+            "fill": {
+              "bind": "cur_note == $semi ? '#f59e0b' : ($hovered ? '#1e293b' : '#111827')"
+            },
+            "stroke": {
+              "bind": "$hovered || $pressed ? '#fbbf24' : '#020617'"
+            },
+            "strokeWidth": 1.4
+          },
+          {
+            "id": "$id.lbl",
+            "atom": "text",
+            "format": "mono",
+            "x": 0,
+            "y": {
+              "bind": "45 + ($pressed ? 2 : 0)"
+            },
+            "w": 28,
+            "size": 8.5,
+            "weight": 700,
+            "align": "center",
+            "color": {
+              "bind": "cur_note == $semi ? '#451a03' : '#94a3b8'"
+            },
+            "text": "$name"
+          }
+        ]
+      }
+    },
+    "ui:HarmonicBars": {
+      "id": "HarmonicBars",
+      "pkg": "ui",
+      "description": "Sweep-draggable vertical bar array editor directly on Canvas2D (e.g., Fourier harmonics or probability distribution).",
+      "props": {
+        "target": {
+          "type": "param",
+          "required": true
+        },
+        "min": {
+          "type": "number",
+          "default": 0
+        },
+        "max": {
+          "type": "number",
+          "default": 1
+        },
+        "w": {
+          "type": "number",
+          "default": 220
+        },
+        "h": {
+          "type": "number",
+          "default": 96
+        },
+        "accent": {
+          "type": "color",
+          "default": "#a855f7"
+        },
+        "label": {
+          "type": "string",
+          "default": ""
+        }
+      },
+      "template": {
+        "id": "$id",
+        "atom": "stack",
+        "layout": "overlay",
+        "w": "$w",
+        "h": "$h",
+        "interact": {
+          "cursor": "crosshair",
+          "onDrag": {
+            "$target": "update($target, clamp(floor($u * len($target)), 0, max(0, len($target) - 1)), clamp($min + (1 - $v) * ($max - $min), $min, $max))"
+          },
+          "hint": "Click or drag across bars to sculpt values"
+        },
+        "children": [
+          {
+            "id": "$id.bg",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": 0,
+            "w": "$w",
+            "h": "$h",
+            "radius": 8,
+            "fill": "#0b1120",
+            "stroke": {
+              "bind": "$hovered || $pressed ? '$accent' : '#334155'"
+            },
+            "strokeWidth": 1.2
+          },
+          {
+            "id": "$id.bars",
+            "atom": "repeat",
+            "each": "$target",
+            "as": "item",
+            "indexAs": "idx",
+            "key": "idx",
+            "layout": "free",
+            "maxItems": 32,
+            "x": 8,
+            "y": 20,
+            "w": "$w",
+            "h": "$h",
+            "template": {
+              "id": "$id.bar",
+              "atom": "shape",
+              "kind": "rect",
+              "x": {
+                "bind": "idx * (($w - 16) / max(1, len($target))) + 2"
+              },
+              "y": {
+                "bind": "($h - 28) * (1 - clamp((item - $min) / max(1e-6, $max - $min), 0, 1))"
+              },
+              "w": {
+                "bind": "max(4, (($w - 16) / max(1, len($target))) - 4)"
+              },
+              "h": {
+                "bind": "max(2, ($h - 28) * clamp((item - $min) / max(1e-6, $max - $min), 0, 1))"
+              },
+              "radius": 3,
+              "fill": "$accent"
+            }
+          },
+          {
+            "id": "$id.lbl",
+            "atom": "text",
+            "format": "mono",
+            "x": 8,
+            "y": 5,
+            "w": "$w",
+            "size": 9.5,
+            "weight": 600,
+            "color": "#94a3b8",
+            "text": "$label"
+          }
+        ]
+      }
+    },
+    "ui:TactileKey": {
+      "id": "TactileKey",
+      "pkg": "ui",
+      "description": "Beveled hardware keycap with hover highlight, press depress physics, and declarative AST onClick mutation.",
+      "props": {
+        "label": {
+          "type": "string",
+          "required": true
+        },
+        "target": {
+          "type": "param",
+          "required": true
+        },
+        "expr": {
+          "type": "expr",
+          "required": true
+        },
+        "w": {
+          "type": "number",
+          "default": 56
+        },
+        "h": {
+          "type": "number",
+          "default": 38
+        },
+        "fill": {
+          "type": "color",
+          "default": "#1e293b"
+        },
+        "activeFill": {
+          "type": "color",
+          "default": "#334155"
+        },
+        "accent": {
+          "type": "color",
+          "default": "#38bdf8"
+        },
+        "textColor": {
+          "type": "color",
+          "default": "#f8fafc"
+        },
+        "fontSize": {
+          "type": "number",
+          "default": 13
+        }
+      },
+      "template": {
+        "id": "$id",
+        "atom": "stack",
+        "layout": "overlay",
+        "w": "$w",
+        "h": "$h",
+        "scale": {
+          "bind": "$pressed ? 0.95 : ($hovered ? 1.03 : 1)"
+        },
+        "interact": {
+          "cursor": "pointer",
+          "onClick": {
+            "$target": "$expr"
+          }
+        },
+        "children": [
+          {
+            "id": "$id.shadow",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": 2,
+            "w": "$w",
+            "h": "$h",
+            "radius": 7,
+            "fill": "#020617"
+          },
+          {
+            "id": "$id.cap",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": {
+              "bind": "$pressed ? 2 : 0"
+            },
+            "w": "$w",
+            "h": "$h",
+            "radius": 7,
+            "fill": {
+              "bind": "$pressed ? '$activeFill' : '$fill'"
+            },
+            "stroke": {
+              "bind": "$hovered || $pressed ? '$accent' : '#475569'"
+            },
+            "strokeWidth": {
+              "bind": "$hovered || $pressed ? 1.8 : 1.1"
+            }
+          },
+          {
+            "id": "$id.lbl",
+            "atom": "text",
+            "format": "mono",
+            "x": 0,
+            "y": {
+              "bind": "($h - $fontSize * 1.35) / 2 + ($pressed ? 2 : 0)"
+            },
+            "w": "$w",
+            "size": "$fontSize",
+            "weight": 700,
+            "align": "center",
+            "color": "$textColor",
+            "text": "$label"
+          }
+        ]
+      }
+    },
+    "ui:RotaryKnob": {
+      "id": "RotaryKnob",
+      "pkg": "ui",
+      "description": "Braun / Teenage Engineering rotary dial with vertical drag, optional angle wrap, and double-click reset.",
+      "props": {
+        "target": {
+          "type": "param",
+          "required": true,
+          "description": "Numeric parameter id controlled by this knob"
+        },
+        "min": {
+          "type": "number",
+          "default": 0
+        },
+        "max": {
+          "type": "number",
+          "default": 100
+        },
+        "step": {
+          "type": "number",
+          "default": 0
+        },
+        "defaultVal": {
+          "type": "number",
+          "default": 0
+        },
+        "label": {
+          "type": "string",
+          "default": ""
+        },
+        "unit": {
+          "type": "string",
+          "default": ""
+        },
+        "wrap": {
+          "type": "boolean",
+          "default": false
+        },
+        "accent": {
+          "type": "color",
+          "default": "#38bdf8"
+        }
+      },
+      "template": {
+        "id": "$id",
+        "atom": "stack",
+        "layout": "overlay",
+        "w": 76,
+        "h": 94,
+        "interact": {
+          "cursor": "ns-resize",
+          "onDrag": {
+            "$target": "$wrap ? ($step > 0 ? ($min + mod(round(($start - $dy * ($max - $min) / 140 - $min) / $step) * $step, max(1e-6, $max - $min))) : ($min + mod($start - $dy * ($max - $min) / 140 - $min, max(1e-6, $max - $min)))) : ($step > 0 ? clamp($min + round(($start - $dy * ($max - $min) / 140 - $min) / $step) * $step, $min, $max) : clamp($start - $dy * ($max - $min) / 140, $min, $max))"
+          },
+          "onDoubleClick": {
+            "$target": "$defaultVal"
+          },
+          "hint": "Drag vertically to adjust; double-click to reset"
+        },
+        "children": [
+          {
+            "id": "$id.track",
+            "atom": "shape",
+            "kind": "arc",
+            "x": 10,
+            "y": 4,
+            "w": 56,
+            "h": 56,
+            "r": 24,
+            "startAngle": 2.3562,
+            "endAngle": 7.0686,
+            "stroke": "#334155",
+            "strokeWidth": 4.5
+          },
+          {
+            "id": "$id.arc",
+            "atom": "shape",
+            "kind": "arc",
+            "x": 10,
+            "y": 4,
+            "w": 56,
+            "h": 56,
+            "r": 24,
+            "startAngle": 2.3562,
+            "endAngle": {
+              "bind": "2.3562 + 4.7124 * clamp(($target - $min) / max(1e-6, $max - $min), 0, 1)"
+            },
+            "stroke": {
+              "bind": "$pressed ? '#f59e0b' : '$accent'"
+            },
+            "strokeWidth": {
+              "bind": "$hovered || $pressed ? 5.2 : 4.5"
+            }
+          },
+          {
+            "id": "$id.cap",
+            "atom": "shape",
+            "kind": "circle",
+            "x": 18,
+            "y": 12,
+            "w": 40,
+            "h": 40,
+            "r": 19,
+            "fill": {
+              "bind": "$pressed ? '#1e293b' : ($hovered ? '#172030' : '#0f172a')"
+            },
+            "stroke": {
+              "bind": "$hovered || $pressed ? '$accent' : '#475569'"
+            },
+            "strokeWidth": {
+              "bind": "$hovered || $pressed ? 1.8 : 1.2"
+            }
+          },
+          {
+            "id": "$id.needle",
+            "atom": "shape",
+            "kind": "line",
+            "x": 10,
+            "y": 4,
+            "w": 56,
+            "h": 56,
+            "points": {
+              "bind": "[[28 + cos(2.3562 + 4.7124 * clamp(($target - $min) / max(1e-6, $max - $min), 0, 1)) * 5, 28 + sin(2.3562 + 4.7124 * clamp(($target - $min) / max(1e-6, $max - $min), 0, 1)) * 5], [28 + cos(2.3562 + 4.7124 * clamp(($target - $min) / max(1e-6, $max - $min), 0, 1)) * 16.5, 28 + sin(2.3562 + 4.7124 * clamp(($target - $min) / max(1e-6, $max - $min), 0, 1)) * 16.5]]"
+            },
+            "stroke": {
+              "bind": "$pressed ? '#f59e0b' : '$accent'"
+            },
+            "strokeWidth": 2.6
+          },
+          {
+            "id": "$id.val",
+            "atom": "text",
+            "format": "mono",
+            "x": 0,
+            "y": 62,
+            "w": 76,
+            "size": 11,
+            "weight": 700,
+            "align": "center",
+            "color": {
+              "bind": "$pressed ? '#f59e0b' : '$accent'"
+            },
+            "text": {
+              "bind": "($step >= 1 ? round($target) : round($target, 2)) + '$unit'"
+            }
+          },
+          {
+            "id": "$id.lbl",
+            "atom": "text",
+            "format": "plain",
+            "x": 0,
+            "y": 78,
+            "w": 76,
+            "size": 10,
+            "weight": 600,
+            "align": "center",
+            "color": "#94a3b8",
+            "text": "$label"
+          }
+        ]
+      }
+    }
+  },
+  "params": [
+    {
+      "id": "wave",
+      "label": "Oscillator",
+      "type": "choice",
+      "default": "custom",
+      "options": [
+        "custom",
+        "square",
+        "saw",
+        "fm",
+        "sine"
+      ],
+      "optionLabels": {
+        "custom": "Custom EQ",
+        "square": "Square",
+        "saw": "Saw",
+        "fm": "FM Bell",
+        "sine": "Sine"
+      },
+      "canvasOnly": true
+    },
+    {
+      "id": "pattern",
+      "label": "Pattern",
+      "type": "choice",
+      "default": "arpeggio",
+      "options": [
+        "arpeggio",
+        "penta",
+        "fifths",
+        "synthwave"
+      ],
+      "optionLabels": {
+        "arpeggio": "Arp",
+        "penta": "Penta",
+        "fifths": "5ths",
+        "synthwave": "Wave"
+      },
+      "canvasOnly": true
+    },
+    {
+      "id": "harmonics",
+      "label": "Harmonics",
+      "type": "number",
+      "default": 5,
+      "min": 1,
+      "max": 7,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "fm_depth",
+      "label": "FM Index",
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 4,
+      "step": 0.2,
+      "canvasOnly": true
+    },
+    {
+      "id": "phase_deg",
+      "label": "Phase (°)",
+      "type": "number",
+      "default": 90,
+      "min": 0,
+      "max": 360,
+      "step": 15,
+      "canvasOnly": true
+    },
+    {
+      "id": "note_hold",
+      "label": "Manual Piano Key",
+      "type": "number",
+      "default": -1,
+      "min": -1,
+      "max": 12,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "harm_eq",
+      "label": "Harmonic EQ",
+      "type": "bars",
+      "default": [
+        1,
+        0,
+        0.33,
+        0,
+        0.2,
+        0,
+        0.14,
+        0
+      ],
+      "count": 8,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "barLabels": [
+        "1f",
+        "2f",
+        "3f",
+        "4f",
+        "5f",
+        "6f",
+        "7f",
+        "8f"
+      ],
+      "canvasOnly": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "seq",
+      "title": "8-Step Melody Loop"
+    }
+  ],
+  "state": {
+    "beat": 0,
+    "note_names": [
+      "C4",
+      "C#4",
+      "D4",
+      "D#4",
+      "E4",
+      "F4",
+      "F#4",
+      "G4",
+      "G#4",
+      "A4",
+      "A#4",
+      "B4",
+      "C5"
+    ],
+    "liss_rx": [
+      1,
+      1,
+      2,
+      3,
+      4,
+      3,
+      5,
+      2,
+      5,
+      3,
+      4,
+      5,
+      1
+    ],
+    "liss_ry": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      4,
+      7,
+      3,
+      8,
+      5,
+      7,
+      8,
+      2
+    ]
+  },
+  "derived": {
+    "seq_notes": "pattern == 'arpeggio' ? [0, 4, 7, 11, 12, 11, 7, 4] : pattern == 'penta' ? [0, 2, 4, 7, 9, 12, 9, 7] : pattern == 'fifths' ? [0, 7, 5, 12, 2, 9, 7, 0] : [0, 0, 3, 7, 10, 7, 5, 3]",
+    "cur_note": "note_hold >= 0 ? clamp(round(note_hold), 0, 12) : seq_notes[beat]",
+    "cur_hz": "261.63 * (2 ^ (cur_note / 12))",
+    "pitch_mul": "2 ^ (cur_note / 12)",
+    "phase_rad": "(phase_deg + beat * 22.5) * pi / 180",
+    "liss_x": "liss_rx[cur_note]",
+    "liss_y": "liss_ry[cur_note]",
+    "osc_pts": "seq(k, 0, 87, [k * 12.566 / 87, clamp(wave == 'custom' ? (sigma(n, 0, 7, harm_eq[n] * sin((n + 1) * pitch_mul * k * 12.566 / 87)) / max(1.1, sigma(n, 0, 7, abs(harm_eq[n])) * 0.62)) : wave == 'sine' ? sin(pitch_mul * k * 12.566 / 87) : wave == 'square' ? (4 / pi) * sigma(n, 0, harmonics - 1, sin((2 * n + 1) * pitch_mul * k * 12.566 / 87) / (2 * n + 1)) : wave == 'saw' ? (2 / pi) * sigma(n, 1, harmonics, ((-1) ^ (n + 1)) * sin(n * pitch_mul * k * 12.566 / 87) / n) : sin(pitch_mul * k * 12.566 / 87 + fm_depth * sin(2.5 * pitch_mul * k * 12.566 / 87)), -1.65, 1.65)])",
+    "liss_pts": "seq(k, 0, 99, [sin(liss_x * k * 6.2832 / 99 + phase_rad), sin(liss_y * k * 6.2832 / 99)])"
+  },
+  "atoms": [
+    {
+      "id": "soup_synth",
+      "atom": "stack",
+      "layout": "overlay",
+      "children": [
+        {
+          "id": "syn_bg",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 954,
+          "h": 616,
+          "radius": 18,
+          "fill": "#0a0e16",
+          "stroke": "#273244",
+          "strokeWidth": 2
+        },
+        {
+          "id": "syn_hdr",
+          "atom": "text",
+          "format": "mono",
+          "text": "SOUP-SYNTH OP-8  //  100% CANVAS2D ATOMIC SYNTH, PIANO & HARMONIC EQ",
+          "x": 24,
+          "y": 14,
+          "w": 620,
+          "h": 20,
+          "size": 12.5,
+          "weight": 800,
+          "color": "#f8fafc"
+        },
+        {
+          "id": "syn_stat",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "upper(wave) + '  ·  ' + note_names[cur_note] + ' (' + fixed(cur_hz, 1) + ' Hz)  ·  RATIO ' + str(liss_x) + ':' + str(liss_y)"
+          },
+          "x": 560,
+          "y": 16,
+          "w": 370,
+          "h": 18,
+          "size": 11.5,
+          "weight": 700,
+          "align": "right",
+          "color": "#34d399"
+        },
+        {
+          "id": "osc_scope",
+          "atom": "space",
+          "coord": "cartesian",
+          "domainX": [
+            0,
+            12.566
+          ],
+          "domainY": [
+            -1.8,
+            1.8
+          ],
+          "children": [
+            {
+              "id": "osc_trace",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 416,
+              "h": 252,
+              "points": {
+                "bind": "osc_pts"
+              },
+              "stroke": "#4ade80",
+              "strokeWidth": 2.6
+            }
+          ],
+          "x": 24,
+          "y": 48,
+          "w": 416,
+          "h": 252,
+          "showGrid": true,
+          "showAxes": true,
+          "gridStep": 1.57,
+          "bg": "#040d08",
+          "border": "#14532d",
+          "radius": 10
+        },
+        {
+          "id": "osc_lbl",
+          "atom": "text",
+          "format": "mono",
+          "text": "CRT OSCILLOSCOPE · TIME DOMAIN y(t)",
+          "x": 36,
+          "y": 54,
+          "w": 280,
+          "h": 14,
+          "size": 9.5,
+          "weight": 700,
+          "color": "#4ade80"
+        },
+        {
+          "id": "liss_scope",
+          "atom": "space",
+          "coord": "cartesian",
+          "domainX": [
+            -1.3,
+            1.3
+          ],
+          "domainY": [
+            -1.3,
+            1.3
+          ],
+          "children": [
+            {
+              "id": "liss_trace",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 236,
+              "h": 252,
+              "points": {
+                "bind": "liss_pts"
+              },
+              "stroke": "#fbbf24",
+              "strokeWidth": 2.2
+            }
+          ],
+          "x": 454,
+          "y": 48,
+          "w": 236,
+          "h": 252,
+          "showGrid": true,
+          "showAxes": true,
+          "gridStep": 0.65,
+          "bg": "#0d0904",
+          "border": "#78350f",
+          "radius": 10
+        },
+        {
+          "id": "liss_lbl",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'LISSAJOUS XY (' + str(liss_x) + ':' + str(liss_y) + ')'"
+          },
+          "x": 466,
+          "y": 54,
+          "w": 200,
+          "h": 14,
+          "size": 9.5,
+          "weight": 700,
+          "color": "#fbbf24"
+        },
+        {
+          "id": "spec_bg",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 704,
+          "y": 48,
+          "w": 226,
+          "h": 252,
+          "radius": 10,
+          "fill": "#0b101b",
+          "stroke": "#1e293b",
+          "strokeWidth": 1.2
+        },
+        {
+          "use": "ui:HarmonicBars",
+          "id": "eq_bars",
+          "props": {
+            "target": "harm_eq",
+            "min": 0,
+            "max": 1,
+            "w": 206,
+            "h": 214,
+            "accent": "#c084fc",
+            "label": "DRAG 8-BAND HARMONIC EQ"
+          },
+          "x": 714,
+          "y": 58
+        },
+        {
+          "id": "spec_foot",
+          "atom": "text",
+          "format": "mono",
+          "text": "Sweep bars live in Custom EQ mode!",
+          "x": 714,
+          "y": 279,
+          "w": 206,
+          "h": 14,
+          "size": 8.8,
+          "weight": 700,
+          "align": "center",
+          "color": "#94a3b8"
+        },
+        {
+          "id": "seq_rack",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "seq_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 518,
+              "h": 112,
+              "radius": 10,
+              "fill": "#0e141f",
+              "stroke": "#1e293b",
+              "strokeWidth": 1.2
+            },
+            {
+              "id": "seq_hdr",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'8-STEP SEQUENCER  ·  ' + (note_hold >= 0 ? 'KEY HELD: ' : 'PATTERN: ' + upper(pattern) + ' · ') + note_names[cur_note] + ' (' + fixed(cur_hz, 1) + ' Hz)'"
+              },
+              "x": 14,
+              "y": 10,
+              "w": 490,
+              "h": 16,
+              "size": 10.5,
+              "weight": 700,
+              "color": "#38bdf8"
+            },
+            {
+              "id": "spad_btn_0",
+              "atom": "stack",
+              "layout": "overlay",
+              "children": [
+                {
+                  "id": "spad_0",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 0,
+                  "y": 0,
+                  "w": 54,
+                  "h": 64,
+                  "radius": 8,
+                  "fill": {
+                    "bind": "beat == 0 && note_hold < 0 ? '#0e3a4c' : ($pressed ? '#1e293b' : '#131b29')",
+                    "fallback": "#131b29"
+                  },
+                  "stroke": {
+                    "bind": "beat == 0 && note_hold < 0 || $hovered ? '#38bdf8' : '#263245'",
+                    "fallback": "#263245"
+                  },
+                  "strokeWidth": 1.6
+                },
+                {
+                  "id": "sled_0",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 18,
+                  "y": 8,
+                  "w": 18,
+                  "h": 5,
+                  "radius": 2.5,
+                  "fill": {
+                    "bind": "beat == 0 && note_hold < 0 ? '#fbbf24' : '#1e293b'",
+                    "fallback": "#1e293b"
+                  }
+                },
+                {
+                  "id": "snote_0",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": {
+                    "bind": "note_names[seq_notes[0]]"
+                  },
+                  "x": 0,
+                  "y": 21,
+                  "w": 54,
+                  "h": 18,
+                  "size": 13,
+                  "weight": 800,
+                  "align": "center",
+                  "color": {
+                    "bind": "beat == 0 ? '#f8fafc' : '#94a3b8'",
+                    "fallback": "#94a3b8"
+                  }
+                },
+                {
+                  "id": "snum_0",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": "S1",
+                  "x": 0,
+                  "y": 44,
+                  "w": 54,
+                  "h": 14,
+                  "size": 9.5,
+                  "weight": 600,
+                  "align": "center",
+                  "color": "#64748b"
+                }
+              ],
+              "x": 14,
+              "y": 34,
+              "w": 54,
+              "h": 64,
+              "scale": {
+                "bind": "$pressed ? 0.94 : 1",
+                "fallback": 1
+              },
+              "interact": {
+                "cursor": "pointer",
+                "onPress": {
+                  "note_hold": "seq_notes[0]"
+                }
+              }
+            },
+            {
+              "id": "spad_btn_1",
+              "atom": "stack",
+              "layout": "overlay",
+              "children": [
+                {
+                  "id": "spad_1",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 0,
+                  "y": 0,
+                  "w": 54,
+                  "h": 64,
+                  "radius": 8,
+                  "fill": {
+                    "bind": "beat == 1 && note_hold < 0 ? '#0e3a4c' : ($pressed ? '#1e293b' : '#131b29')",
+                    "fallback": "#131b29"
+                  },
+                  "stroke": {
+                    "bind": "beat == 1 && note_hold < 0 || $hovered ? '#38bdf8' : '#263245'",
+                    "fallback": "#263245"
+                  },
+                  "strokeWidth": 1.6
+                },
+                {
+                  "id": "sled_1",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 18,
+                  "y": 8,
+                  "w": 18,
+                  "h": 5,
+                  "radius": 2.5,
+                  "fill": {
+                    "bind": "beat == 1 && note_hold < 0 ? '#fbbf24' : '#1e293b'",
+                    "fallback": "#1e293b"
+                  }
+                },
+                {
+                  "id": "snote_1",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": {
+                    "bind": "note_names[seq_notes[1]]"
+                  },
+                  "x": 0,
+                  "y": 21,
+                  "w": 54,
+                  "h": 18,
+                  "size": 13,
+                  "weight": 800,
+                  "align": "center",
+                  "color": {
+                    "bind": "beat == 1 ? '#f8fafc' : '#94a3b8'",
+                    "fallback": "#94a3b8"
+                  }
+                },
+                {
+                  "id": "snum_1",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": "S2",
+                  "x": 0,
+                  "y": 44,
+                  "w": 54,
+                  "h": 14,
+                  "size": 9.5,
+                  "weight": 600,
+                  "align": "center",
+                  "color": "#64748b"
+                }
+              ],
+              "x": 76,
+              "y": 34,
+              "w": 54,
+              "h": 64,
+              "scale": {
+                "bind": "$pressed ? 0.94 : 1",
+                "fallback": 1
+              },
+              "interact": {
+                "cursor": "pointer",
+                "onPress": {
+                  "note_hold": "seq_notes[1]"
+                }
+              }
+            },
+            {
+              "id": "spad_btn_2",
+              "atom": "stack",
+              "layout": "overlay",
+              "children": [
+                {
+                  "id": "spad_2",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 0,
+                  "y": 0,
+                  "w": 54,
+                  "h": 64,
+                  "radius": 8,
+                  "fill": {
+                    "bind": "beat == 2 && note_hold < 0 ? '#0e3a4c' : ($pressed ? '#1e293b' : '#131b29')",
+                    "fallback": "#131b29"
+                  },
+                  "stroke": {
+                    "bind": "beat == 2 && note_hold < 0 || $hovered ? '#38bdf8' : '#263245'",
+                    "fallback": "#263245"
+                  },
+                  "strokeWidth": 1.6
+                },
+                {
+                  "id": "sled_2",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 18,
+                  "y": 8,
+                  "w": 18,
+                  "h": 5,
+                  "radius": 2.5,
+                  "fill": {
+                    "bind": "beat == 2 && note_hold < 0 ? '#fbbf24' : '#1e293b'",
+                    "fallback": "#1e293b"
+                  }
+                },
+                {
+                  "id": "snote_2",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": {
+                    "bind": "note_names[seq_notes[2]]"
+                  },
+                  "x": 0,
+                  "y": 21,
+                  "w": 54,
+                  "h": 18,
+                  "size": 13,
+                  "weight": 800,
+                  "align": "center",
+                  "color": {
+                    "bind": "beat == 2 ? '#f8fafc' : '#94a3b8'",
+                    "fallback": "#94a3b8"
+                  }
+                },
+                {
+                  "id": "snum_2",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": "S3",
+                  "x": 0,
+                  "y": 44,
+                  "w": 54,
+                  "h": 14,
+                  "size": 9.5,
+                  "weight": 600,
+                  "align": "center",
+                  "color": "#64748b"
+                }
+              ],
+              "x": 138,
+              "y": 34,
+              "w": 54,
+              "h": 64,
+              "scale": {
+                "bind": "$pressed ? 0.94 : 1",
+                "fallback": 1
+              },
+              "interact": {
+                "cursor": "pointer",
+                "onPress": {
+                  "note_hold": "seq_notes[2]"
+                }
+              }
+            },
+            {
+              "id": "spad_btn_3",
+              "atom": "stack",
+              "layout": "overlay",
+              "children": [
+                {
+                  "id": "spad_3",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 0,
+                  "y": 0,
+                  "w": 54,
+                  "h": 64,
+                  "radius": 8,
+                  "fill": {
+                    "bind": "beat == 3 && note_hold < 0 ? '#0e3a4c' : ($pressed ? '#1e293b' : '#131b29')",
+                    "fallback": "#131b29"
+                  },
+                  "stroke": {
+                    "bind": "beat == 3 && note_hold < 0 || $hovered ? '#38bdf8' : '#263245'",
+                    "fallback": "#263245"
+                  },
+                  "strokeWidth": 1.6
+                },
+                {
+                  "id": "sled_3",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 18,
+                  "y": 8,
+                  "w": 18,
+                  "h": 5,
+                  "radius": 2.5,
+                  "fill": {
+                    "bind": "beat == 3 && note_hold < 0 ? '#fbbf24' : '#1e293b'",
+                    "fallback": "#1e293b"
+                  }
+                },
+                {
+                  "id": "snote_3",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": {
+                    "bind": "note_names[seq_notes[3]]"
+                  },
+                  "x": 0,
+                  "y": 21,
+                  "w": 54,
+                  "h": 18,
+                  "size": 13,
+                  "weight": 800,
+                  "align": "center",
+                  "color": {
+                    "bind": "beat == 3 ? '#f8fafc' : '#94a3b8'",
+                    "fallback": "#94a3b8"
+                  }
+                },
+                {
+                  "id": "snum_3",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": "S4",
+                  "x": 0,
+                  "y": 44,
+                  "w": 54,
+                  "h": 14,
+                  "size": 9.5,
+                  "weight": 600,
+                  "align": "center",
+                  "color": "#64748b"
+                }
+              ],
+              "x": 200,
+              "y": 34,
+              "w": 54,
+              "h": 64,
+              "scale": {
+                "bind": "$pressed ? 0.94 : 1",
+                "fallback": 1
+              },
+              "interact": {
+                "cursor": "pointer",
+                "onPress": {
+                  "note_hold": "seq_notes[3]"
+                }
+              }
+            },
+            {
+              "id": "spad_btn_4",
+              "atom": "stack",
+              "layout": "overlay",
+              "children": [
+                {
+                  "id": "spad_4",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 0,
+                  "y": 0,
+                  "w": 54,
+                  "h": 64,
+                  "radius": 8,
+                  "fill": {
+                    "bind": "beat == 4 && note_hold < 0 ? '#0e3a4c' : ($pressed ? '#1e293b' : '#131b29')",
+                    "fallback": "#131b29"
+                  },
+                  "stroke": {
+                    "bind": "beat == 4 && note_hold < 0 || $hovered ? '#38bdf8' : '#263245'",
+                    "fallback": "#263245"
+                  },
+                  "strokeWidth": 1.6
+                },
+                {
+                  "id": "sled_4",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 18,
+                  "y": 8,
+                  "w": 18,
+                  "h": 5,
+                  "radius": 2.5,
+                  "fill": {
+                    "bind": "beat == 4 && note_hold < 0 ? '#fbbf24' : '#1e293b'",
+                    "fallback": "#1e293b"
+                  }
+                },
+                {
+                  "id": "snote_4",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": {
+                    "bind": "note_names[seq_notes[4]]"
+                  },
+                  "x": 0,
+                  "y": 21,
+                  "w": 54,
+                  "h": 18,
+                  "size": 13,
+                  "weight": 800,
+                  "align": "center",
+                  "color": {
+                    "bind": "beat == 4 ? '#f8fafc' : '#94a3b8'",
+                    "fallback": "#94a3b8"
+                  }
+                },
+                {
+                  "id": "snum_4",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": "S5",
+                  "x": 0,
+                  "y": 44,
+                  "w": 54,
+                  "h": 14,
+                  "size": 9.5,
+                  "weight": 600,
+                  "align": "center",
+                  "color": "#64748b"
+                }
+              ],
+              "x": 262,
+              "y": 34,
+              "w": 54,
+              "h": 64,
+              "scale": {
+                "bind": "$pressed ? 0.94 : 1",
+                "fallback": 1
+              },
+              "interact": {
+                "cursor": "pointer",
+                "onPress": {
+                  "note_hold": "seq_notes[4]"
+                }
+              }
+            },
+            {
+              "id": "spad_btn_5",
+              "atom": "stack",
+              "layout": "overlay",
+              "children": [
+                {
+                  "id": "spad_5",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 0,
+                  "y": 0,
+                  "w": 54,
+                  "h": 64,
+                  "radius": 8,
+                  "fill": {
+                    "bind": "beat == 5 && note_hold < 0 ? '#0e3a4c' : ($pressed ? '#1e293b' : '#131b29')",
+                    "fallback": "#131b29"
+                  },
+                  "stroke": {
+                    "bind": "beat == 5 && note_hold < 0 || $hovered ? '#38bdf8' : '#263245'",
+                    "fallback": "#263245"
+                  },
+                  "strokeWidth": 1.6
+                },
+                {
+                  "id": "sled_5",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 18,
+                  "y": 8,
+                  "w": 18,
+                  "h": 5,
+                  "radius": 2.5,
+                  "fill": {
+                    "bind": "beat == 5 && note_hold < 0 ? '#fbbf24' : '#1e293b'",
+                    "fallback": "#1e293b"
+                  }
+                },
+                {
+                  "id": "snote_5",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": {
+                    "bind": "note_names[seq_notes[5]]"
+                  },
+                  "x": 0,
+                  "y": 21,
+                  "w": 54,
+                  "h": 18,
+                  "size": 13,
+                  "weight": 800,
+                  "align": "center",
+                  "color": {
+                    "bind": "beat == 5 ? '#f8fafc' : '#94a3b8'",
+                    "fallback": "#94a3b8"
+                  }
+                },
+                {
+                  "id": "snum_5",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": "S6",
+                  "x": 0,
+                  "y": 44,
+                  "w": 54,
+                  "h": 14,
+                  "size": 9.5,
+                  "weight": 600,
+                  "align": "center",
+                  "color": "#64748b"
+                }
+              ],
+              "x": 324,
+              "y": 34,
+              "w": 54,
+              "h": 64,
+              "scale": {
+                "bind": "$pressed ? 0.94 : 1",
+                "fallback": 1
+              },
+              "interact": {
+                "cursor": "pointer",
+                "onPress": {
+                  "note_hold": "seq_notes[5]"
+                }
+              }
+            },
+            {
+              "id": "spad_btn_6",
+              "atom": "stack",
+              "layout": "overlay",
+              "children": [
+                {
+                  "id": "spad_6",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 0,
+                  "y": 0,
+                  "w": 54,
+                  "h": 64,
+                  "radius": 8,
+                  "fill": {
+                    "bind": "beat == 6 && note_hold < 0 ? '#0e3a4c' : ($pressed ? '#1e293b' : '#131b29')",
+                    "fallback": "#131b29"
+                  },
+                  "stroke": {
+                    "bind": "beat == 6 && note_hold < 0 || $hovered ? '#38bdf8' : '#263245'",
+                    "fallback": "#263245"
+                  },
+                  "strokeWidth": 1.6
+                },
+                {
+                  "id": "sled_6",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 18,
+                  "y": 8,
+                  "w": 18,
+                  "h": 5,
+                  "radius": 2.5,
+                  "fill": {
+                    "bind": "beat == 6 && note_hold < 0 ? '#fbbf24' : '#1e293b'",
+                    "fallback": "#1e293b"
+                  }
+                },
+                {
+                  "id": "snote_6",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": {
+                    "bind": "note_names[seq_notes[6]]"
+                  },
+                  "x": 0,
+                  "y": 21,
+                  "w": 54,
+                  "h": 18,
+                  "size": 13,
+                  "weight": 800,
+                  "align": "center",
+                  "color": {
+                    "bind": "beat == 6 ? '#f8fafc' : '#94a3b8'",
+                    "fallback": "#94a3b8"
+                  }
+                },
+                {
+                  "id": "snum_6",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": "S7",
+                  "x": 0,
+                  "y": 44,
+                  "w": 54,
+                  "h": 14,
+                  "size": 9.5,
+                  "weight": 600,
+                  "align": "center",
+                  "color": "#64748b"
+                }
+              ],
+              "x": 386,
+              "y": 34,
+              "w": 54,
+              "h": 64,
+              "scale": {
+                "bind": "$pressed ? 0.94 : 1",
+                "fallback": 1
+              },
+              "interact": {
+                "cursor": "pointer",
+                "onPress": {
+                  "note_hold": "seq_notes[6]"
+                }
+              }
+            },
+            {
+              "id": "spad_btn_7",
+              "atom": "stack",
+              "layout": "overlay",
+              "children": [
+                {
+                  "id": "spad_7",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 0,
+                  "y": 0,
+                  "w": 54,
+                  "h": 64,
+                  "radius": 8,
+                  "fill": {
+                    "bind": "beat == 7 && note_hold < 0 ? '#0e3a4c' : ($pressed ? '#1e293b' : '#131b29')",
+                    "fallback": "#131b29"
+                  },
+                  "stroke": {
+                    "bind": "beat == 7 && note_hold < 0 || $hovered ? '#38bdf8' : '#263245'",
+                    "fallback": "#263245"
+                  },
+                  "strokeWidth": 1.6
+                },
+                {
+                  "id": "sled_7",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 18,
+                  "y": 8,
+                  "w": 18,
+                  "h": 5,
+                  "radius": 2.5,
+                  "fill": {
+                    "bind": "beat == 7 && note_hold < 0 ? '#fbbf24' : '#1e293b'",
+                    "fallback": "#1e293b"
+                  }
+                },
+                {
+                  "id": "snote_7",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": {
+                    "bind": "note_names[seq_notes[7]]"
+                  },
+                  "x": 0,
+                  "y": 21,
+                  "w": 54,
+                  "h": 18,
+                  "size": 13,
+                  "weight": 800,
+                  "align": "center",
+                  "color": {
+                    "bind": "beat == 7 ? '#f8fafc' : '#94a3b8'",
+                    "fallback": "#94a3b8"
+                  }
+                },
+                {
+                  "id": "snum_7",
+                  "atom": "text",
+                  "format": "mono",
+                  "text": "S8",
+                  "x": 0,
+                  "y": 44,
+                  "w": 54,
+                  "h": 14,
+                  "size": 9.5,
+                  "weight": 600,
+                  "align": "center",
+                  "color": "#64748b"
+                }
+              ],
+              "x": 448,
+              "y": 34,
+              "w": 54,
+              "h": 64,
+              "scale": {
+                "bind": "$pressed ? 0.94 : 1",
+                "fallback": 1
+              },
+              "interact": {
+                "cursor": "pointer",
+                "onPress": {
+                  "note_hold": "seq_notes[7]"
+                }
+              }
+            }
+          ],
+          "x": 24,
+          "y": 316,
+          "w": 518,
+          "h": 112
+        },
+        {
+          "id": "piano_kb",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "use": "custom:PianoWhiteKey",
+              "id": "pk_w_0",
+              "props": {
+                "semi": 0,
+                "name": "C4"
+              },
+              "x": 0,
+              "y": 0
+            },
+            {
+              "use": "custom:PianoWhiteKey",
+              "id": "pk_w_2",
+              "props": {
+                "semi": 2,
+                "name": "D4"
+              },
+              "x": 46,
+              "y": 0
+            },
+            {
+              "use": "custom:PianoWhiteKey",
+              "id": "pk_w_4",
+              "props": {
+                "semi": 4,
+                "name": "E4"
+              },
+              "x": 92,
+              "y": 0
+            },
+            {
+              "use": "custom:PianoWhiteKey",
+              "id": "pk_w_5",
+              "props": {
+                "semi": 5,
+                "name": "F4"
+              },
+              "x": 138,
+              "y": 0
+            },
+            {
+              "use": "custom:PianoWhiteKey",
+              "id": "pk_w_7",
+              "props": {
+                "semi": 7,
+                "name": "G4"
+              },
+              "x": 184,
+              "y": 0
+            },
+            {
+              "use": "custom:PianoWhiteKey",
+              "id": "pk_w_9",
+              "props": {
+                "semi": 9,
+                "name": "A4"
+              },
+              "x": 230,
+              "y": 0
+            },
+            {
+              "use": "custom:PianoWhiteKey",
+              "id": "pk_w_11",
+              "props": {
+                "semi": 11,
+                "name": "B4"
+              },
+              "x": 276,
+              "y": 0
+            },
+            {
+              "use": "custom:PianoWhiteKey",
+              "id": "pk_w_12",
+              "props": {
+                "semi": 12,
+                "name": "C5"
+              },
+              "x": 322,
+              "y": 0
+            },
+            {
+              "use": "custom:PianoBlackKey",
+              "id": "pk_b_1",
+              "props": {
+                "semi": 1,
+                "name": "C#"
+              },
+              "x": 31,
+              "y": 0
+            },
+            {
+              "use": "custom:PianoBlackKey",
+              "id": "pk_b_3",
+              "props": {
+                "semi": 3,
+                "name": "D#"
+              },
+              "x": 77,
+              "y": 0
+            },
+            {
+              "use": "custom:PianoBlackKey",
+              "id": "pk_b_6",
+              "props": {
+                "semi": 6,
+                "name": "F#"
+              },
+              "x": 169,
+              "y": 0
+            },
+            {
+              "use": "custom:PianoBlackKey",
+              "id": "pk_b_8",
+              "props": {
+                "semi": 8,
+                "name": "G#"
+              },
+              "x": 215,
+              "y": 0
+            },
+            {
+              "use": "custom:PianoBlackKey",
+              "id": "pk_b_10",
+              "props": {
+                "semi": 10,
+                "name": "A#"
+              },
+              "x": 261,
+              "y": 0
+            }
+          ],
+          "x": 562,
+          "y": 316,
+          "w": 368,
+          "h": 112
+        },
+        {
+          "id": "rack_bg",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 24,
+          "y": 444,
+          "w": 906,
+          "h": 154,
+          "radius": 12,
+          "fill": "#111827",
+          "stroke": "#1f2937",
+          "strokeWidth": 1.2
+        },
+        {
+          "id": "rack_hdr",
+          "atom": "text",
+          "format": "mono",
+          "text": "OSCILLATOR · PATTERN · DRAGGABLE ROTARY KNOBS · PRESS PIANO KEYS ABOVE!",
+          "x": 40,
+          "y": 454,
+          "w": 660,
+          "h": 14,
+          "size": 9.5,
+          "weight": 700,
+          "color": "#94a3b8"
+        },
+        {
+          "id": "w_custom",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "w_custom_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 76,
+              "h": 28,
+              "radius": 7,
+              "fill": {
+                "bind": "wave == 'custom' ? '#17283b' : ($pressed ? '#1e293b' : '#131a26')"
+              },
+              "stroke": {
+                "bind": "wave == 'custom' || $hovered || $pressed ? '#c084fc' : '#2b364a'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "w_custom_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Custom EQ",
+              "x": 0,
+              "y": 7,
+              "w": 76,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": {
+                "bind": "wave == 'custom' ? '#f8fafc' : '#94a3b8'"
+              }
+            }
+          ],
+          "x": 40,
+          "y": 476,
+          "w": 76,
+          "h": 28,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "wave": "'custom'"
+            }
+          }
+        },
+        {
+          "id": "w_square",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "w_square_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 62,
+              "h": 28,
+              "radius": 7,
+              "fill": {
+                "bind": "wave == 'square' ? '#17283b' : ($pressed ? '#1e293b' : '#131a26')"
+              },
+              "stroke": {
+                "bind": "wave == 'square' || $hovered || $pressed ? '#38bdf8' : '#2b364a'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "w_square_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Square",
+              "x": 0,
+              "y": 7,
+              "w": 62,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": {
+                "bind": "wave == 'square' ? '#f8fafc' : '#94a3b8'"
+              }
+            }
+          ],
+          "x": 120,
+          "y": 476,
+          "w": 62,
+          "h": 28,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "wave": "'square'"
+            }
+          }
+        },
+        {
+          "id": "w_saw",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "w_saw_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 52,
+              "h": 28,
+              "radius": 7,
+              "fill": {
+                "bind": "wave == 'saw' ? '#17283b' : ($pressed ? '#1e293b' : '#131a26')"
+              },
+              "stroke": {
+                "bind": "wave == 'saw' || $hovered || $pressed ? '#38bdf8' : '#2b364a'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "w_saw_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Saw",
+              "x": 0,
+              "y": 7,
+              "w": 52,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": {
+                "bind": "wave == 'saw' ? '#f8fafc' : '#94a3b8'"
+              }
+            }
+          ],
+          "x": 186,
+          "y": 476,
+          "w": 52,
+          "h": 28,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "wave": "'saw'"
+            }
+          }
+        },
+        {
+          "id": "w_fm",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "w_fm_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 68,
+              "h": 28,
+              "radius": 7,
+              "fill": {
+                "bind": "wave == 'fm' ? '#17283b' : ($pressed ? '#1e293b' : '#131a26')"
+              },
+              "stroke": {
+                "bind": "wave == 'fm' || $hovered || $pressed ? '#f59e0b' : '#2b364a'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "w_fm_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "FM Bell",
+              "x": 0,
+              "y": 7,
+              "w": 68,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": {
+                "bind": "wave == 'fm' ? '#f8fafc' : '#94a3b8'"
+              }
+            }
+          ],
+          "x": 242,
+          "y": 476,
+          "w": 68,
+          "h": 28,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "wave": "'fm'"
+            }
+          }
+        },
+        {
+          "id": "w_sine",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "w_sine_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 56,
+              "h": 28,
+              "radius": 7,
+              "fill": {
+                "bind": "wave == 'sine' ? '#17283b' : ($pressed ? '#1e293b' : '#131a26')"
+              },
+              "stroke": {
+                "bind": "wave == 'sine' || $hovered || $pressed ? '#38bdf8' : '#2b364a'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "w_sine_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Sine",
+              "x": 0,
+              "y": 7,
+              "w": 56,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": {
+                "bind": "wave == 'sine' ? '#f8fafc' : '#94a3b8'"
+              }
+            }
+          ],
+          "x": 314,
+          "y": 476,
+          "w": 56,
+          "h": 28,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "wave": "'sine'"
+            }
+          }
+        },
+        {
+          "id": "p_arp",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "p_arp_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 80,
+              "h": 28,
+              "radius": 7,
+              "fill": {
+                "bind": "pattern == 'arpeggio' ? '#17283b' : ($pressed ? '#1e293b' : '#131a26')"
+              },
+              "stroke": {
+                "bind": "pattern == 'arpeggio' || $hovered || $pressed ? '#38bdf8' : '#2b364a'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "p_arp_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Arpeggio",
+              "x": 0,
+              "y": 7,
+              "w": 80,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": {
+                "bind": "pattern == 'arpeggio' ? '#f8fafc' : '#94a3b8'"
+              }
+            }
+          ],
+          "x": 40,
+          "y": 514,
+          "w": 80,
+          "h": 28,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "pattern": "'arpeggio'"
+            }
+          }
+        },
+        {
+          "id": "p_penta",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "p_penta_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 72,
+              "h": 28,
+              "radius": 7,
+              "fill": {
+                "bind": "pattern == 'penta' ? '#17283b' : ($pressed ? '#1e293b' : '#131a26')"
+              },
+              "stroke": {
+                "bind": "pattern == 'penta' || $hovered || $pressed ? '#38bdf8' : '#2b364a'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "p_penta_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Penta",
+              "x": 0,
+              "y": 7,
+              "w": 72,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": {
+                "bind": "pattern == 'penta' ? '#f8fafc' : '#94a3b8'"
+              }
+            }
+          ],
+          "x": 124,
+          "y": 514,
+          "w": 72,
+          "h": 28,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "pattern": "'penta'"
+            }
+          }
+        },
+        {
+          "id": "p_fifths",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "p_fifths_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 72,
+              "h": 28,
+              "radius": 7,
+              "fill": {
+                "bind": "pattern == 'fifths' ? '#17283b' : ($pressed ? '#1e293b' : '#131a26')"
+              },
+              "stroke": {
+                "bind": "pattern == 'fifths' || $hovered || $pressed ? '#38bdf8' : '#2b364a'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "p_fifths_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Fifths",
+              "x": 0,
+              "y": 7,
+              "w": 72,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": {
+                "bind": "pattern == 'fifths' ? '#f8fafc' : '#94a3b8'"
+              }
+            }
+          ],
+          "x": 200,
+          "y": 514,
+          "w": 72,
+          "h": 28,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "pattern": "'fifths'"
+            }
+          }
+        },
+        {
+          "id": "p_wave",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "p_wave_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 94,
+              "h": 28,
+              "radius": 7,
+              "fill": {
+                "bind": "pattern == 'synthwave' ? '#17283b' : ($pressed ? '#1e293b' : '#131a26')"
+              },
+              "stroke": {
+                "bind": "pattern == 'synthwave' || $hovered || $pressed ? '#38bdf8' : '#2b364a'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "p_wave_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Synthwave",
+              "x": 0,
+              "y": 7,
+              "w": 94,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": {
+                "bind": "pattern == 'synthwave' ? '#f8fafc' : '#94a3b8'"
+              }
+            }
+          ],
+          "x": 276,
+          "y": 514,
+          "w": 94,
+          "h": 28,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "pattern": "'synthwave'"
+            }
+          }
+        },
+        {
+          "use": "ui:TactileKey",
+          "id": "b_seq_rel",
+          "props": {
+            "label": "Release Key -> Seq",
+            "target": "note_hold",
+            "expr": "-1",
+            "w": 162,
+            "h": 32,
+            "fill": "#1e293b",
+            "activeFill": "#334155",
+            "accent": "#38bdf8",
+            "fontSize": 10.5
+          },
+          "x": 40,
+          "y": 552
+        },
+        {
+          "id": "b_eq_mode",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "beq_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 160,
+              "h": 32,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#3b1d4a' : '#261433'"
+              },
+              "stroke": {
+                "bind": "$hovered ? '#c084fc' : '#6b21a8'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "beq_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Custom EQ Organ",
+              "x": 0,
+              "y": 9,
+              "w": 160,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#e9d5ff"
+            }
+          ],
+          "x": 210,
+          "y": 552,
+          "w": 160,
+          "h": 32,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "wave": "'custom'",
+              "harm_eq": "[1.0, 0.7, 0.5, 0.0, 0.35, 0.0, 0.25, 0.4]",
+              "note_hold": "-1"
+            }
+          }
+        },
+        {
+          "use": "ui:RotaryKnob",
+          "id": "knob_harm",
+          "props": {
+            "target": "harmonics",
+            "min": 1,
+            "max": 7,
+            "step": 1,
+            "defaultVal": 5,
+            "label": "HARMONICS",
+            "accent": "#38bdf8"
+          },
+          "x": 396,
+          "y": 480
+        },
+        {
+          "use": "ui:RotaryKnob",
+          "id": "knob_fm",
+          "props": {
+            "target": "fm_depth",
+            "min": 0,
+            "max": 4,
+            "step": 0.2,
+            "defaultVal": 2,
+            "label": "FM INDEX",
+            "accent": "#f59e0b"
+          },
+          "x": 486,
+          "y": 480
+        },
+        {
+          "use": "ui:RotaryKnob",
+          "id": "knob_phase",
+          "props": {
+            "target": "phase_deg",
+            "min": 0,
+            "max": 360,
+            "step": 15,
+            "defaultVal": 90,
+            "label": "XY PHASE",
+            "unit": "°",
+            "wrap": true,
+            "accent": "#c084fc"
+          },
+          "x": 576,
+          "y": 480
+        },
+        {
+          "id": "b_sq",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "bsq_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 234,
+              "h": 32,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : '#141c2b'"
+              },
+              "stroke": {
+                "bind": "$hovered ? '#38bdf8' : '#334155'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "bsq_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Square + Gibbs Ripples",
+              "x": 0,
+              "y": 9,
+              "w": 234,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 680,
+          "y": 480,
+          "w": 234,
+          "h": 32,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "wave": "'square'",
+              "harmonics": "7",
+              "fm_depth": "0",
+              "phase_deg": "90",
+              "note_hold": "-1"
+            }
+          }
+        },
+        {
+          "id": "b_fm",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "bfm_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 234,
+              "h": 32,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#29200e' : '#1c1810'"
+              },
+              "stroke": {
+                "bind": "$hovered ? '#fbbf24' : '#524127'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "bfm_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Metallic FM Bell (DX7)",
+              "x": 0,
+              "y": 9,
+              "w": 234,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#fde68a"
+            }
+          ],
+          "x": 680,
+          "y": 518,
+          "w": 234,
+          "h": 32,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "wave": "'fm'",
+              "harmonics": "3",
+              "fm_depth": "3.2",
+              "phase_deg": "45",
+              "note_hold": "-1"
+            }
+          }
+        },
+        {
+          "id": "b_saw",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "bsaw_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 234,
+              "h": 28,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#3b1d4a' : '#1b1426'"
+              },
+              "stroke": {
+                "bind": "$hovered ? '#c084fc' : '#4c1d95'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "bsaw_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Sawtooth Harmonic Ramp",
+              "x": 0,
+              "y": 7,
+              "w": 234,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#e9d5ff"
+            }
+          ],
+          "x": 680,
+          "y": 556,
+          "w": 234,
+          "h": 28,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "wave": "'custom'",
+              "harm_eq": "[1.0, 0.5, 0.33, 0.25, 0.2, 0.17, 0.14, 0.12]",
+              "note_hold": "-1"
+            }
+          }
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "w": 954,
+      "h": 616
+    }
+  ],
+  "steps": [
+    {
+      "stage": "seq",
+      "title": "Beat 1/8 · {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz)",
+      "explain": "Sequencer Step 1: {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz). Lissajous ratio {{liss_x}}:{{liss_y}}.",
+      "watch": "Drag across the Canvas2D 8-band Harmonic EQ bars, press any piano key, or twist the 3 rotary knobs!",
+      "do": [
+        {
+          "let": {
+            "beat": 0
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "seq",
+      "title": "Beat 2/8 · {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz)",
+      "explain": "Sequencer Step 2: {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz). Lissajous ratio {{liss_x}}:{{liss_y}}.",
+      "watch": "Drag across the Canvas2D 8-band Harmonic EQ bars, press any piano key, or twist the 3 rotary knobs!",
+      "do": [
+        {
+          "let": {
+            "beat": 1
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "seq",
+      "title": "Beat 3/8 · {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz)",
+      "explain": "Sequencer Step 3: {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz). Lissajous ratio {{liss_x}}:{{liss_y}}.",
+      "watch": "Drag across the Canvas2D 8-band Harmonic EQ bars, press any piano key, or twist the 3 rotary knobs!",
+      "do": [
+        {
+          "let": {
+            "beat": 2
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "seq",
+      "title": "Beat 4/8 · {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz)",
+      "explain": "Sequencer Step 4: {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz). Lissajous ratio {{liss_x}}:{{liss_y}}.",
+      "watch": "Drag across the Canvas2D 8-band Harmonic EQ bars, press any piano key, or twist the 3 rotary knobs!",
+      "do": [
+        {
+          "let": {
+            "beat": 3
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "seq",
+      "title": "Beat 5/8 · {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz)",
+      "explain": "Sequencer Step 5: {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz). Lissajous ratio {{liss_x}}:{{liss_y}}.",
+      "watch": "Drag across the Canvas2D 8-band Harmonic EQ bars, press any piano key, or twist the 3 rotary knobs!",
+      "do": [
+        {
+          "let": {
+            "beat": 4
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "seq",
+      "title": "Beat 6/8 · {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz)",
+      "explain": "Sequencer Step 6: {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz). Lissajous ratio {{liss_x}}:{{liss_y}}.",
+      "watch": "Drag across the Canvas2D 8-band Harmonic EQ bars, press any piano key, or twist the 3 rotary knobs!",
+      "do": [
+        {
+          "let": {
+            "beat": 5
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "seq",
+      "title": "Beat 7/8 · {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz)",
+      "explain": "Sequencer Step 7: {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz). Lissajous ratio {{liss_x}}:{{liss_y}}.",
+      "watch": "Drag across the Canvas2D 8-band Harmonic EQ bars, press any piano key, or twist the 3 rotary knobs!",
+      "do": [
+        {
+          "let": {
+            "beat": 6
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "seq",
+      "title": "Beat 8/8 · {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz)",
+      "explain": "Sequencer Step 8: {{note_names[cur_note]}} ({{fixed(cur_hz, 1)}} Hz). Lissajous ratio {{liss_x}}:{{liss_y}}.",
+      "watch": "Drag across the Canvas2D 8-band Harmonic EQ bars, press any piano key, or twist the 3 rotary knobs!",
+      "do": [
+        {
+          "let": {
+            "beat": 7
+          },
+          "tween": "snap"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "square_gibbs",
+      "title": "Custom Fourier EQ (Drag Bars!)",
+      "description": "Sweep the Canvas2D 8-band Harmonic EQ bars to sculpt custom Fourier timbres live on the green CRT.",
+      "params": {
+        "wave": "custom",
+        "pattern": "arpeggio",
+        "harm_eq": [
+          1,
+          0,
+          0.33,
+          0,
+          0.2,
+          0,
+          0.14,
+          0
+        ],
+        "note_hold": -1
+      }
+    },
+    {
+      "id": "fm_bell",
+      "title": "Yamaha DX7-Style FM Bell",
+      "description": "Twist the FM Index rotary knob to fold shimmering metallic overtones into the wave.",
+      "params": {
+        "wave": "fm",
+        "pattern": "penta",
+        "harmonics": 4,
+        "fm_depth": 3.2,
+        "phase_deg": 45,
+        "note_hold": -1
+      }
+    },
+    {
+      "id": "saw_synthwave",
+      "title": "Synthwave Sawtooth Bassline",
+      "description": "Rich all-harmonic 1/n sawtooth wave stepping across a C-minor synthwave pattern.",
+      "params": {
+        "wave": "saw",
+        "pattern": "synthwave",
+        "harmonics": 7,
+        "fm_depth": 0,
+        "phase_deg": 60,
+        "note_hold": -1
+      }
+    }
+  ]
+}

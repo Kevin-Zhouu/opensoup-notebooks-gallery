@@ -1,0 +1,6 @@
+id: wave-diffusion-rgb-lab
+status: published
+title: 2D RGB Wave & Diffusion Tank (TensorGraph)
+description: "Non-ML cross-domain proof: 60fps 2D damped wave PDE computed via conv2d Laplacian +
+  feedback ping-pong + packRgb WebGL2 RGB rendering and exact checkpoint scrubbing."
+updatedAt: 2026-12-24T09:55:23.000Z

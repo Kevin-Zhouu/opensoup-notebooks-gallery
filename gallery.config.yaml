@@ -1,0 +1,14 @@
+# Curated homepage layout for opensoup.app
+# Reorder or add/remove IDs here; every ID resolves from notebooks/<id>/ or clips/<id>/.
+heroPrimaryId: dna-lab
+
+heroClips:
+  - dna-lab
+  - gpt2-small-124m-v2
+  - live-cnn-vision-v2
+  - taylor
+  - kubernetes
+
+featuredLabs:
+  - dna-lab
+  - human-biology-lab

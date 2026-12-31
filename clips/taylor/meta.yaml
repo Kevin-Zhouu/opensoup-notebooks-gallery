@@ -1,0 +1,21 @@
+id: taylor
+status: published
+title: Taylor Series
+shortTitle: Taylor Series
+recordings:
+  hero:
+    label: Taylor Series
+    durationSec: 3.2
+    width: 960
+    height: 600
+    caption: Float64 calculus canvas computing partial polynomial sums around the origin.
+    alt: Real-rendered OpenSoup calculus canvas showing Taylor polynomial partial sums smoothly fitting
+      sin(x) around the origin
+    light:
+      poster: ./poster-light.webp
+      mp4: r2://v1/media/taylor/hero-light-081d9771af34.mp4
+      webm: r2://v1/media/taylor/hero-light-74dd6fb84c9b.webm
+    dark:
+      poster: ./poster-dark.webp
+      mp4: r2://v1/media/taylor/hero-dark-3c73ed38181e.mp4
+      webm: r2://v1/media/taylor/hero-dark-afa53be15342.webm

@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "inspection": true,
+  "title": "Declarative GPT-2 Small 124M (100% TensorGraph)",
+  "summary": "Side-by-side 100%-declarative 12-layer GPT-2 Small (124M) running on OpenSoup's domain-agnostic TensorGraph (`repeat: 12`), fused single-CommandEncoder WebGPU, 12 Logit Lens probes, and sharded R2 `shard-manifest` streaming — zero GPT-2-specific TypeScript.",
+  "theme": {
+    "defaultMode": "dark"
+  },
+  "params": [
+    { "id": "prompt", "label": "Prompt", "type": "text", "default": "The United States of", "maxLength": 240 },
+    { "id": "temperature", "label": "Temperature", "type": "number", "min": 0, "max": 1.5, "step": 0.1, "default": 0.8 },
+    { "id": "bypassLn", "label": "Bypass LayerNorm", "type": "boolean", "default": false },
+    { "id": "bypassMlp", "label": "Bypass MLP", "type": "boolean", "default": false }
+  ],
+  "stages": [
+    { "id": "s0", "title": "12-Layer Declarative Transformer" }
+  ],
+  "steps": [
+    {
+      "stage": "s0",
+      "title": "Embeddings → 12 Blocks → Logit Lens → Softmax",
+      "caption": "All 12 Transformer layers, 144 causal attention heads, and 12 Logit Lens probes expand from a single declarative `repeat: 12` JSON block.",
+      "do": [
+        { "tgFocus": "h.0.attn_probs" }
+      ]
+    }
+  ],
+  "tensorGraph": {
+    "id": "gpt2-small-declarative",
+    "promptIdsTensor": "ids",
+    "logitsTensor": "logits",
+    "dataPacks": {
+      "gpt2": {
+        "format": "opensoup-datapack-v1",
+        "kind": "shard-manifest",
+        "url": "https://media.opensoup.app/models/gpt2-small-q8-v1",
+        "sha256": "verified-by-manifest",
+        "totalBytes": 132573744
+      }
+    },
+    "tensors": {
+      "ids": { "kind": "literal", "shape": [4], "data": [464, 1578, 1829, 286] }
+    },
+    "ops": [
+      { "op": "embed", "ids": "ids", "table": "wte.weight", "posTable": "wpe.weight", "out": "resid" },
+      {
+        "repeat": 12,
+        "var": "l",
+        "ops": [
+          { "op": "norm", "mode": "layernorm", "in": "resid", "w": "h.{l}.ln_1.weight", "b": "h.{l}.ln_1.bias", "eps": 1e-5, "bypass": "param:bypassLn", "out": "h.{l}.ln1" },
+          { "op": "linear", "in": "h.{l}.ln1", "w": "h.{l}.attn.c_attn.weight", "b": "h.{l}.attn.c_attn.bias", "out": "h.{l}.qkv" },
+          { "op": "attention", "in": "h.{l}.qkv", "nHead": 12, "causal": true, "out": "h.{l}.attn_out", "probsOut": "h.{l}.attn_probs" },
+          { "op": "linear", "in": "h.{l}.attn_out", "w": "h.{l}.attn.c_proj.weight", "b": "h.{l}.attn.c_proj.bias", "out": "h.{l}.attn_proj" },
+          { "op": "binary", "fn": "add", "a": "resid", "b": "h.{l}.attn_proj", "out": "h.{l}.res1" },
+          { "op": "norm", "mode": "layernorm", "in": "h.{l}.res1", "w": "h.{l}.ln_2.weight", "b": "h.{l}.ln_2.bias", "eps": 1e-5, "bypass": "param:bypassLn", "out": "h.{l}.ln2" },
+          { "op": "linear", "in": "h.{l}.ln2", "w": "h.{l}.mlp.c_fc.weight", "b": "h.{l}.mlp.c_fc.bias", "out": "h.{l}.mlp_fc" },
+          { "op": "act", "mode": "gelu", "in": "h.{l}.mlp_fc", "out": "h.{l}.mlp_gelu" },
+          { "op": "linear", "in": "h.{l}.mlp_gelu", "w": "h.{l}.mlp.c_proj.weight", "b": "h.{l}.mlp.c_proj.bias", "zero": "param:bypassMlp", "out": "h.{l}.mlp_proj" },
+          { "op": "binary", "fn": "add", "a": "h.{l}.res1", "b": "h.{l}.mlp_proj", "out": "h.{l}.res2" },
+          { "op": "binary", "fn": "add", "a": "h.{l}.res2", "b": 0, "out": "resid" }
+        ]
+      },
+      { "op": "norm", "mode": "layernorm", "in": "resid", "w": "ln_f.weight", "b": "ln_f.bias", "eps": 1e-5, "out": "ln_f" },
+      { "op": "linear", "in": "ln_f", "w": "wte.weight", "transposeW": true, "out": "logits" },
+      { "op": "softmax", "in": "logits", "temperature": "param:temperature", "out": "probs" },
+      { "op": "topk", "in": "probs", "k": 5, "out": "top5", "valueKey": "topNextTokens" }
+    ],
+    "probes": [
+      { "name": "layer_0", "from": "h.0.res2", "normMode": "layernorm", "normW": "ln_f.weight", "normB": "ln_f.bias", "headW": "wte.weight", "headTranspose": true, "topK": 5 },
+      { "name": "layer_1", "from": "h.1.res2", "normMode": "layernorm", "normW": "ln_f.weight", "normB": "ln_f.bias", "headW": "wte.weight", "headTranspose": true, "topK": 5 },
+      { "name": "layer_2", "from": "h.2.res2", "normMode": "layernorm", "normW": "ln_f.weight", "normB": "ln_f.bias", "headW": "wte.weight", "headTranspose": true, "topK": 5 },
+      { "name": "layer_3", "from": "h.3.res2", "normMode": "layernorm", "normW": "ln_f.weight", "normB": "ln_f.bias", "headW": "wte.weight", "headTranspose": true, "topK": 5 },
+      { "name": "layer_4", "from": "h.4.res2", "normMode": "layernorm", "normW": "ln_f.weight", "normB": "ln_f.bias", "headW": "wte.weight", "headTranspose": true, "topK": 5 },
+      { "name": "layer_5", "from": "h.5.res2", "normMode": "layernorm", "normW": "ln_f.weight", "normB": "ln_f.bias", "headW": "wte.weight", "headTranspose": true, "topK": 5 },
+      { "name": "layer_6", "from": "h.6.res2", "normMode": "layernorm", "normW": "ln_f.weight", "normB": "ln_f.bias", "headW": "wte.weight", "headTranspose": true, "topK": 5 },
+      { "name": "layer_7", "from": "h.7.res2", "normMode": "layernorm", "normW": "ln_f.weight", "normB": "ln_f.bias", "headW": "wte.weight", "headTranspose": true, "topK": 5 },
+      { "name": "layer_8", "from": "h.8.res2", "normMode": "layernorm", "normW": "ln_f.weight", "normB": "ln_f.bias", "headW": "wte.weight", "headTranspose": true, "topK": 5 },
+      { "name": "layer_9", "from": "h.9.res2", "normMode": "layernorm", "normW": "ln_f.weight", "normB": "ln_f.bias", "headW": "wte.weight", "headTranspose": true, "topK": 5 },
+      { "name": "layer_10", "from": "h.10.res2", "normMode": "layernorm", "normW": "ln_f.weight", "normB": "ln_f.bias", "headW": "wte.weight", "headTranspose": true, "topK": 5 },
+      { "name": "layer_11", "from": "h.11.res2", "normMode": "layernorm", "normW": "ln_f.weight", "normB": "ln_f.bias", "headW": "wte.weight", "headTranspose": true, "topK": 5 }
+    ],
+    "views": [
+      { "tensor": "h.0.attn_probs", "label": "Layer 0 Attention (12 Heads)", "kind": "prob", "x": 24, "y": 48, "w": 280, "h": 220 },
+      { "tensor": "h.5.res2", "label": "Layer 5 Residual Stream", "kind": "signed", "x": 348, "y": 48, "w": 260, "h": 150 },
+      { "tensor": "h.11.res2", "label": "Layer 11 Residual Stream", "kind": "signed", "x": 652, "y": 48, "w": 260, "h": 150 },
+      { "tensor": "ln_f", "label": "Final LayerNorm (LN_f)", "kind": "signed", "x": 348, "y": 248, "w": 260, "h": 150 },
+      { "tensor": "probs", "label": "Next-Token Probs (50,257)", "kind": "prob-bars", "x": 652, "y": 248, "w": 260, "h": 150, "topK": 8 }
+    ]
+  }
+}

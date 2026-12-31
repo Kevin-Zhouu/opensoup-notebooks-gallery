@@ -1,0 +1,12 @@
+id: heuristic-learning-lab
+status: published
+title: "Heuristic Learning Lab: Beating a CNN with 14 Lines of Code"
+tagline: No neural nets · No gradient descent · Draw digits on Frame 1 · Evolve code on Frame 2 ·
+  Race a real pretrained CNN on Frame 3
+description: Explore Jiayi Weng's Heuristic Learning paradigm directly on 3,900 real MNIST
+  handwritten digits. Draw any digit on Frame 1 to watch 14 readable lines of code X-ray loops,
+  stroke angles, and wave harmonics in 0.4ms—click any line to ablate it live. Switch to Frame 2 to
+  evolve the code from 2 lines (36%) to 14 lines (97.5%) via discrete program search and 1-shot
+  closed-form Ridge regression with 0% catastrophic forgetting. Then race your heuristic live
+  against OpenSoup's real pretrained 1,210-weight CNN on Frame 3.
+updatedAt: 2026-12-30T17:27:36.000Z

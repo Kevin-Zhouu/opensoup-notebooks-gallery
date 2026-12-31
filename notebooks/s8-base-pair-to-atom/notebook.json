@@ -1,0 +1,720 @@
+{
+  "version": 1,
+  "title": "Inside a Letter of DNA: From Base Pair to Quarks",
+  "subtitle": "One continuous zoom, 4 nm to 1 fm, through a single carbon atom in the gene for hemoglobin",
+  "summary": "Start on stacked base pairs of human DNA and fall into one carbon atom: through a sea of atoms, across the emptiness inside it, to 6 protons and 6 neutrons, and into the quarks of one proton. One camera, one scene, no cuts.",
+  "topic": "Structure of matter from a DNA base pair to a single atom, its nucleus and quarks",
+  "trust": "computed",
+  "theme": {
+    "defaultMode": "dark",
+    "gridStyle": "none",
+    "frameBorder": "transparent",
+    "frameBg": "#0E1111"
+  },
+  "sources": [
+    {
+      "title": "Olson et al. (2001), A standard reference frame for the description of nucleic acid base-pair geometry",
+      "url": "https://scholarship.libraries.rutgers.edu/esploro/outputs/journalArticle/A-standard-reference-frame-for-the/991031665658704646",
+      "note": "Positions of every base atom and the shape of both base pairs."
+    },
+    {
+      "title": "Protein Data Bank entry 1BNA, Drew et al. (1981), Structure of a B-DNA dodecamer",
+      "url": "https://www.rcsb.org/structure/1BNA",
+      "note": "Backbone shape of one nucleotide, refined to standard bond lengths."
+    },
+    {
+      "title": "Wang (1979), Helical repeat of DNA in solution, PNAS 76, 200 to 203",
+      "url": "https://doi.org/10.1073/pnas.76.1.200",
+      "note": "10.4 base pairs per turn."
+    },
+    {
+      "title": "NCBI Reference Sequence NM_000518.5, human hemoglobin subunit beta (HBB)",
+      "url": "https://www.ncbi.nlm.nih.gov/nuccore/NM_000518.5",
+      "note": "The letters in view."
+    },
+    {
+      "title": "Clementi and Raimondi (1963), Atomic screening constants from SCF functions, J. Chem. Phys. 38, 2686",
+      "url": "https://doi.org/10.1063/1.1733573",
+      "note": "Shape of every electron orbital."
+    },
+    {
+      "title": "IAEA nuclear charge radii, Angeli and Marinova (2013)",
+      "url": "https://www-nds.iaea.org/radii/",
+      "note": "Carbon-12 rms charge radius 2.4702 fm."
+    },
+    {
+      "title": "CODATA 2022 proton rms charge radius, NIST",
+      "url": "https://physics.nist.gov/cgi-bin/cuu/Value?rp",
+      "note": "0.84075 fm."
+    },
+    {
+      "title": "ZEUS Collaboration (2016), Limits on the effective quark radius from inclusive ep scattering at HERA",
+      "url": "https://arxiv.org/abs/1604.01280",
+      "note": "No size found. Upper limit 0.00043 fm."
+    },
+    {
+      "title": "Yang et al. (2018), Proton mass decomposition from the QCD energy momentum tensor, PRL 121, 212001",
+      "url": "https://arxiv.org/abs/1808.08677",
+      "note": "About 9 percent of the proton's mass comes from quark masses."
+    },
+    {
+      "title": "Bissey et al. (2007), Gluon flux-tube distribution and linear confinement in baryons, Phys. Rev. D 76, 114512",
+      "url": "https://arxiv.org/abs/hep-lat/0606016",
+      "note": "The gluon field between three separated quarks gathers into a Y shape."
+    }
+  ],
+  "stages": [
+    {
+      "id": "molecule",
+      "title": "The molecule"
+    },
+    {
+      "id": "atom",
+      "title": "The atom"
+    },
+    {
+      "id": "nucleus",
+      "title": "The nucleus"
+    }
+  ],
+  "tensorGraph": {
+    "id": "thermal-clock",
+    "autoplay": true,
+    "checkpointInterval": 64,
+    "tensors": {
+      "swing_x": {
+        "kind": "gaussian",
+        "shape": [
+          4,
+          4
+        ],
+        "cx": 0.5,
+        "cy": 0.5,
+        "sigma": 0.6,
+        "amplitude": 1.0
+      },
+      "swing_y": {
+        "kind": "literal",
+        "shape": [
+          4,
+          4
+        ],
+        "data": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "ops": [
+      {
+        "op": "binary",
+        "fn": "mul",
+        "a": "swing_x",
+        "b": 0.995004165,
+        "out": "xc"
+      },
+      {
+        "op": "binary",
+        "fn": "mul",
+        "a": "swing_y",
+        "b": 0.099833417,
+        "out": "ys"
+      },
+      {
+        "op": "binary",
+        "fn": "sub",
+        "a": "xc",
+        "b": "ys",
+        "out": "x_raw"
+      },
+      {
+        "op": "binary",
+        "fn": "mul",
+        "a": "swing_x",
+        "b": 0.099833417,
+        "out": "xs"
+      },
+      {
+        "op": "binary",
+        "fn": "mul",
+        "a": "swing_y",
+        "b": 0.995004165,
+        "out": "yc"
+      },
+      {
+        "op": "binary",
+        "fn": "add",
+        "a": "xs",
+        "b": "yc",
+        "out": "y_raw"
+      },
+      {
+        "op": "unary",
+        "fn": "clamp",
+        "in": "x_raw",
+        "min": -1.0,
+        "max": 1.0,
+        "out": "x_next"
+      },
+      {
+        "op": "unary",
+        "fn": "clamp",
+        "in": "y_raw",
+        "min": -1.0,
+        "max": 1.0,
+        "out": "y_next"
+      }
+    ],
+    "feedback": [
+      {
+        "from": "x_next",
+        "to": "swing_x"
+      },
+      {
+        "from": "y_next",
+        "to": "swing_y"
+      }
+    ],
+    "views": []
+  },
+  "scaleField": {
+    "rootNodeId": "dna_to_quarks",
+    "initialPose": {
+      "nodeId": "dna_to_quarks",
+      "fovMeters": 4e-09,
+      "localOffsetMeters": [
+        0,
+        0
+      ]
+    },
+    "nodes": [
+      {
+        "id": "dna_to_quarks",
+        "title": "Base Pair to Quarks",
+        "subtitle": "Model, not observed imagery",
+        "archetype": "topological-polymer-field",
+        "rendererPluginId": "base-pair-to-atom",
+        "instrumentMode": "Live GPU Quantum Field",
+        "provenance": "STATISTICAL MATERIAL MODEL",
+        "fovRangeMeters": [
+          1e-15,
+          6e-09
+        ],
+        "navigation": "planar",
+        "envContext": {
+          "materialClass": "chromatin-dna",
+          "baseRgb": [
+            0.36,
+            0.74,
+            0.42
+          ]
+        },
+        "tuningParams": {
+          "motion": {
+            "label": "Motion speed",
+            "default": 1,
+            "min": 0,
+            "max": 2,
+            "step": 0.05
+          },
+          "aperture": {
+            "label": "Lens aperture",
+            "default": 1,
+            "min": 0,
+            "max": 2,
+            "step": 0.05
+          },
+          "sway": {
+            "label": "Camera sway",
+            "default": 1,
+            "min": 0,
+            "max": 3,
+            "step": 0.1
+          },
+          "gloss": {
+            "label": "Surface gloss",
+            "default": 1,
+            "min": 0,
+            "max": 2,
+            "step": 0.05
+          },
+          "water": {
+            "label": "Water shown",
+            "default": 1,
+            "min": 0,
+            "max": 2.5,
+            "step": 0.1
+          },
+          "cloud": {
+            "label": "Electron cloud",
+            "default": 1,
+            "min": 0,
+            "max": 2,
+            "step": 0.05
+          },
+          "field": {
+            "label": "Haze in the void",
+            "default": 1,
+            "min": 0,
+            "max": 2,
+            "step": 0.05
+          },
+          "aimAssist": {
+            "label": "Steer to nearest nucleus",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.05
+          }
+        },
+        "credits": [
+          {
+            "label": "Base geometry",
+            "source": "Olson et al. 2001",
+            "license": "Published values",
+            "url": "https://scholarship.libraries.rutgers.edu/esploro/outputs/journalArticle/A-standard-reference-frame-for-the/991031665658704646"
+          },
+          {
+            "label": "Backbone conformation",
+            "source": "PDB 1BNA",
+            "license": "CC0 1.0",
+            "url": "https://www.rcsb.org/structure/1BNA"
+          }
+        ]
+      }
+    ],
+    "bookmarks": [
+      {
+        "id": "stack",
+        "label": "Stacked base pairs",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 4e-09,
+        "localOffsetMeters": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "pair",
+        "label": "One base pair",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 1.7e-09,
+        "localOffsetMeters": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "bonds",
+        "label": "Hydrogen bonds",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 8.2e-10,
+        "localOffsetMeters": [
+          1.2598588904263694e-10,
+          -2.4411955522142278e-11
+        ]
+      },
+      {
+        "id": "sea",
+        "label": "A sea of atoms",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 3.6e-10,
+        "localOffsetMeters": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "core",
+        "label": "One carbon atom",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 1.4e-10,
+        "localOffsetMeters": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "near",
+        "label": "The crowd thins",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 2.4e-11,
+        "localOffsetMeters": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "void",
+        "label": "The void",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 1.2e-12,
+        "localOffsetMeters": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "spark",
+        "label": "First light",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 9e-14,
+        "localOffsetMeters": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "nucleus",
+        "label": "Nucleus",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 1e-14,
+        "localOffsetMeters": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "proton",
+        "label": "One proton",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 2.6e-15,
+        "localOffsetMeters": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "quarks",
+        "label": "Quarks",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 1.25e-15,
+        "localOffsetMeters": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "h_atom",
+        "label": "A hydrogen atom",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 3e-10,
+        "localOffsetMeters": [
+          1.8385711337299053e-10,
+          -6.899970668005303e-11
+        ]
+      },
+      {
+        "id": "h_void",
+        "label": "Inside hydrogen",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 1.2e-12,
+        "localOffsetMeters": [
+          1.8385711337299053e-10,
+          -6.899970668005303e-11
+        ]
+      },
+      {
+        "id": "h_proton",
+        "label": "A lone proton",
+        "nodeId": "dna_to_quarks",
+        "fovMeters": 3.2e-15,
+        "localOffsetMeters": [
+          1.8385711337299053e-10,
+          -6.899970668005303e-11
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "s_stack",
+      "stage": "molecule",
+      "title": "Letters in a stack",
+      "explain": "Each flat rung is one base pair, one letter of genetic code. They sit 0.334 nm apart, close enough to touch.",
+      "watch": "The two backbones wind to the right, one full turn every 10.4 letters.",
+      "do": [
+        {
+          "scaleJump": "stack"
+        }
+      ]
+    },
+    {
+      "id": "s_pair",
+      "stage": "molecule",
+      "title": "One letter: G meets C",
+      "explain": "Two flat molecules face each other. The dim shapes behind them are more DNA and water.",
+      "watch": "The view turns to look straight down the helix, onto one rung.",
+      "do": [
+        {
+          "scaleJump": "pair"
+        }
+      ]
+    },
+    {
+      "id": "s_bonds",
+      "stage": "molecule",
+      "title": "Three weak bonds hold it shut",
+      "explain": "The faint pale threads are hydrogen bonds. They are weak enough for the cell to unzip DNA to read it.",
+      "watch": "Three bonds here. An A and T pair has only two.",
+      "do": [
+        {
+          "scaleJump": "bonds"
+        }
+      ]
+    },
+    {
+      "id": "s_sea",
+      "stage": "atom",
+      "title": "A sea of atoms",
+      "explain": "The smooth skins dissolve, but nothing moves. Each glow is one atom, in the place its surface was.",
+      "watch": "Amber and blue atoms are DNA. The small steel blue ones are water, packed in on every side.",
+      "do": [
+        {
+          "scaleJump": "sea"
+        }
+      ]
+    },
+    {
+      "id": "s_core",
+      "stage": "atom",
+      "title": "An atom is a cloud",
+      "explain": "The amber glow ahead is one carbon. It is brightest where its electrons are most likely to be.",
+      "watch": "The point in the middle marks the nucleus, still thousands of times too small to see.",
+      "do": [
+        {
+          "scaleJump": "core"
+        }
+      ]
+    },
+    {
+      "id": "s_void",
+      "stage": "atom",
+      "title": "Almost nothing here",
+      "explain": "The neighbors have slid out of view. If the nucleus were a marble, this atom would be about a kilometer wide.",
+      "watch": "The light stays a point. Keep falling.",
+      "do": [
+        {
+          "scaleJump": "void"
+        }
+      ]
+    },
+    {
+      "id": "s_spark",
+      "stage": "atom",
+      "title": "Still falling",
+      "explain": "The nucleus holds 99.97 percent of the atom's mass in a space this small.",
+      "watch": "The spark finally starts to have a shape.",
+      "do": [
+        {
+          "scaleJump": "spark"
+        }
+      ]
+    },
+    {
+      "id": "s_nucleus",
+      "stage": "nucleus",
+      "title": "Twelve particles",
+      "explain": "Six protons (amber) and six neutrons (ice blue), packed until they overlap. Six protons is what makes this carbon.",
+      "watch": "Each soft light inside is one particle.",
+      "do": [
+        {
+          "scaleJump": "nucleus"
+        }
+      ]
+    },
+    {
+      "id": "s_proton",
+      "stage": "nucleus",
+      "title": "A proton opens",
+      "explain": "A proton is not a solid ball. Inside are three points, tied together by a restless field.",
+      "watch": "Two amber points are up quarks. The blue one is a down quark.",
+      "do": [
+        {
+          "scaleJump": "proton"
+        }
+      ]
+    },
+    {
+      "id": "s_quarks",
+      "stage": "nucleus",
+      "title": "Points with no size",
+      "explain": "However far you zoom, a quark stays a point. No experiment has ever measured a size for one.",
+      "watch": "The bright strands are the gluon field. Energy like this is most of the proton's mass.",
+      "do": [
+        {
+          "scaleJump": "quarks"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "hydrogen",
+      "title": "What if you fall into hydrogen instead?",
+      "description": "The same dive into the hydrogen atom that holds the two letters together: one electron, one proton, nothing else.",
+      "steps": [
+        {
+          "id": "h1",
+          "stage": "atom",
+          "title": "Next door: hydrogen",
+          "explain": "This hydrogen sits inside the middle hydrogen bond of the same pair.",
+          "watch": "Its cloud is thin: hydrogen has only one electron, and it is shared in the bond.",
+          "do": [
+            {
+              "scaleJump": "h_atom"
+            }
+          ]
+        },
+        {
+          "id": "h2",
+          "stage": "atom",
+          "title": "The same emptiness",
+          "explain": "The void looks the same. Every atom is built this way.",
+          "watch": "One point of light ahead.",
+          "do": [
+            {
+              "scaleJump": "h_void"
+            }
+          ]
+        },
+        {
+          "id": "h3",
+          "stage": "nucleus",
+          "title": "One proton, alone",
+          "explain": "Carbon had twelve particles here. Hydrogen has one.",
+          "watch": "The same amber proton, the same three quarks.",
+          "do": [
+            {
+              "scaleJump": "h_proton"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fall",
+      "title": "Fall without stopping",
+      "description": "From one letter of DNA to the nucleus in a single drop.",
+      "steps": [
+        {
+          "id": "f1",
+          "stage": "molecule",
+          "title": "Start here",
+          "explain": "One letter of DNA.",
+          "watch": "Pick the atom in the center. That is where you are going.",
+          "do": [
+            {
+              "scaleJump": "pair"
+            }
+          ]
+        },
+        {
+          "id": "f2",
+          "stage": "nucleus",
+          "title": "Arrive",
+          "explain": "Everything you passed on the way was one atom.",
+          "watch": "The view just shrank more than 100,000 times.",
+          "do": [
+            {
+              "scaleJump": "nucleus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rise",
+      "title": "Zoom out from a quark",
+      "description": "Start inside one proton and pull back until one light becomes a crowd of atoms, and the crowd becomes DNA.",
+      "steps": [
+        {
+          "id": "r1",
+          "stage": "nucleus",
+          "title": "Inside one proton",
+          "explain": "Three quarks, in one of the twelve particles of one nucleus.",
+          "watch": "This is as deep as the view goes.",
+          "do": [
+            {
+              "scaleJump": "quarks"
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "stage": "atom",
+          "title": "One spark",
+          "explain": "The whole nucleus is now a single point, alone in the dark.",
+          "watch": "Keep watching the edges.",
+          "do": [
+            {
+              "scaleJump": "void"
+            }
+          ]
+        },
+        {
+          "id": "r2b",
+          "stage": "atom",
+          "title": "Neighbors appear",
+          "explain": "Soft glows drift in from the edges. Each one is another atom.",
+          "watch": "The nearest belong to the same molecule. The rest are more DNA and water.",
+          "do": [
+            {
+              "scaleJump": "near"
+            }
+          ]
+        },
+        {
+          "id": "r3",
+          "stage": "atom",
+          "title": "Then a sea of them",
+          "explain": "Atoms fill the space on every side, and each one is as empty as the one you left.",
+          "watch": "Near ones sweep past. Far ones sink into mist.",
+          "do": [
+            {
+              "scaleJump": "sea"
+            }
+          ]
+        },
+        {
+          "id": "r3b",
+          "stage": "molecule",
+          "title": "Surfaces close around them",
+          "explain": "From out here, clouds of electrons look like solid shapes.",
+          "watch": "Every glow is now the inside of a smooth round atom.",
+          "do": [
+            {
+              "scaleJump": "pair"
+            }
+          ]
+        },
+        {
+          "id": "r4",
+          "stage": "molecule",
+          "title": "And they were DNA all along",
+          "explain": "The letters stack up again, and the glow is hidden inside.",
+          "watch": "All of this fits in a view 4 nm tall.",
+          "do": [
+            {
+              "scaleJump": "stack"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

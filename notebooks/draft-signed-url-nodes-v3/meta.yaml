@@ -1,0 +1,9 @@
+id: draft-signed-url-nodes-v3
+status: published
+title: Signed-URL upload & malware scan (Refined)
+tagline: Refined horizontal nodes · 32px icons on matte glass · Alex Xu plane split & numbered flow
+description: "First-principles atomic refinement of the OpenSoup node design inspired by Alex Xu's
+  playbooks: keeps the sleek horizontal architectural card and neutral matte glass icon well, scales
+  icons proportionally from 22px to 32px, removes 1-node zone chrome and duplicate badges, separates
+  Control Plane from Data Plane, and enforces honest failure isolation."
+updatedAt: 2026-12-23T12:21:46.000Z

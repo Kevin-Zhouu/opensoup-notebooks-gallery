@@ -1,0 +1,7 @@
+id: gpt2-tensorgraph-lab
+status: published
+title: Declarative GPT-2 Small 124M (100% TensorGraph)
+description: "Side-by-side 100%-declarative 12-layer GPT-2 Small (124M) running on OpenSoup's
+  domain-agnostic TensorGraph (`repeat: 12`), fused single-CommandEncoder WebGPU, 12 Logit Lens
+  probes, and sharded R2 `shard-manifest` streaming — zero GPT-2-specific TypeScript."
+updatedAt: 2026-12-25T03:01:09.000Z

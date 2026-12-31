@@ -1,0 +1,2943 @@
+{
+  "version": 1,
+  "title": "ENIGMA M3: Authentic WWII 3-Rotor Cipher Machine",
+  "subtitle": "Clickable 26-Lamp QWERTZU Board · Draggable Brass Rotor Wheels · Custom Text Input · UKW-B Wiring",
+  "summary": "A historically exact Enigma M3 cipher machine built with declarative Canvas2D Atomic Interactive Components (`BrassRotorThumbwheel` & `EnigmaLampKey`). Click any glowing QWERTZU bulb or type custom text to watch real current trace through Rotors III→II→I→UKW-B, drag the brass thumbwheels to change keys, and verify Enigma’s reciprocal self-decryption live.",
+  "topic": "ENIGMA M3 Cipher Machine",
+  "trust": "computed",
+  "theme": {
+    "preset": "midnight",
+    "gridStyle": "none"
+  },
+  "templates": {
+    "custom:BrassRotorThumbwheel": {
+      "id": "BrassRotorThumbwheel",
+      "pkg": "custom",
+      "description": "Draggable Wehrmacht knurled brass Enigma rotor thumbwheel with vertical drag & double-click reset to A.",
+      "props": {
+        "target": {
+          "type": "param",
+          "required": true
+        },
+        "label": {
+          "type": "string",
+          "default": "ROTOR"
+        }
+      },
+      "template": {
+        "id": "$id",
+        "atom": "stack",
+        "layout": "overlay",
+        "w": 158,
+        "h": 50,
+        "interact": {
+          "cursor": "ns-resize",
+          "onDrag": {
+            "$target": "mod(round($start - $dy / 10), 26)"
+          },
+          "onDoubleClick": {
+            "$target": "0"
+          },
+          "hint": "Drag vertically to spin rotor wheel; double-click to reset to A"
+        },
+        "children": [
+          {
+            "id": "$id.bezel",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": 0,
+            "w": 158,
+            "h": 50,
+            "radius": 10,
+            "fill": {
+              "bind": "$pressed ? '#1e1912' : ($hovered ? '#181410' : '#12151d')"
+            },
+            "stroke": {
+              "bind": "$pressed ? '#fbbf24' : ($hovered ? '#d97706' : '#524127')"
+            },
+            "strokeWidth": {
+              "bind": "$hovered || $pressed ? 1.8 : 1.3"
+            }
+          },
+          {
+            "id": "$id.lbl",
+            "atom": "text",
+            "format": "mono",
+            "x": 10,
+            "y": 8,
+            "w": 76,
+            "size": 9.5,
+            "weight": 800,
+            "color": "#fbbf24",
+            "text": "$label"
+          },
+          {
+            "id": "$id.sub",
+            "atom": "text",
+            "format": "mono",
+            "x": 10,
+            "y": 26,
+            "w": 78,
+            "size": 9,
+            "weight": 600,
+            "color": "#94a3b8",
+            "text": {
+              "bind": "'DRAG ' + alpha[mod(round($target) - 1, 26)] + '·' + alpha[mod(round($target), 26)] + '·' + alpha[mod(round($target) + 1, 26)]"
+            }
+          },
+          {
+            "id": "$id.win",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 92,
+            "y": 9,
+            "w": 32,
+            "h": 32,
+            "radius": 6,
+            "fill": "#fef3c7",
+            "stroke": "#b45309",
+            "strokeWidth": 1.5
+          },
+          {
+            "id": "$id.ch",
+            "atom": "text",
+            "format": "mono",
+            "x": 92,
+            "y": 16,
+            "w": 32,
+            "size": 16,
+            "weight": 900,
+            "align": "center",
+            "color": "#1c1917",
+            "text": {
+              "bind": "alpha[mod(round($target), 26)]"
+            }
+          },
+          {
+            "id": "$id.up",
+            "atom": "stack",
+            "layout": "overlay",
+            "x": 130,
+            "y": 5,
+            "w": 22,
+            "h": 18,
+            "interact": {
+              "cursor": "pointer",
+              "onClick": {
+                "$target": "mod(round($target) + 1, 26)"
+              }
+            },
+            "children": [
+              {
+                "id": "$id.up_bg",
+                "atom": "shape",
+                "kind": "rect",
+                "x": 0,
+                "y": 0,
+                "w": 22,
+                "h": 18,
+                "radius": 4,
+                "fill": {
+                  "bind": "$pressed ? '#b45309' : ($hovered ? '#451a03' : '#1f2430')"
+                },
+                "stroke": {
+                  "bind": "$hovered ? '#fbbf24' : '#475569'"
+                },
+                "strokeWidth": 1
+              },
+              {
+                "id": "$id.up_t",
+                "atom": "text",
+                "format": "mono",
+                "x": 0,
+                "y": 2,
+                "w": 22,
+                "size": 10,
+                "weight": 800,
+                "align": "center",
+                "color": "#fde68a",
+                "text": "▲"
+              }
+            ]
+          },
+          {
+            "id": "$id.dn",
+            "atom": "stack",
+            "layout": "overlay",
+            "x": 130,
+            "y": 27,
+            "w": 22,
+            "h": 18,
+            "interact": {
+              "cursor": "pointer",
+              "onClick": {
+                "$target": "mod(round($target) - 1, 26)"
+              }
+            },
+            "children": [
+              {
+                "id": "$id.dn_bg",
+                "atom": "shape",
+                "kind": "rect",
+                "x": 0,
+                "y": 0,
+                "w": 22,
+                "h": 18,
+                "radius": 4,
+                "fill": {
+                  "bind": "$pressed ? '#b45309' : ($hovered ? '#451a03' : '#1f2430')"
+                },
+                "stroke": {
+                  "bind": "$hovered ? '#fbbf24' : '#475569'"
+                },
+                "strokeWidth": 1
+              },
+              {
+                "id": "$id.dn_t",
+                "atom": "text",
+                "format": "mono",
+                "x": 0,
+                "y": 2,
+                "w": 22,
+                "size": 10,
+                "weight": 800,
+                "align": "center",
+                "color": "#fde68a",
+                "text": "▼"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "custom:EnigmaLampKey": {
+      "id": "EnigmaLampKey",
+      "pkg": "custom",
+      "description": "Directly clickable incandescent circular QWERTZU lampboard bulb with brass bezel and hover/press glow.",
+      "props": {
+        "ch": {
+          "type": "string",
+          "required": true
+        },
+        "lIdx": {
+          "type": "number",
+          "required": true
+        }
+      },
+      "template": {
+        "id": "$id",
+        "atom": "stack",
+        "layout": "overlay",
+        "w": 44,
+        "h": 44,
+        "scale": {
+          "bind": "$pressed ? 0.90 : ($hovered ? 1.07 : 1)"
+        },
+        "interact": {
+          "cursor": "pointer",
+          "onClick": {
+            "preset": "'custom'",
+            "custom_msg": "len(custom_msg) >= 8 ? '$ch' : (custom_msg + '$ch')"
+          },
+          "hint": "Click lamp key to type letter into Enigma tape"
+        },
+        "children": [
+          {
+            "id": "$id.glow",
+            "atom": "shape",
+            "kind": "circle",
+            "x": 0,
+            "y": 0,
+            "w": 44,
+            "h": 44,
+            "r": 22,
+            "fill": "#f59e0b",
+            "opacity": {
+              "bind": "has_key == 1 && out_idx == $lIdx ? 0.38 : ($hovered ? 0.14 : 0)"
+            }
+          },
+          {
+            "id": "$id.bulb",
+            "atom": "shape",
+            "kind": "circle",
+            "x": 5,
+            "y": 5,
+            "w": 34,
+            "h": 34,
+            "r": 17,
+            "fill": {
+              "bind": "has_key == 1 && out_idx == $lIdx ? '#fbbf24' : (has_key == 1 && in_idx == $lIdx ? '#0e3a4c' : ($pressed ? '#1e293b' : '#11161f'))"
+            },
+            "stroke": {
+              "bind": "has_key == 1 && out_idx == $lIdx ? '#fef08a' : (has_key == 1 && in_idx == $lIdx ? '#38bdf8' : ($hovered || $pressed ? '#fbbf24' : '#2c3648'))"
+            },
+            "strokeWidth": {
+              "bind": "$hovered || $pressed ? 2.2 : 1.8"
+            }
+          },
+          {
+            "id": "$id.txt",
+            "atom": "text",
+            "format": "mono",
+            "x": 5,
+            "y": 14,
+            "w": 34,
+            "size": 14,
+            "weight": 800,
+            "align": "center",
+            "color": {
+              "bind": "has_key == 1 && out_idx == $lIdx ? '#1c1204' : (has_key == 1 && in_idx == $lIdx ? '#7dd3fc' : ($hovered ? '#fde68a' : '#94a3b8'))"
+            },
+            "text": "$ch"
+          }
+        ]
+      }
+    },
+    "ui:TactileKey": {
+      "id": "TactileKey",
+      "pkg": "ui",
+      "description": "Beveled hardware keycap with hover highlight, press depress physics, and declarative AST onClick mutation.",
+      "props": {
+        "label": {
+          "type": "string",
+          "required": true
+        },
+        "target": {
+          "type": "param",
+          "required": true
+        },
+        "expr": {
+          "type": "expr",
+          "required": true
+        },
+        "w": {
+          "type": "number",
+          "default": 56
+        },
+        "h": {
+          "type": "number",
+          "default": 38
+        },
+        "fill": {
+          "type": "color",
+          "default": "#1e293b"
+        },
+        "activeFill": {
+          "type": "color",
+          "default": "#334155"
+        },
+        "accent": {
+          "type": "color",
+          "default": "#38bdf8"
+        },
+        "textColor": {
+          "type": "color",
+          "default": "#f8fafc"
+        },
+        "fontSize": {
+          "type": "number",
+          "default": 13
+        }
+      },
+      "template": {
+        "id": "$id",
+        "atom": "stack",
+        "layout": "overlay",
+        "w": "$w",
+        "h": "$h",
+        "scale": {
+          "bind": "$pressed ? 0.95 : ($hovered ? 1.03 : 1)"
+        },
+        "interact": {
+          "cursor": "pointer",
+          "onClick": {
+            "$target": "$expr"
+          }
+        },
+        "children": [
+          {
+            "id": "$id.shadow",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": 2,
+            "w": "$w",
+            "h": "$h",
+            "radius": 7,
+            "fill": "#020617"
+          },
+          {
+            "id": "$id.cap",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": {
+              "bind": "$pressed ? 2 : 0"
+            },
+            "w": "$w",
+            "h": "$h",
+            "radius": 7,
+            "fill": {
+              "bind": "$pressed ? '$activeFill' : '$fill'"
+            },
+            "stroke": {
+              "bind": "$hovered || $pressed ? '$accent' : '#475569'"
+            },
+            "strokeWidth": {
+              "bind": "$hovered || $pressed ? 1.8 : 1.1"
+            }
+          },
+          {
+            "id": "$id.lbl",
+            "atom": "text",
+            "format": "mono",
+            "x": 0,
+            "y": {
+              "bind": "($h - $fontSize * 1.35) / 2 + ($pressed ? 2 : 0)"
+            },
+            "w": "$w",
+            "size": "$fontSize",
+            "weight": 700,
+            "align": "center",
+            "color": "$textColor",
+            "text": "$label"
+          }
+        ]
+      }
+    }
+  },
+  "params": [
+    {
+      "id": "preset",
+      "label": "Message",
+      "type": "choice",
+      "default": "opensoup",
+      "options": [
+        "opensoup",
+        "decrypt",
+        "enigma",
+        "double",
+        "custom"
+      ],
+      "optionLabels": {
+        "opensoup": "OPENSOUP",
+        "decrypt": "Decrypt",
+        "enigma": "BLETCHLY",
+        "double": "Double-Step",
+        "custom": "Custom"
+      },
+      "canvasOnly": true
+    },
+    {
+      "id": "custom_msg",
+      "label": "Custom Text",
+      "type": "text",
+      "default": "OPENSOUP",
+      "maxLength": 8,
+      "uppercase": true,
+      "placeholder": "TURING",
+      "canvasOnly": true
+    },
+    {
+      "id": "r1_start",
+      "label": "Rotor I (0=A..25=Z)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 25,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "r2_start",
+      "label": "Rotor II (0=A..25=Z)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 25,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "r3_start",
+      "label": "Rotor III (0=A..25=Z)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 25,
+      "step": 1,
+      "canvasOnly": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "setup",
+      "title": "Set Rotor Key"
+    },
+    {
+      "id": "type",
+      "title": "Encrypt Keystrokes"
+    }
+  ],
+  "state": {
+    "alpha": "'ABCDEFGHIJKLMNOPQRSTUVWXYZ'",
+    "r1_fwd": [
+      4,
+      10,
+      12,
+      5,
+      11,
+      6,
+      3,
+      16,
+      21,
+      25,
+      13,
+      19,
+      14,
+      22,
+      24,
+      7,
+      23,
+      20,
+      18,
+      15,
+      0,
+      8,
+      1,
+      17,
+      2,
+      9
+    ],
+    "r1_inv": [
+      20,
+      22,
+      24,
+      6,
+      0,
+      3,
+      5,
+      15,
+      21,
+      25,
+      1,
+      4,
+      2,
+      10,
+      12,
+      19,
+      7,
+      23,
+      18,
+      11,
+      17,
+      8,
+      13,
+      16,
+      14,
+      9
+    ],
+    "r2_fwd": [
+      0,
+      9,
+      3,
+      10,
+      18,
+      8,
+      17,
+      20,
+      23,
+      1,
+      11,
+      7,
+      22,
+      19,
+      12,
+      2,
+      16,
+      6,
+      25,
+      13,
+      15,
+      24,
+      5,
+      21,
+      14,
+      4
+    ],
+    "r2_inv": [
+      0,
+      9,
+      15,
+      2,
+      25,
+      22,
+      17,
+      11,
+      5,
+      1,
+      3,
+      10,
+      14,
+      19,
+      24,
+      20,
+      16,
+      6,
+      4,
+      13,
+      7,
+      23,
+      12,
+      8,
+      21,
+      18
+    ],
+    "r3_fwd": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      2,
+      15,
+      17,
+      19,
+      23,
+      21,
+      25,
+      13,
+      24,
+      4,
+      8,
+      22,
+      6,
+      0,
+      10,
+      12,
+      20,
+      18,
+      16,
+      14
+    ],
+    "r3_inv": [
+      19,
+      0,
+      6,
+      1,
+      15,
+      2,
+      18,
+      3,
+      16,
+      4,
+      20,
+      5,
+      21,
+      13,
+      25,
+      7,
+      24,
+      8,
+      23,
+      9,
+      22,
+      11,
+      17,
+      10,
+      14,
+      12
+    ],
+    "ukw": [
+      24,
+      17,
+      20,
+      7,
+      16,
+      18,
+      11,
+      3,
+      15,
+      23,
+      13,
+      6,
+      14,
+      10,
+      12,
+      8,
+      4,
+      1,
+      5,
+      25,
+      2,
+      22,
+      21,
+      9,
+      0,
+      19
+    ],
+    "msg_arr": "preset == 'opensoup' ? [14,15,4,13,18,14,20,15] : preset == 'decrypt' ? [19,7,2,18,1,10,11,22] : preset == 'enigma' ? [1,11,4,19,2,7,11,24] : preset == 'double' ? [0,0,0,0,0,1,1,1] : (len(trim(custom_msg)) > 0 ? seq(k, 0, 7, k < len(upper(custom_msg)) ? clamp(charCode(upper(custom_msg), k) - 65, 0, 25) : 0) : [14,15,4,13,18,14,20,15])",
+    "msg_len": "preset == 'custom' ? clamp(len(trim(custom_msg)), 1, 8) : 8",
+    "pos1": "mod(round(r1_start), 26)",
+    "pos2": "mod(round(r2_start), 26)",
+    "pos3": "mod(round(r3_start), 26)",
+    "step_r1": 0,
+    "step_r2": 0,
+    "step_i": 0,
+    "in_idx": 0,
+    "out_idx": 1,
+    "p0": 0,
+    "p1": 0,
+    "p2": 0,
+    "p3": 0,
+    "p4": 0,
+    "p5": 0,
+    "p6": 0,
+    "p7": 1,
+    "has_key": 0,
+    "plain_tape": "''",
+    "cipher_tape": "''"
+  },
+  "invariants": [
+    {
+      "expr": "has_key == 0 || out_idx != in_idx",
+      "label": "Enigma Reflector Invariant: no letter ever encrypts to itself (Alan Turing’s key cryptanalytic weakness)"
+    }
+  ],
+  "atoms": [
+    {
+      "id": "enigma_m3",
+      "atom": "stack",
+      "layout": "overlay",
+      "children": [
+        {
+          "id": "en_bg",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 984,
+          "h": 724,
+          "radius": 18,
+          "fill": "#0a0d12",
+          "stroke": "#3f3322",
+          "strokeWidth": 2.2
+        },
+        {
+          "id": "en_title",
+          "atom": "text",
+          "format": "mono",
+          "text": "ENIGMA M3  //  CLICKABLE LAMPBOARD + DRAGGABLE BRASS ROTOR WHEELS",
+          "x": 24,
+          "y": 14,
+          "w": 640,
+          "h": 20,
+          "size": 12.5,
+          "weight": 800,
+          "color": "#fde68a"
+        },
+        {
+          "id": "en_state",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'KEY: ' + alpha[pos1] + '-' + alpha[pos2] + '-' + alpha[pos3] + '  ·  ' + (has_key == 1 ? (alpha[in_idx] + ' -> ' + alpha[out_idx]) : 'STANDBY')"
+          },
+          "x": 660,
+          "y": 16,
+          "w": 300,
+          "h": 18,
+          "size": 12,
+          "weight": 800,
+          "align": "right",
+          "color": "#fbbf24"
+        },
+        {
+          "id": "rotor_deck",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "rd_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "radius": 12,
+              "fill": "#070a0f",
+              "stroke": "#292524",
+              "strokeWidth": 1.5
+            },
+            {
+              "id": "ukw_box",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 18,
+              "y": 32,
+              "w": 82,
+              "h": 274,
+              "radius": 14,
+              "fill": "#171124",
+              "stroke": "#7e22ce",
+              "strokeWidth": 1.6
+            },
+            {
+              "id": "ukw_lbl",
+              "atom": "text",
+              "format": "mono",
+              "text": "UKW-B",
+              "x": 18,
+              "y": 12,
+              "w": 82,
+              "h": 16,
+              "size": 10.5,
+              "weight": 800,
+              "align": "center",
+              "color": "#c084fc"
+            },
+            {
+              "id": "r1_box",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 226,
+              "y": 32,
+              "w": 100,
+              "h": 274,
+              "radius": 10,
+              "fill": "#121721",
+              "stroke": "#785a28",
+              "strokeWidth": 1.8
+            },
+            {
+              "id": "r1_hdr",
+              "atom": "text",
+              "format": "mono",
+              "text": "ROTOR I (Q)",
+              "x": 214,
+              "y": 12,
+              "w": 124,
+              "h": 16,
+              "size": 10,
+              "weight": 800,
+              "align": "center",
+              "color": "#fbbf24"
+            },
+            {
+              "id": "r1_win",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 256,
+              "y": 36,
+              "w": 40,
+              "h": 22,
+              "radius": 5,
+              "fill": "#fef3c7",
+              "stroke": "#b45309",
+              "strokeWidth": 1.5
+            },
+            {
+              "id": "r1_win_t",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "alpha[pos1]",
+                "fallback": "A"
+              },
+              "x": 256,
+              "y": 39,
+              "w": 40,
+              "h": 16,
+              "size": 13.5,
+              "weight": 900,
+              "align": "center",
+              "color": "#1c1917"
+            },
+            {
+              "id": "r2_box",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 446,
+              "y": 32,
+              "w": 100,
+              "h": 274,
+              "radius": 10,
+              "fill": "#121721",
+              "stroke": "#785a28",
+              "strokeWidth": 1.8
+            },
+            {
+              "id": "r2_hdr",
+              "atom": "text",
+              "format": "mono",
+              "text": "ROTOR II (E)",
+              "x": 434,
+              "y": 12,
+              "w": 124,
+              "h": 16,
+              "size": 10,
+              "weight": 800,
+              "align": "center",
+              "color": "#fbbf24"
+            },
+            {
+              "id": "r2_win",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 476,
+              "y": 36,
+              "w": 40,
+              "h": 22,
+              "radius": 5,
+              "fill": "#fef3c7",
+              "stroke": "#b45309",
+              "strokeWidth": 1.5
+            },
+            {
+              "id": "r2_win_t",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "alpha[pos2]",
+                "fallback": "A"
+              },
+              "x": 476,
+              "y": 39,
+              "w": 40,
+              "h": 16,
+              "size": 13.5,
+              "weight": 900,
+              "align": "center",
+              "color": "#1c1917"
+            },
+            {
+              "id": "r3_box",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 666,
+              "y": 32,
+              "w": 100,
+              "h": 274,
+              "radius": 10,
+              "fill": "#121721",
+              "stroke": "#785a28",
+              "strokeWidth": 1.8
+            },
+            {
+              "id": "r3_hdr",
+              "atom": "text",
+              "format": "mono",
+              "text": "ROTOR III (V)",
+              "x": 654,
+              "y": 12,
+              "w": 124,
+              "h": 16,
+              "size": 10,
+              "weight": 800,
+              "align": "center",
+              "color": "#fbbf24"
+            },
+            {
+              "id": "r3_win",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 696,
+              "y": 36,
+              "w": 40,
+              "h": 22,
+              "radius": 5,
+              "fill": "#fef3c7",
+              "stroke": "#b45309",
+              "strokeWidth": 1.5
+            },
+            {
+              "id": "r3_win_t",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "alpha[pos3]",
+                "fallback": "A"
+              },
+              "x": 696,
+              "y": 39,
+              "w": 40,
+              "h": 16,
+              "size": 13.5,
+              "weight": 900,
+              "align": "center",
+              "color": "#1c1917"
+            },
+            {
+              "id": "etw_box",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 858,
+              "y": 32,
+              "w": 54,
+              "h": 274,
+              "radius": 8,
+              "fill": "#0e141e",
+              "stroke": "#334155",
+              "strokeWidth": 1.4
+            },
+            {
+              "id": "etw_hdr",
+              "atom": "text",
+              "format": "mono",
+              "text": "ETW",
+              "x": 858,
+              "y": 12,
+              "w": 54,
+              "h": 16,
+              "size": 10,
+              "weight": 800,
+              "align": "center",
+              "color": "#38bdf8"
+            },
+            {
+              "id": "ukw_m_0",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  82,
+                  68
+                ],
+                [
+                  56,
+                  68
+                ],
+                [
+                  56,
+                  288.79999999999995
+                ],
+                [
+                  82,
+                  288.79999999999995
+                ]
+              ],
+              "stroke": "#3b2f4d",
+              "strokeWidth": 0.9,
+              "opacity": 0.5
+            },
+            {
+              "id": "ukw_m_2",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  82,
+                  86.4
+                ],
+                [
+                  42,
+                  86.4
+                ],
+                [
+                  42,
+                  252
+                ],
+                [
+                  82,
+                  252
+                ]
+              ],
+              "stroke": "#3b2f4d",
+              "strokeWidth": 0.9,
+              "opacity": 0.5
+            },
+            {
+              "id": "ukw_m_4",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  82,
+                  104.8
+                ],
+                [
+                  28,
+                  104.8
+                ],
+                [
+                  28,
+                  215.2
+                ],
+                [
+                  82,
+                  215.2
+                ]
+              ],
+              "stroke": "#3b2f4d",
+              "strokeWidth": 0.9,
+              "opacity": 0.5
+            },
+            {
+              "id": "ukw_m_6",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  82,
+                  123.19999999999999
+                ],
+                [
+                  48,
+                  123.19999999999999
+                ],
+                [
+                  48,
+                  169.2
+                ],
+                [
+                  82,
+                  169.2
+                ]
+              ],
+              "stroke": "#3b2f4d",
+              "strokeWidth": 0.9,
+              "opacity": 0.5
+            },
+            {
+              "id": "ukw_m_8",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  82,
+                  141.6
+                ],
+                [
+                  34,
+                  141.6
+                ],
+                [
+                  34,
+                  206
+                ],
+                [
+                  82,
+                  206
+                ]
+              ],
+              "stroke": "#3b2f4d",
+              "strokeWidth": 0.9,
+              "opacity": 0.5
+            },
+            {
+              "id": "ukw_m_10",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  82,
+                  160
+                ],
+                [
+                  54,
+                  160
+                ],
+                [
+                  54,
+                  187.6
+                ],
+                [
+                  82,
+                  187.6
+                ]
+              ],
+              "stroke": "#3b2f4d",
+              "strokeWidth": 0.9,
+              "opacity": 0.5
+            },
+            {
+              "id": "ukw_m_12",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  82,
+                  178.39999999999998
+                ],
+                [
+                  40,
+                  178.39999999999998
+                ],
+                [
+                  40,
+                  196.79999999999998
+                ],
+                [
+                  82,
+                  196.79999999999998
+                ]
+              ],
+              "stroke": "#3b2f4d",
+              "strokeWidth": 0.9,
+              "opacity": 0.5
+            },
+            {
+              "id": "r1_m_0",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  68
+                ],
+                [
+                  232,
+                  104.8
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r1_m_2",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  86.4
+                ],
+                [
+                  232,
+                  178.39999999999998
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r1_m_4",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  104.8
+                ],
+                [
+                  232,
+                  169.2
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r1_m_6",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  123.19999999999999
+                ],
+                [
+                  232,
+                  95.6
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r1_m_8",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  141.6
+                ],
+                [
+                  232,
+                  261.2
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r1_m_10",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  160
+                ],
+                [
+                  232,
+                  187.6
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r1_m_12",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  178.39999999999998
+                ],
+                [
+                  232,
+                  196.79999999999998
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r1_m_14",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  196.79999999999998
+                ],
+                [
+                  232,
+                  288.79999999999995
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r1_m_16",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  215.2
+                ],
+                [
+                  232,
+                  279.6
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r1_m_18",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  233.6
+                ],
+                [
+                  232,
+                  233.6
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r1_m_20",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  252
+                ],
+                [
+                  232,
+                  68
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r1_m_22",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  270.4
+                ],
+                [
+                  232,
+                  77.2
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r1_m_24",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  320,
+                  288.79999999999995
+                ],
+                [
+                  232,
+                  86.4
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_0",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  68
+                ],
+                [
+                  452,
+                  68
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_2",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  86.4
+                ],
+                [
+                  452,
+                  95.6
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_4",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  104.8
+                ],
+                [
+                  452,
+                  233.6
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_6",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  123.19999999999999
+                ],
+                [
+                  452,
+                  224.39999999999998
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_8",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  141.6
+                ],
+                [
+                  452,
+                  279.6
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_10",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  160
+                ],
+                [
+                  452,
+                  169.2
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_12",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  178.39999999999998
+                ],
+                [
+                  452,
+                  270.4
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_14",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  196.79999999999998
+                ],
+                [
+                  452,
+                  178.39999999999998
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_16",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  215.2
+                ],
+                [
+                  452,
+                  215.2
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_18",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  233.6
+                ],
+                [
+                  452,
+                  298
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_20",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  252
+                ],
+                [
+                  452,
+                  206
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_22",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  270.4
+                ],
+                [
+                  452,
+                  114
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r2_m_24",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  540,
+                  288.79999999999995
+                ],
+                [
+                  452,
+                  196.79999999999998
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_0",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  68
+                ],
+                [
+                  672,
+                  77.2
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_2",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  86.4
+                ],
+                [
+                  672,
+                  114
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_4",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  104.8
+                ],
+                [
+                  672,
+                  150.8
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_6",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  123.19999999999999
+                ],
+                [
+                  672,
+                  86.4
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_8",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  141.6
+                ],
+                [
+                  672,
+                  224.39999999999998
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_10",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  160
+                ],
+                [
+                  672,
+                  279.6
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_12",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  178.39999999999998
+                ],
+                [
+                  672,
+                  298
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_14",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  196.79999999999998
+                ],
+                [
+                  672,
+                  288.79999999999995
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_16",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  215.2
+                ],
+                [
+                  672,
+                  141.6
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_18",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  233.6
+                ],
+                [
+                  672,
+                  123.19999999999999
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_20",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  252
+                ],
+                [
+                  672,
+                  160
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_22",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  270.4
+                ],
+                [
+                  672,
+                  252
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "r3_m_24",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": [
+                [
+                  760,
+                  288.79999999999995
+                ],
+                [
+                  672,
+                  215.2
+                ]
+              ],
+              "stroke": "#334155",
+              "strokeWidth": 0.9,
+              "opacity": 0.42
+            },
+            {
+              "id": "path_fwd",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": {
+                "bind": "[[866, 68 + (p0) * 9.2], [760, 68 + (p0) * 9.2], [672, 68 + (p1) * 9.2], [540, 68 + (p1) * 9.2], [452, 68 + (p2) * 9.2], [320, 68 + (p2) * 9.2], [232, 68 + (p3) * 9.2], [94, 68 + (p3) * 9.2]]"
+              },
+              "stroke": "#38bdf8",
+              "strokeWidth": 3,
+              "opacity": {
+                "bind": "has_key == 1 ? 0.98 : 0.15",
+                "fallback": 0.98
+              }
+            },
+            {
+              "id": "path_ukw",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": {
+                "bind": "[[94, 68 + (p3) * 9.2], [42, 68 + (p3) * 9.2], [42, 68 + (p4) * 9.2], [94, 68 + (p4) * 9.2]]"
+              },
+              "stroke": "#c084fc",
+              "strokeWidth": 3.2,
+              "opacity": {
+                "bind": "has_key == 1 ? 1 : 0.15",
+                "fallback": 1
+              }
+            },
+            {
+              "id": "path_ret",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "points": {
+                "bind": "[[94, 68 + (p4) * 9.2], [232, 68 + (p4) * 9.2], [320, 68 + (p5) * 9.2], [452, 68 + (p5) * 9.2], [540, 68 + (p6) * 9.2], [672, 68 + (p6) * 9.2], [760, 68 + (p7) * 9.2], [866, 68 + (p7) * 9.2]]"
+              },
+              "stroke": "#fbbf24",
+              "strokeWidth": 3.2,
+              "opacity": {
+                "bind": "has_key == 1 ? 1 : 0.15",
+                "fallback": 1
+              }
+            },
+            {
+              "id": "etw_letters",
+              "atom": "repeat",
+              "each": "range(0, 26)",
+              "key": "idx",
+              "template": {
+                "id": "etw_ch",
+                "atom": "text",
+                "format": "mono",
+                "text": {
+                  "bind": "alpha[idx]",
+                  "fallback": "A"
+                },
+                "x": 882,
+                "y": {
+                  "bind": "64 + idx * 9.2",
+                  "fallback": 64
+                },
+                "w": 22,
+                "h": 10,
+                "size": 8.8,
+                "weight": 800,
+                "align": "center",
+                "color": {
+                  "bind": "idx == p7 ? \"#fbbf24\" : idx == p0 ? \"#38bdf8\" : \"#64748b\"",
+                  "fallback": "#64748b"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 336,
+              "layout": "free",
+              "maxItems": 26
+            },
+            {
+              "id": "rd_leg",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'CYAN = Forward (' + alpha[p0] + '->' + alpha[p1] + '->' + alpha[p2] + '->' + alpha[p3] + ')   ·   VIOLET = UKW-B (' + alpha[p3] + '<->' + alpha[p4] + ')   ·   AMBER = Return (' + alpha[p4] + '->' + alpha[p5] + '->' + alpha[p6] + '->' + alpha[p7] + ')'"
+              },
+              "x": 16,
+              "y": 315,
+              "w": 904,
+              "h": 14,
+              "size": 9.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#94a3b8"
+            }
+          ],
+          "x": 24,
+          "y": 46,
+          "w": 936,
+          "h": 336
+        },
+        {
+          "id": "lampboard_deck",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "lb_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 936,
+              "h": 198,
+              "radius": 12,
+              "fill": "#0b0e14",
+              "stroke": "#292524",
+              "strokeWidth": 1.5
+            },
+            {
+              "id": "lb_hdr",
+              "atom": "text",
+              "format": "mono",
+              "text": "CLICK ANY QWERTZU LAMP KEY TO TYPE DIRECTLY  ·  CYAN = INPUT  ·  AMBER = CIPHER LAMP",
+              "x": 18,
+              "y": 8,
+              "w": 900,
+              "h": 14,
+              "size": 9.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#fde68a"
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_Q",
+              "props": {
+                "ch": "Q",
+                "lIdx": 16
+              },
+              "x": 118,
+              "y": 22
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_W",
+              "props": {
+                "ch": "W",
+                "lIdx": 22
+              },
+              "x": 200,
+              "y": 22
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_E",
+              "props": {
+                "ch": "E",
+                "lIdx": 4
+              },
+              "x": 282,
+              "y": 22
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_R",
+              "props": {
+                "ch": "R",
+                "lIdx": 17
+              },
+              "x": 364,
+              "y": 22
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_T",
+              "props": {
+                "ch": "T",
+                "lIdx": 19
+              },
+              "x": 446,
+              "y": 22
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_Z",
+              "props": {
+                "ch": "Z",
+                "lIdx": 25
+              },
+              "x": 528,
+              "y": 22
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_U",
+              "props": {
+                "ch": "U",
+                "lIdx": 20
+              },
+              "x": 610,
+              "y": 22
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_I",
+              "props": {
+                "ch": "I",
+                "lIdx": 8
+              },
+              "x": 692,
+              "y": 22
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_O",
+              "props": {
+                "ch": "O",
+                "lIdx": 14
+              },
+              "x": 774,
+              "y": 22
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_A",
+              "props": {
+                "ch": "A",
+                "lIdx": 0
+              },
+              "x": 159,
+              "y": 70
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_S",
+              "props": {
+                "ch": "S",
+                "lIdx": 18
+              },
+              "x": 241,
+              "y": 70
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_D",
+              "props": {
+                "ch": "D",
+                "lIdx": 3
+              },
+              "x": 323,
+              "y": 70
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_F",
+              "props": {
+                "ch": "F",
+                "lIdx": 5
+              },
+              "x": 405,
+              "y": 70
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_G",
+              "props": {
+                "ch": "G",
+                "lIdx": 6
+              },
+              "x": 487,
+              "y": 70
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_H",
+              "props": {
+                "ch": "H",
+                "lIdx": 7
+              },
+              "x": 569,
+              "y": 70
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_J",
+              "props": {
+                "ch": "J",
+                "lIdx": 9
+              },
+              "x": 651,
+              "y": 70
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_K",
+              "props": {
+                "ch": "K",
+                "lIdx": 10
+              },
+              "x": 733,
+              "y": 70
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_P",
+              "props": {
+                "ch": "P",
+                "lIdx": 15
+              },
+              "x": 118,
+              "y": 118
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_Y",
+              "props": {
+                "ch": "Y",
+                "lIdx": 24
+              },
+              "x": 200,
+              "y": 118
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_X",
+              "props": {
+                "ch": "X",
+                "lIdx": 23
+              },
+              "x": 282,
+              "y": 118
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_C",
+              "props": {
+                "ch": "C",
+                "lIdx": 2
+              },
+              "x": 364,
+              "y": 118
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_V",
+              "props": {
+                "ch": "V",
+                "lIdx": 21
+              },
+              "x": 446,
+              "y": 118
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_B",
+              "props": {
+                "ch": "B",
+                "lIdx": 1
+              },
+              "x": 528,
+              "y": 118
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_N",
+              "props": {
+                "ch": "N",
+                "lIdx": 13
+              },
+              "x": 610,
+              "y": 118
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_M",
+              "props": {
+                "ch": "M",
+                "lIdx": 12
+              },
+              "x": 692,
+              "y": 118
+            },
+            {
+              "use": "custom:EnigmaLampKey",
+              "id": "lamp_key_L",
+              "props": {
+                "ch": "L",
+                "lIdx": 11
+              },
+              "x": 774,
+              "y": 118
+            },
+            {
+              "id": "tape_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 24,
+              "y": 164,
+              "w": 888,
+              "h": 26,
+              "radius": 6,
+              "fill": "#141923",
+              "stroke": "#334155",
+              "strokeWidth": 1
+            },
+            {
+              "id": "tape_plain",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'INPUT:  ' + plain_tape"
+              },
+              "x": 38,
+              "y": 170,
+              "w": 420,
+              "h": 16,
+              "size": 11.5,
+              "weight": 700,
+              "color": "#7dd3fc"
+            },
+            {
+              "id": "tape_cipher",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'OUTPUT: ' + cipher_tape"
+              },
+              "x": 472,
+              "y": 170,
+              "w": 424,
+              "h": 16,
+              "size": 11.5,
+              "weight": 800,
+              "align": "right",
+              "color": "#fde047"
+            }
+          ],
+          "x": 24,
+          "y": 394,
+          "w": 936,
+          "h": 198
+        },
+        {
+          "id": "en_ctl",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 24,
+          "y": 602,
+          "w": 936,
+          "h": 108,
+          "radius": 12,
+          "fill": "#111622",
+          "stroke": "#2c2519",
+          "strokeWidth": 1.4
+        },
+        {
+          "use": "custom:BrassRotorThumbwheel",
+          "id": "wheel_r1",
+          "props": {
+            "target": "r1_start",
+            "label": "ROTOR I"
+          },
+          "x": 36,
+          "y": 612
+        },
+        {
+          "use": "custom:BrassRotorThumbwheel",
+          "id": "wheel_r2",
+          "props": {
+            "target": "r2_start",
+            "label": "ROTOR II"
+          },
+          "x": 204,
+          "y": 612
+        },
+        {
+          "use": "custom:BrassRotorThumbwheel",
+          "id": "wheel_r3",
+          "props": {
+            "target": "r3_start",
+            "label": "ROTOR III"
+          },
+          "x": 372,
+          "y": 612
+        },
+        {
+          "id": "t_custom_msg",
+          "atom": "control",
+          "kind": "text",
+          "x": 544,
+          "y": 620,
+          "w": 222,
+          "h": 34,
+          "param": "custom_msg",
+          "label": "MSG:",
+          "maxLength": 8,
+          "uppercase": true,
+          "placeholder": "TURING"
+        },
+        {
+          "use": "ui:TactileKey",
+          "id": "k_use_custom",
+          "props": {
+            "label": "RUN MSG",
+            "target": "preset",
+            "expr": "'custom'",
+            "w": 92,
+            "h": 34,
+            "fill": "#172554",
+            "activeFill": "#1e3a8a",
+            "accent": "#38bdf8",
+            "fontSize": 11
+          },
+          "x": 774,
+          "y": 620
+        },
+        {
+          "use": "ui:TactileKey",
+          "id": "k_clr_msg",
+          "props": {
+            "label": "CLR",
+            "target": "custom_msg",
+            "expr": "''",
+            "w": 68,
+            "h": 34,
+            "fill": "#3f1d1d",
+            "activeFill": "#7f1d1d",
+            "accent": "#f87171",
+            "fontSize": 11
+          },
+          "x": 874,
+          "y": 620
+        },
+        {
+          "id": "preset_btn_enc",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "pb_enc_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 214,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#2e2414' : (preset == 'opensoup' ? '#251e12' : '#181e2a')"
+              },
+              "stroke": {
+                "bind": "$hovered || preset == 'opensoup' ? '#fbbf24' : '#334155'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "pb_enc_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Encrypt \"OPENSOUP\" (A-A-A)",
+              "x": 0,
+              "y": 8,
+              "w": 214,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#fde68a"
+            }
+          ],
+          "x": 36,
+          "y": 670,
+          "w": 214,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "preset": "'opensoup'",
+              "r1_start": "0",
+              "r2_start": "0",
+              "r3_start": "0"
+            }
+          }
+        },
+        {
+          "id": "preset_btn_dec",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "pb_dec_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 230,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e3a5f' : (preset == 'decrypt' ? '#0f2940' : '#181e2a')"
+              },
+              "stroke": {
+                "bind": "$hovered || preset == 'decrypt' ? '#38bdf8' : '#334155'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "pb_dec_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Decrypt \"THCSBKLW\" -> OPENSOUP",
+              "x": 0,
+              "y": 8,
+              "w": 230,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#7dd3fc"
+            }
+          ],
+          "x": 260,
+          "y": 670,
+          "w": 230,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "preset": "'decrypt'",
+              "r1_start": "0",
+              "r2_start": "0",
+              "r3_start": "0"
+            }
+          }
+        },
+        {
+          "id": "preset_btn_dbl",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "pb_dbl_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 222,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#3b1d4a' : (preset == 'double' ? '#2a1537' : '#181e2a')"
+              },
+              "stroke": {
+                "bind": "$hovered || preset == 'double' ? '#c084fc' : '#334155'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "pb_dbl_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Double-Step Anomaly (A-D-U)",
+              "x": 0,
+              "y": 8,
+              "w": 222,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#e9d5ff"
+            }
+          ],
+          "x": 500,
+          "y": 670,
+          "w": 222,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "preset": "'double'",
+              "r1_start": "0",
+              "r2_start": "3",
+              "r3_start": "20"
+            }
+          }
+        },
+        {
+          "id": "preset_btn_key",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "pb_key_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 210,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : (preset == 'enigma' ? '#1e293b' : '#181e2a')"
+              },
+              "stroke": {
+                "bind": "$hovered || preset == 'enigma' ? '#f59e0b' : '#334155'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "pb_key_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Secret Key (M-C-K)",
+              "x": 0,
+              "y": 8,
+              "w": 210,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#f8fafc"
+            }
+          ],
+          "x": 732,
+          "y": 670,
+          "w": 210,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "preset": "'enigma'",
+              "r1_start": "12",
+              "r2_start": "2",
+              "r3_start": "10"
+            }
+          }
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "w": 984,
+      "h": 724
+    }
+  ],
+  "steps": [
+    {
+      "stage": "setup",
+      "title": "Set Rotor Windows to {{alpha[pos1]}}-{{alpha[pos2]}}-{{alpha[pos3]}}",
+      "explain": "Rotors I, II, III are aligned to starting key {{alpha[pos1]}}-{{alpha[pos2]}}-{{alpha[pos3]}} before typing.",
+      "watch": "Drag the 3 knurled Brass Rotor Thumbwheels at bottom—or click ▲/▼ ratchets—to change the secret daily key.",
+      "do": [
+        {
+          "let": {
+            "msg_arr": "preset == 'opensoup' ? [14,15,4,13,18,14,20,15] : preset == 'decrypt' ? [19,7,2,18,1,10,11,22] : preset == 'enigma' ? [1,11,4,19,2,7,11,24] : preset == 'double' ? [0,0,0,0,0,1,1,1] : (len(trim(custom_msg)) > 0 ? seq(k, 0, 7, k < len(upper(custom_msg)) ? clamp(charCode(upper(custom_msg), k) - 65, 0, 25) : 0) : [14,15,4,13,18,14,20,15])",
+            "msg_len": "preset == 'custom' ? clamp(len(trim(custom_msg)), 1, 8) : 8",
+            "pos1": "mod(round(r1_start), 26)",
+            "pos2": "mod(round(r2_start), 26)",
+            "pos3": "mod(round(r3_start), 26)",
+            "step_i": 0,
+            "has_key": 0,
+            "plain_tape": "''",
+            "cipher_tape": "''"
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "type",
+      "title": "Key #{{step_i}}: {{alpha[in_idx]}} → {{alpha[out_idx]}}  (Rotors {{alpha[pos1]}}-{{alpha[pos2]}}-{{alpha[pos3]}})",
+      "explain": "Pressed {{alpha[in_idx]}}. Rotors advance to {{alpha[pos1]}}-{{alpha[pos2]}}-{{alpha[pos3]}}; current traces cyan forward to UKW-B ({{alpha[p3]}}↔{{alpha[p4]}}) and returns amber to light lamp {{alpha[out_idx]}}.",
+      "watch": "Follow the glowing cyan forward wire into Reflector UKW-B and the amber return wire straight to the lit QWERTZU bulb!",
+      "repeat": 8,
+      "loop": "enigma_keys",
+      "do": [
+        {
+          "let": {
+            "in_idx": "step_i < msg_len ? msg_arr[step_i] : in_idx",
+            "step_r1": "step_i < msg_len && pos2 == 4 ? 1 : 0",
+            "step_r2": "step_i < msg_len && (pos3 == 21 || pos2 == 4) ? 1 : 0",
+            "pos1": "step_i < msg_len ? mod(pos1 + step_r1, 26) : pos1",
+            "pos2": "step_i < msg_len ? mod(pos2 + step_r2, 26) : pos2",
+            "pos3": "step_i < msg_len ? mod(pos3 + 1, 26) : pos3",
+            "p0": "in_idx",
+            "p1": "mod(r3_fwd[mod(p0 + pos3, 26)] - pos3, 26)",
+            "p2": "mod(r2_fwd[mod(p1 + pos2, 26)] - pos2, 26)",
+            "p3": "mod(r1_fwd[mod(p2 + pos1, 26)] - pos1, 26)",
+            "p4": "ukw[p3]",
+            "p5": "mod(r1_inv[mod(p4 + pos1, 26)] - pos1, 26)",
+            "p6": "mod(r2_inv[mod(p5 + pos2, 26)] - pos2, 26)",
+            "p7": "mod(r3_inv[mod(p6 + pos3, 26)] - pos3, 26)",
+            "out_idx": "p7",
+            "has_key": "1",
+            "plain_tape": "step_i < msg_len ? (plain_tape + alpha[in_idx]) : plain_tape",
+            "cipher_tape": "step_i < msg_len ? (cipher_tape + alpha[out_idx]) : cipher_tape",
+            "step_i": "step_i + 1"
+          },
+          "tween": "snap"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "encrypt",
+      "title": "Encrypt \"OPENSOUP\" (Key A-A-A)",
+      "description": "Encrypts OPENSOUP with authentic Rotors I-II-III + UKW-B into THCSBKLW.",
+      "params": {
+        "preset": "opensoup",
+        "r1_start": 0,
+        "r2_start": 0,
+        "r3_start": 0
+      }
+    },
+    {
+      "id": "decrypt",
+      "title": "Reciprocal Decrypt \"THCSBKLW\" → OPENSOUP",
+      "description": "Feeds the exact ciphertext right back into the same machine & key—UKW-B symmetry recovers OPENSOUP letter-for-letter!",
+      "params": {
+        "preset": "decrypt",
+        "r1_start": 0,
+        "r2_start": 0,
+        "r3_start": 0
+      }
+    },
+    {
+      "id": "double_step",
+      "title": "Mechanical Double-Stepping (A-D-U)",
+      "description": "Starts at A-D-U (1 step before Rotor III notch V): watch the famous Enigma pawl anomaly step A-D-U → A-D-V → A-E-W → B-F-X!",
+      "params": {
+        "preset": "double",
+        "r1_start": 0,
+        "r2_start": 3,
+        "r3_start": 20
+      }
+    },
+    {
+      "id": "secret_key",
+      "title": "Changed Daily Key (M-C-K)",
+      "description": "Rotating the start key completely scrambles the wiring path even on identical plaintext.",
+      "params": {
+        "preset": "enigma",
+        "r1_start": 12,
+        "r2_start": 2,
+        "r3_start": 10
+      }
+    }
+  ]
+}

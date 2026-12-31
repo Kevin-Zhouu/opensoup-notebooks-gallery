@@ -1,0 +1,8 @@
+id: creative-02-super-soup-bros
+status: published
+title: "Super Soup Bros: Playable NES Platformer & Physics Engine"
+tagline: Playable with ←/→ / A/D + Space Jump · Real Gravity & AABB Collisions · ?-Block, Goomba & Flagpole
+description: A genuinely playable NES platformer inside OpenSoup! Press ←/→ or A/D to run, Space/W/↑
+  to jump with variable jump height, and R to restart—bonk the ?-block for coins, stomp the
+  patrolling Goomba, vault the Warp Pipe & Pit, and tune Earth/Moon gravity live via RotaryKnobs.
+updatedAt: 2026-12-23T22:24:45.000Z

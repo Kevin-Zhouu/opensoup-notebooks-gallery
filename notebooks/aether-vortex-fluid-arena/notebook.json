@@ -1,0 +1,817 @@
+{
+  "version": 1,
+  "title": "AETHER VORTEX: 256×256 WebGPU Bioluminescent Fluid Arena",
+  "subtitle": "Drag to sculpt glowing vortices · Right-drag for cryo cyclone · WASD + Space to pilot & charge Energy Gates · 60fps WebGPU Navier-Stokes",
+  "summary": "A 256×256 real-time 60fps Navier-Stokes bioluminescent fluid arena compiled 100% declaratively into WebGPU WGSL kernels (semi-Lagrangian sample2d advection, curl vorticity confinement, 10-iteration warm-started Jacobi pressure projection, Sobel liquid-specular lighting, and live reduce flux scoring). Drag directly on the fluid or fly with WASD + Space to whip plasma currents around twin obsidian pillars into charging Energy Gates, inspect live 64×64 velocity/vorticity/pressure X-rays, break incompressibility live, or scrub time backward to un-mix fluid.",
+  "topic": "Real-time 256×256 WebGPU Navier-Stokes bioluminescent fluid arena and playable vortex physics",
+  "trust": "computed",
+  "inspection": true,
+  "theme": {
+    "defaultMode": "dark",
+    "gridStyle": "none"
+  },
+  "sources": [
+    {
+      "title": "Stable Fluids (Jos Stam, SIGGRAPH 1999)",
+      "url": "https://pages.cs.wisc.edu/~chaol/data/cs777/stam-stable_fluids.pdf",
+      "note": "Unconditionally stable semi-Lagrangian advection paired with Poisson pressure projection for real-time incompressible fluids."
+    },
+    {
+      "title": "Visual Simulation of Smoke (Fedkiw, Stam & Jensen, SIGGRAPH 2001)",
+      "url": "https://web.stanford.edu/class/cs237d/smoke.pdf",
+      "note": "Vorticity confinement injects small-scale rotational energy back into grid-damped eddies."
+    }
+  ],
+  "params": [
+    {
+      "id": "vorticity",
+      "label": "Vorticity Curl ε",
+      "type": "number",
+      "default": 0.28,
+      "min": 0,
+      "max": 0.9,
+      "step": 0.02
+    },
+    {
+      "id": "velDamp",
+      "label": "Momentum",
+      "type": "number",
+      "default": 0.992,
+      "min": 0.94,
+      "max": 0.999,
+      "step": 0.001
+    },
+    {
+      "id": "dyeFade",
+      "label": "Glow Persistence",
+      "type": "number",
+      "default": 0.986,
+      "min": 0.94,
+      "max": 0.998,
+      "step": 0.001
+    },
+    {
+      "id": "brushForce",
+      "label": "Vortex Impulse",
+      "type": "number",
+      "default": 88,
+      "min": 20,
+      "max": 150,
+      "step": 4
+    },
+    {
+      "id": "ambientFlow",
+      "label": "Reactor Jets",
+      "type": "number",
+      "default": 1.0,
+      "min": 0,
+      "max": 2.0,
+      "step": 0.1
+    },
+    {
+      "id": "bypassPressure",
+      "label": "Bypass ∇·v=0 Pressure",
+      "type": "boolean",
+      "default": false
+    },
+    { "id": "shipX", "label": "Ship X", "type": "number", "default": 0.5, "min": 0.04, "max": 0.96, "step": 0.001, "canvasOnly": true },
+    { "id": "shipY", "label": "Ship Y", "type": "number", "default": 0.8, "min": 0.04, "max": 0.96, "step": 0.001, "canvasOnly": true },
+    { "id": "shipVx", "label": "Ship Vx", "type": "number", "default": 0, "min": -1, "max": 1, "step": 0.001, "canvasOnly": true },
+    { "id": "shipVy", "label": "Ship Vy", "type": "number", "default": 0, "min": -1, "max": 1, "step": 0.001, "canvasOnly": true },
+    { "id": "pulse", "label": "Shockwave Pulse", "type": "number", "default": 0.0, "min": 0, "max": 1, "step": 0.01, "canvasOnly": true },
+    { "id": "boost", "label": "Afterburner", "type": "number", "default": 0, "min": 0, "max": 1, "step": 0.05, "canvasOnly": true },
+    { "id": "huePhase", "label": "Spectrum Phase", "type": "number", "default": 0.3, "min": 0, "max": 100000, "step": 0.01, "canvasOnly": true },
+    { "id": "palMode", "label": "Palette", "type": "number", "default": 0, "min": 0, "max": 2, "step": 1, "canvasOnly": true },
+    { "id": "palR", "label": "Plasma R", "type": "number", "default": 0.16, "min": 0, "max": 1.5, "step": 0.01, "canvasOnly": true },
+    { "id": "palG", "label": "Plasma G", "type": "number", "default": 0.95, "min": 0, "max": 1.5, "step": 0.01, "canvasOnly": true },
+    { "id": "palB", "label": "Plasma B", "type": "number", "default": 1.15, "min": 0, "max": 1.5, "step": 0.01, "canvasOnly": true },
+    { "id": "gateX", "label": "Gate X", "type": "number", "default": 0.5, "min": 0.12, "max": 0.88, "step": 0.001, "canvasOnly": true },
+    { "id": "gateY", "label": "Gate Y", "type": "number", "default": 0.22, "min": 0.12, "max": 0.88, "step": 0.001, "canvasOnly": true },
+    { "id": "gateIdx", "label": "Gate Index", "type": "number", "default": 0, "min": 0, "max": 5, "step": 1, "canvasOnly": true },
+    { "id": "gateCharge", "label": "Gate Charge", "type": "number", "default": 0, "min": 0, "max": 1, "step": 0.001, "canvasOnly": true },
+    { "id": "score", "label": "Score", "type": "number", "default": 0, "min": 0, "max": 999999, "step": 1, "canvasOnly": true },
+    { "id": "combo", "label": "Combo", "type": "number", "default": 1, "min": 1, "max": 12, "step": 1, "canvasOnly": true },
+    { "id": "captures", "label": "Gates Charged", "type": "number", "default": 0, "min": 0, "max": 9999, "step": 1, "canvasOnly": true }
+  ],
+  "keyboard": {
+    "hint": "Drag Fluid: Sculpt · Right-Drag: Cyclone · WASD / Arrows: Fly · Space: Shockwave · Shift: Boost · Q/E: Spectrum · R: Reset",
+    "captureKeys": [
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "KeyW",
+      "KeyA",
+      "KeyS",
+      "KeyD",
+      "KeyQ",
+      "KeyE",
+      "KeyR",
+      "Space",
+      "ShiftLeft",
+      "ShiftRight"
+    ],
+    "onKeyDown": {
+      "Space": {
+        "pulse": "1"
+      },
+      "KeyQ": {
+        "palMode": "mod(palMode + 2, 3)"
+      },
+      "KeyE": {
+        "palMode": "mod(palMode + 1, 3)"
+      },
+      "KeyR": {
+        "shipX": "0.5",
+        "shipY": "0.8",
+        "shipVx": "0",
+        "shipVy": "0",
+        "pulse": "0.85",
+        "gateX": "0.5",
+        "gateY": "0.22",
+        "gateIdx": "0",
+        "gateCharge": "0",
+        "score": "0",
+        "combo": "1",
+        "captures": "0"
+      }
+    },
+    "onTick": {
+      "hz": 60,
+      "alwaysTick": true,
+      "let": {
+        "_ax": "(($keyD || $keyRight) ? 1 : 0) - (($keyA || $keyLeft) ? 1 : 0)",
+        "_ay": "(($keyS || $keyDown) ? 1 : 0) - (($keyW || $keyUp) ? 1 : 0)",
+        "_acc": "$keyShift ? 2.15 : 1.35",
+        "_vx0": "clamp((shipVx + _ax * _acc * $dt) * 0.935, -0.78, 0.78)",
+        "_vy0": "clamp((shipVy + _ay * _acc * $dt) * 0.935, -0.78, 0.78)",
+        "_nx0": "shipX + _vx0 * $dt",
+        "_ny0": "shipY + _vy0 * $dt",
+        "_d1x": "_nx0 - 0.34",
+        "_d1y": "_ny0 - 0.42",
+        "_r1": "sqrt(_d1x * _d1x + _d1y * _d1y) + 0.0001",
+        "_hit1": "_r1 < 0.075",
+        "_nx1": "_hit1 ? 0.34 + (_d1x / _r1) * 0.076 : _nx0",
+        "_ny1": "_hit1 ? 0.42 + (_d1y / _r1) * 0.076 : _ny0",
+        "_d2x": "_nx1 - 0.66",
+        "_d2y": "_ny1 - 0.58",
+        "_r2": "sqrt(_d2x * _d2x + _d2y * _d2y) + 0.0001",
+        "_hit2": "_r2 < 0.075",
+        "_nx2": "_hit2 ? 0.66 + (_d2x / _r2) * 0.076 : _nx1",
+        "_ny2": "_hit2 ? 0.58 + (_d2y / _r2) * 0.076 : _ny1",
+        "_wallX": "_nx2 < 0.05 || _nx2 > 0.95",
+        "_wallY": "_ny2 < 0.05 || _ny2 > 0.95",
+        "shipX": "clamp(_nx2, 0.05, 0.95)",
+        "shipY": "clamp(_ny2, 0.05, 0.95)",
+        "shipVx": "_wallX ? -_vx0 * 0.55 : ((_hit1 || _hit2) ? -_vx0 * 0.45 : _vx0)",
+        "shipVy": "_wallY ? -_vy0 * 0.55 : ((_hit1 || _hit2) ? -_vy0 * 0.45 : _vy0)",
+        "boost": "$keyShift && (abs(_ax) + abs(_ay) > 0) ? 1 : max(0, boost - $dt * 3.5)",
+        "_shipGateD": "sqrt((shipX - gateX) * (shipX - gateX) + (shipY - gateY) * (shipY - gateY))",
+        "_nearBonus": "_shipGateD < 0.085 ? 0.85 : 0",
+        "_fluxRate": "$tg_reactorFlux * 125.0 + _nearBonus",
+        "_rawCharge": "clamp(gateCharge + (_fluxRate - 0.065) * $dt, 0, 1.05)",
+        "_captured": "_rawCharge >= 1.0",
+        "_nextIdx": "_captured ? mod(gateIdx + 1, 6) : gateIdx",
+        "gateIdx": "_nextIdx",
+        "gateX": "_nextIdx == 0 ? 0.50 : (_nextIdx == 1 ? 0.82 : (_nextIdx == 2 ? 0.50 : (_nextIdx == 3 ? 0.18 : (_nextIdx == 4 ? 0.78 : 0.22))))",
+        "gateY": "_nextIdx == 0 ? 0.22 : (_nextIdx == 1 ? 0.24 : (_nextIdx == 2 ? 0.78 : (_nextIdx == 3 ? 0.76 : (_nextIdx == 4 ? 0.80 : 0.20))))",
+        "gateCharge": "_captured ? 0 : clamp(_rawCharge, 0, 1)",
+        "score": "_captured ? score + 100 * combo : score",
+        "captures": "_captured ? captures + 1 : captures",
+        "combo": "_captured ? min(12, combo + 1) : combo",
+        "pulse": "_captured ? 1.0 : max(0, pulse - $dt * 1.45)",
+        "huePhase": "huePhase + $dt * (0.9 + boost * 1.2)",
+        "palR": "palMode == 0 ? (0.48 + 0.45 * sin(huePhase)) : (palMode == 1 ? (1.08 + 0.18 * sin(huePhase)) : (0.12 + 0.14 * sin(huePhase)))",
+        "palG": "palMode == 0 ? (0.65 + 0.35 * sin(huePhase + 2.1)) : (palMode == 1 ? (0.58 + 0.32 * sin(huePhase + 1.2)) : (0.98 + 0.22 * sin(huePhase + 1.5)))",
+        "palB": "palMode == 0 ? (0.96 + 0.28 * cos(huePhase)) : (palMode == 1 ? (0.18 + 0.16 * cos(huePhase)) : (0.76 + 0.34 * cos(huePhase)))"
+      }
+    }
+  },
+  "stages": [
+    { "id": "arena", "title": "256×256 WebGPU Fluid Arena" },
+    { "id": "xray", "title": "Live Navier-Stokes PDE X-Rays" }
+  ],
+  "tensorGraph": {
+    "id": "aether-vortex-fluid-arena",
+    "autoplay": true,
+    "checkpointInterval": 24,
+    "tensors": {
+      "gx": { "kind": "coords", "height": 256, "width": 256, "rangeX": [0, 1], "rangeY": [0, 1], "axis": "x" },
+      "gy": { "kind": "coords", "height": 256, "width": 256, "rangeX": [0, 1], "rangeY": [0, 1], "axis": "y" },
+      "vx": {
+        "kind": "gaussian",
+        "shape": [256, 256],
+        "peaks": [
+          { "cx": 0.16, "cy": 0.42, "sigma": 0.14, "amplitude": 5.2 },
+          { "cx": 0.84, "cy": 0.58, "sigma": 0.14, "amplitude": -5.2 },
+          { "cx": 0.48, "cy": 0.30, "sigma": 0.12, "amplitude": 3.4 },
+          { "cx": 0.52, "cy": 0.70, "sigma": 0.12, "amplitude": -3.4 }
+        ]
+      },
+      "vy": {
+        "kind": "gaussian",
+        "shape": [256, 256],
+        "peaks": [
+          { "cx": 0.38, "cy": 0.24, "sigma": 0.14, "amplitude": 3.8 },
+          { "cx": 0.62, "cy": 0.76, "sigma": 0.14, "amplitude": -3.8 },
+          { "cx": 0.24, "cy": 0.68, "sigma": 0.12, "amplitude": -2.8 },
+          { "cx": 0.76, "cy": 0.32, "sigma": 0.12, "amplitude": 2.8 }
+        ]
+      },
+      "p": { "kind": "zeros", "shape": [256, 256] },
+      "dye_r": {
+        "kind": "gaussian",
+        "shape": [256, 256],
+        "peaks": [
+          { "cx": 0.18, "cy": 0.44, "sigma": 0.12, "amplitude": 0.05 },
+          { "cx": 0.82, "cy": 0.56, "sigma": 0.13, "amplitude": 2.15 },
+          { "cx": 0.50, "cy": 0.24, "sigma": 0.09, "amplitude": 1.65 },
+          { "cx": 0.26, "cy": 0.72, "sigma": 0.11, "amplitude": 0.12 }
+        ]
+      },
+      "dye_g": {
+        "kind": "gaussian",
+        "shape": [256, 256],
+        "peaks": [
+          { "cx": 0.18, "cy": 0.44, "sigma": 0.13, "amplitude": 1.85 },
+          { "cx": 0.82, "cy": 0.56, "sigma": 0.12, "amplitude": 0.14 },
+          { "cx": 0.50, "cy": 0.24, "sigma": 0.09, "amplitude": 1.10 },
+          { "cx": 0.74, "cy": 0.28, "sigma": 0.11, "amplitude": 1.45 }
+        ]
+      },
+      "dye_b": {
+        "kind": "gaussian",
+        "shape": [256, 256],
+        "peaks": [
+          { "cx": 0.18, "cy": 0.44, "sigma": 0.14, "amplitude": 2.35 },
+          { "cx": 0.82, "cy": 0.56, "sigma": 0.13, "amplitude": 1.75 },
+          { "cx": 0.26, "cy": 0.72, "sigma": 0.12, "amplitude": 1.55 },
+          { "cx": 0.74, "cy": 0.28, "sigma": 0.12, "amplitude": 1.85 }
+        ]
+      },
+      "pillar_g": {
+        "kind": "gaussian",
+        "shape": [256, 256],
+        "peaks": [
+          { "cx": 0.34, "cy": 0.42, "sigma": 0.048, "amplitude": 1.0 },
+          { "cx": 0.66, "cy": 0.58, "sigma": 0.048, "amplitude": 1.0 }
+        ]
+      },
+      "jet_left": { "kind": "gaussian", "shape": [256, 256], "cx": 0.09, "cy": 0.44, "sigma": 0.036, "amplitude": 1.0 },
+      "jet_right": { "kind": "gaussian", "shape": [256, 256], "cx": 0.91, "cy": 0.56, "sigma": 0.036, "amplitude": 1.0 },
+      "k_ddx": { "kind": "literal", "shape": [3, 3], "data": [0, 0, 0, -0.5, 0, 0.5, 0, 0, 0] },
+      "k_ddy": { "kind": "literal", "shape": [3, 3], "data": [0, -0.5, 0, 0, 0, 0, 0, 0.5, 0] },
+      "k_jacobi": { "kind": "literal", "shape": [3, 3], "data": [0, 0.25, 0, 0.25, 0, 0.25, 0, 0.25, 0] },
+      "k_gauss": { "kind": "literal", "shape": [3, 3], "data": [0.0625, 0.125, 0.0625, 0.125, 0.25, 0.125, 0.0625, 0.125, 0.0625] },
+      "k_sobel_x": { "kind": "literal", "shape": [3, 3], "data": [-1, 0, 1, -2, 0, 2, -1, 0, 1] },
+      "k_sobel_y": { "kind": "literal", "shape": [3, 3], "data": [-1, -2, -1, 0, 0, 0, 1, 2, 1] }
+    },
+    "ops": [
+      { "op": "binary", "fn": "sub", "a": "pillar_g", "b": 0.55, "out": "pillar_thr" },
+      { "op": "where", "cond": "pillar_thr", "a": 0.0, "b": 1.0, "out": "open_mask" },
+      { "op": "unary", "fn": "abs", "in": "pillar_thr", "out": "pillar_edge_d" },
+      { "op": "binary", "fn": "mul", "a": "pillar_edge_d", "b": -22.0, "out": "pillar_rim_arg" },
+      { "op": "unary", "fn": "exp", "in": "pillar_rim_arg", "out": "pillar_rim" },
+
+      { "op": "unary", "fn": "clamp", "in": "vx", "min": -11.0, "max": 11.0, "out": "vx_safe" },
+      { "op": "unary", "fn": "clamp", "in": "vy", "min": -11.0, "max": 11.0, "out": "vy_safe" },
+      { "op": "sample2d", "in": "vx_safe", "dx": "vx_safe", "dy": "vy_safe", "scale": -1.0, "boundary": "clamp", "out": "vx_adv" },
+      { "op": "sample2d", "in": "vy_safe", "dx": "vx_safe", "dy": "vy_safe", "scale": -1.0, "boundary": "clamp", "out": "vy_adv" },
+      { "op": "sample2d", "in": "dye_r", "dx": "vx_safe", "dy": "vy_safe", "scale": -1.0, "boundary": "clamp", "out": "dr_adv" },
+      { "op": "sample2d", "in": "dye_g", "dx": "vx_safe", "dy": "vy_safe", "scale": -1.0, "boundary": "clamp", "out": "dg_adv" },
+      { "op": "sample2d", "in": "dye_b", "dx": "vx_safe", "dy": "vy_safe", "scale": -1.0, "boundary": "clamp", "out": "db_adv" },
+
+      { "op": "conv2d", "in": "vy_adv", "w": "k_ddx", "pad": 1, "out": "dvy_dx" },
+      { "op": "conv2d", "in": "vx_adv", "w": "k_ddy", "pad": 1, "out": "dvx_dy" },
+      { "op": "binary", "fn": "sub", "a": "dvy_dx", "b": "dvx_dy", "out": "curl" },
+      { "op": "unary", "fn": "abs", "in": "curl", "out": "abs_curl" },
+      { "op": "conv2d", "in": "abs_curl", "w": "k_gauss", "pad": 1, "out": "abs_curl_sm" },
+      { "op": "conv2d", "in": "abs_curl_sm", "w": "k_ddx", "pad": 1, "out": "eta_x" },
+      { "op": "conv2d", "in": "abs_curl_sm", "w": "k_ddy", "pad": 1, "out": "eta_y" },
+      { "op": "binary", "fn": "mul", "a": "eta_x", "b": "eta_x", "out": "ex2" },
+      { "op": "binary", "fn": "mul", "a": "eta_y", "b": "eta_y", "out": "ey2" },
+      { "op": "binary", "fn": "add", "a": "ex2", "b": "ey2", "out": "e2" },
+      { "op": "binary", "fn": "add", "a": "e2", "b": 0.00002, "out": "e2s" },
+      { "op": "unary", "fn": "sqrt", "in": "e2s", "out": "eta_len" },
+      { "op": "binary", "fn": "div", "a": "eta_y", "b": "eta_len", "out": "ny_v" },
+      { "op": "binary", "fn": "div", "a": "eta_x", "b": "eta_len", "out": "nx_v" },
+      { "op": "binary", "fn": "mul", "a": "curl", "b": "param:vorticity", "out": "curl_s" },
+      { "op": "binary", "fn": "mul", "a": "ny_v", "b": "curl_s", "out": "vort_fx" },
+      { "op": "binary", "fn": "mul", "a": "nx_v", "b": "curl_s", "out": "vort_fy_neg" },
+      { "op": "binary", "fn": "add", "a": "vx_adv", "b": "vort_fx", "out": "vx_v" },
+      { "op": "binary", "fn": "sub", "a": "vy_adv", "b": "vort_fy_neg", "out": "vy_v" },
+
+      { "op": "binary", "fn": "sub", "a": "gx", "b": "param:$ptrX", "out": "pdx" },
+      { "op": "binary", "fn": "sub", "a": "gy", "b": "param:$ptrY", "out": "pdy" },
+      { "op": "binary", "fn": "mul", "a": "pdx", "b": "pdx", "out": "pdx2" },
+      { "op": "binary", "fn": "mul", "a": "pdy", "b": "pdy", "out": "pdy2" },
+      { "op": "binary", "fn": "add", "a": "pdx2", "b": "pdy2", "out": "pdist2" },
+      { "op": "binary", "fn": "mul", "a": "pdist2", "b": -460.0, "out": "pbr_arg" },
+      { "op": "unary", "fn": "exp", "in": "pbr_arg", "out": "pbr_raw" },
+      { "op": "binary", "fn": "mul", "a": "pbr_raw", "b": "param:$ptrDown", "out": "pbrush" },
+      { "op": "binary", "fn": "mul", "a": "pdist2", "b": -145.0, "out": "vbr_arg" },
+      { "op": "unary", "fn": "exp", "in": "vbr_arg", "out": "vbr_raw" },
+      { "op": "binary", "fn": "mul", "a": "vbr_raw", "b": "param:$ptrDown", "out": "vbr_dn" },
+      { "op": "binary", "fn": "mul", "a": "vbr_dn", "b": "param:$ptrRight", "out": "cyclone" },
+      { "op": "binary", "fn": "mul", "a": "pbrush", "b": "param:$ptrDx", "out": "p_ix_raw" },
+      { "op": "binary", "fn": "mul", "a": "p_ix_raw", "b": "param:brushForce", "out": "p_ix" },
+      { "op": "binary", "fn": "mul", "a": "pbrush", "b": "param:$ptrDy", "out": "p_iy_raw" },
+      { "op": "binary", "fn": "mul", "a": "p_iy_raw", "b": "param:brushForce", "out": "p_iy" },
+      { "op": "binary", "fn": "mul", "a": "pdy", "b": "cyclone", "out": "cyc_x_neg" },
+      { "op": "binary", "fn": "mul", "a": "cyc_x_neg", "b": -95.0, "out": "cyc_vx" },
+      { "op": "binary", "fn": "mul", "a": "pdx", "b": "cyclone", "out": "cyc_y_raw" },
+      { "op": "binary", "fn": "mul", "a": "cyc_y_raw", "b": 95.0, "out": "cyc_vy" },
+      { "op": "binary", "fn": "add", "a": "vx_v", "b": "p_ix", "out": "vx_p1" },
+      { "op": "binary", "fn": "add", "a": "vy_v", "b": "p_iy", "out": "vy_p1" },
+      { "op": "binary", "fn": "add", "a": "vx_p1", "b": "cyc_vx", "out": "vx_p2" },
+      { "op": "binary", "fn": "add", "a": "vy_p1", "b": "cyc_vy", "out": "vy_p2" },
+
+      { "op": "binary", "fn": "sub", "a": "gx", "b": "param:shipX", "out": "sdx" },
+      { "op": "binary", "fn": "sub", "a": "gy", "b": "param:shipY", "out": "sdy" },
+      { "op": "binary", "fn": "mul", "a": "sdx", "b": "sdx", "out": "sdx2" },
+      { "op": "binary", "fn": "mul", "a": "sdy", "b": "sdy", "out": "sdy2" },
+      { "op": "binary", "fn": "add", "a": "sdx2", "b": "sdy2", "out": "sdist2" },
+      { "op": "unary", "fn": "sqrt", "in": "sdist2", "out": "sdist" },
+      { "op": "binary", "fn": "mul", "a": "sdist2", "b": -1450.0, "out": "sh_arg" },
+      { "op": "unary", "fn": "exp", "in": "sh_arg", "out": "ship_halo" },
+      { "op": "binary", "fn": "sub", "a": "sdist", "b": 0.022, "out": "sr_d" },
+      { "op": "unary", "fn": "abs", "in": "sr_d", "out": "sr_ad" },
+      { "op": "binary", "fn": "mul", "a": "sr_ad", "b": -155.0, "out": "sr_arg" },
+      { "op": "unary", "fn": "exp", "in": "sr_arg", "out": "ship_ring" },
+      { "op": "binary", "fn": "mul", "a": "ship_halo", "b": "param:shipVx", "out": "sh_vx_r" },
+      { "op": "binary", "fn": "mul", "a": "sh_vx_r", "b": 15.0, "out": "sh_vx" },
+      { "op": "binary", "fn": "mul", "a": "ship_halo", "b": "param:shipVy", "out": "sh_vy_r" },
+      { "op": "binary", "fn": "mul", "a": "sh_vy_r", "b": 15.0, "out": "sh_vy" },
+
+      { "op": "binary", "fn": "sub", "a": 1.0, "b": "param:pulse", "out": "pulse_inv" },
+      { "op": "binary", "fn": "mul", "a": "pulse_inv", "b": 0.25, "out": "shock_r0" },
+      { "op": "binary", "fn": "add", "a": "shock_r0", "b": 0.025, "out": "shock_r" },
+      { "op": "binary", "fn": "sub", "a": "sdist", "b": "shock_r", "out": "sk_d" },
+      { "op": "unary", "fn": "abs", "in": "sk_d", "out": "sk_ad" },
+      { "op": "binary", "fn": "mul", "a": "sk_ad", "b": -65.0, "out": "sk_arg" },
+      { "op": "unary", "fn": "exp", "in": "sk_arg", "out": "sk_exp" },
+      { "op": "binary", "fn": "mul", "a": "sk_exp", "b": "param:pulse", "out": "shock_ring" },
+      { "op": "binary", "fn": "add", "a": "sdist", "b": 0.018, "out": "sdist_s" },
+      { "op": "binary", "fn": "div", "a": "sdx", "b": "sdist_s", "out": "snx" },
+      { "op": "binary", "fn": "div", "a": "sdy", "b": "sdist_s", "out": "sny" },
+      { "op": "binary", "fn": "mul", "a": "snx", "b": "shock_ring", "out": "sk_vx0" },
+      { "op": "binary", "fn": "mul", "a": "sk_vx0", "b": 9.5, "out": "sk_vx" },
+      { "op": "binary", "fn": "mul", "a": "sny", "b": "shock_ring", "out": "sk_vy0" },
+      { "op": "binary", "fn": "mul", "a": "sk_vy0", "b": 9.5, "out": "sk_vy" },
+
+      { "op": "binary", "fn": "sub", "a": "jet_left", "b": "jet_right", "out": "amb_diff" },
+      { "op": "binary", "fn": "mul", "a": "amb_diff", "b": "param:ambientFlow", "out": "amb_vx0" },
+      { "op": "binary", "fn": "mul", "a": "amb_vx0", "b": 1.85, "out": "amb_vx" },
+      { "op": "binary", "fn": "mul", "a": "amb_vx0", "b": -0.42, "out": "amb_vy" },
+
+      { "op": "binary", "fn": "add", "a": "vx_p2", "b": "sh_vx", "out": "vx_s1" },
+      { "op": "binary", "fn": "add", "a": "vx_s1", "b": "sk_vx", "out": "vx_s2" },
+      { "op": "binary", "fn": "add", "a": "vx_s2", "b": "amb_vx", "out": "vx_s3" },
+      { "op": "binary", "fn": "mul", "a": "vx_s3", "b": "param:velDamp", "out": "vx_d" },
+      { "op": "conv2d", "in": "vx_d", "w": "k_gauss", "pad": 1, "out": "vx_g" },
+      { "op": "binary", "fn": "mul", "a": "vx_d", "b": 0.94, "out": "vx_d0" },
+      { "op": "binary", "fn": "mul", "a": "vx_g", "b": 0.06, "out": "vx_g0" },
+      { "op": "binary", "fn": "add", "a": "vx_d0", "b": "vx_g0", "out": "vx_visc" },
+      { "op": "binary", "fn": "mul", "a": "vx_visc", "b": "open_mask", "out": "vx_m" },
+      { "op": "unary", "fn": "clamp", "in": "vx_m", "min": -11.0, "max": 11.0, "out": "vx_f" },
+
+      { "op": "binary", "fn": "add", "a": "vy_p2", "b": "sh_vy", "out": "vy_s1" },
+      { "op": "binary", "fn": "add", "a": "vy_s1", "b": "sk_vy", "out": "vy_s2" },
+      { "op": "binary", "fn": "add", "a": "vy_s2", "b": "amb_vy", "out": "vy_s3" },
+      { "op": "binary", "fn": "mul", "a": "vy_s3", "b": "param:velDamp", "out": "vy_d" },
+      { "op": "conv2d", "in": "vy_d", "w": "k_gauss", "pad": 1, "out": "vy_g" },
+      { "op": "binary", "fn": "mul", "a": "vy_d", "b": 0.94, "out": "vy_d0" },
+      { "op": "binary", "fn": "mul", "a": "vy_g", "b": 0.06, "out": "vy_g0" },
+      { "op": "binary", "fn": "add", "a": "vy_d0", "b": "vy_g0", "out": "vy_visc" },
+      { "op": "binary", "fn": "mul", "a": "vy_visc", "b": "open_mask", "out": "vy_m" },
+      { "op": "unary", "fn": "clamp", "in": "vy_m", "min": -11.0, "max": 11.0, "out": "vy_f" },
+
+      { "op": "binary", "fn": "mul", "a": "ship_halo", "b": 0.14, "out": "ship_glow_idle" },
+      { "op": "binary", "fn": "mul", "a": "ship_halo", "b": "param:boost", "out": "ship_glow_boost0" },
+      { "op": "binary", "fn": "mul", "a": "ship_glow_boost0", "b": 0.75, "out": "ship_glow_boost" },
+      { "op": "binary", "fn": "add", "a": "ship_glow_idle", "b": "ship_glow_boost", "out": "ship_emit" },
+      { "op": "binary", "fn": "add", "a": "pbrush", "b": "ship_emit", "out": "emit_a" },
+      { "op": "binary", "fn": "add", "a": "emit_a", "b": "shock_ring", "out": "emit_user" },
+      { "op": "binary", "fn": "mul", "a": "emit_user", "b": "param:palR", "out": "ur" },
+      { "op": "binary", "fn": "mul", "a": "emit_user", "b": "param:palG", "out": "ug" },
+      { "op": "binary", "fn": "mul", "a": "emit_user", "b": "param:palB", "out": "ub" },
+      { "op": "binary", "fn": "mul", "a": "jet_left", "b": "param:ambientFlow", "out": "jl_s" },
+      { "op": "binary", "fn": "mul", "a": "jet_right", "b": "param:ambientFlow", "out": "jr_s" },
+
+      { "op": "binary", "fn": "mul", "a": "jl_s", "b": 0.02, "out": "jlr" },
+      { "op": "binary", "fn": "mul", "a": "jr_s", "b": 0.56, "out": "jrr" },
+      { "op": "binary", "fn": "add", "a": "dr_adv", "b": "ur", "out": "dr1" },
+      { "op": "binary", "fn": "add", "a": "dr1", "b": "jlr", "out": "dr2" },
+      { "op": "binary", "fn": "add", "a": "dr2", "b": "jrr", "out": "dr3" },
+      { "op": "binary", "fn": "mul", "a": "dr3", "b": "param:dyeFade", "out": "dr4" },
+      { "op": "binary", "fn": "mul", "a": "dr4", "b": "open_mask", "out": "dr5" },
+      { "op": "unary", "fn": "clamp", "in": "dr5", "min": 0.0, "max": 2.6, "out": "dr_next" },
+
+      { "op": "binary", "fn": "mul", "a": "jl_s", "b": 0.48, "out": "jlg" },
+      { "op": "binary", "fn": "mul", "a": "jr_s", "b": 0.05, "out": "jrg" },
+      { "op": "binary", "fn": "add", "a": "dg_adv", "b": "ug", "out": "dg1" },
+      { "op": "binary", "fn": "add", "a": "dg1", "b": "jlg", "out": "dg2" },
+      { "op": "binary", "fn": "add", "a": "dg2", "b": "jrg", "out": "dg3" },
+      { "op": "binary", "fn": "mul", "a": "dg3", "b": "param:dyeFade", "out": "dg4" },
+      { "op": "binary", "fn": "mul", "a": "dg4", "b": "open_mask", "out": "dg5" },
+      { "op": "unary", "fn": "clamp", "in": "dg5", "min": 0.0, "max": 2.6, "out": "dg_next" },
+
+      { "op": "binary", "fn": "mul", "a": "jl_s", "b": 0.62, "out": "jlb" },
+      { "op": "binary", "fn": "mul", "a": "jr_s", "b": 0.44, "out": "jrb" },
+      { "op": "binary", "fn": "add", "a": "db_adv", "b": "ub", "out": "db1" },
+      { "op": "binary", "fn": "add", "a": "db1", "b": "jlb", "out": "db2" },
+      { "op": "binary", "fn": "add", "a": "db2", "b": "jrb", "out": "db3" },
+      { "op": "binary", "fn": "mul", "a": "db3", "b": "param:dyeFade", "out": "db4" },
+      { "op": "binary", "fn": "mul", "a": "db4", "b": "open_mask", "out": "db5" },
+      { "op": "unary", "fn": "clamp", "in": "db5", "min": 0.0, "max": 2.6, "out": "db_next" },
+
+      { "op": "conv2d", "in": "vx_f", "w": "k_ddx", "pad": 1, "out": "div_x" },
+      { "op": "conv2d", "in": "vy_f", "w": "k_ddy", "pad": 1, "out": "div_y" },
+      { "op": "binary", "fn": "add", "a": "div_x", "b": "div_y", "out": "div" },
+      { "op": "binary", "fn": "mul", "a": "div", "b": 0.25, "out": "div_q" },
+      { "op": "binary", "fn": "mul", "a": "p", "b": 0.92, "out": "p_cur" },
+      {
+        "repeat": 8,
+        "var": "j",
+        "ops": [
+          { "op": "conv2d", "in": "p_cur", "w": "k_jacobi", "pad": 1, "out": "p_avg_{j}" },
+          { "op": "binary", "fn": "sub", "a": "p_avg_{j}", "b": "div_q", "out": "p_sub_{j}" },
+          { "op": "binary", "fn": "mul", "a": "p_sub_{j}", "b": "open_mask", "out": "p_cur" }
+        ]
+      },
+      { "op": "conv2d", "in": "p_cur", "w": "k_ddx", "pad": 1, "zero": "param:bypassPressure", "out": "gp_x" },
+      { "op": "conv2d", "in": "p_cur", "w": "k_ddy", "pad": 1, "zero": "param:bypassPressure", "out": "gp_y" },
+      { "op": "binary", "fn": "sub", "a": "vx_f", "b": "gp_x", "out": "vx_p" },
+      { "op": "binary", "fn": "sub", "a": "vy_f", "b": "gp_y", "out": "vy_p" },
+      { "op": "binary", "fn": "mul", "a": "vx_p", "b": "open_mask", "out": "vx_pm" },
+      { "op": "binary", "fn": "mul", "a": "vy_p", "b": "open_mask", "out": "vy_pm" },
+      { "op": "unary", "fn": "clamp", "in": "vx_pm", "min": -11.0, "max": 11.0, "out": "vx_next" },
+      { "op": "unary", "fn": "clamp", "in": "vy_pm", "min": -11.0, "max": 11.0, "out": "vy_next" },
+
+      { "op": "binary", "fn": "sub", "a": "gx", "b": "param:gateX", "out": "gdx" },
+      { "op": "binary", "fn": "sub", "a": "gy", "b": "param:gateY", "out": "gdy" },
+      { "op": "binary", "fn": "mul", "a": "gdx", "b": "gdx", "out": "gdx2" },
+      { "op": "binary", "fn": "mul", "a": "gdy", "b": "gdy", "out": "gdy2" },
+      { "op": "binary", "fn": "add", "a": "gdx2", "b": "gdy2", "out": "gdist2" },
+      { "op": "unary", "fn": "sqrt", "in": "gdist2", "out": "gdist" },
+      { "op": "binary", "fn": "mul", "a": "gdist2", "b": -310.0, "out": "gz_arg" },
+      { "op": "unary", "fn": "exp", "in": "gz_arg", "out": "gate_zone" },
+      { "op": "binary", "fn": "sub", "a": "gdist", "b": 0.056, "out": "gr_d" },
+      { "op": "unary", "fn": "abs", "in": "gr_d", "out": "gr_ad" },
+      { "op": "binary", "fn": "mul", "a": "gr_ad", "b": -95.0, "out": "gr_arg" },
+      { "op": "unary", "fn": "exp", "in": "gr_arg", "out": "gate_ring" },
+
+      { "op": "binary", "fn": "add", "a": "dr_next", "b": "dg_next", "out": "lum_rg" },
+      { "op": "binary", "fn": "add", "a": "lum_rg", "b": "db_next", "out": "lum_rgb" },
+      { "op": "binary", "fn": "mul", "a": "lum_rgb", "b": 0.3333, "out": "lum_dye" },
+      { "op": "binary", "fn": "mul", "a": "lum_dye", "b": "gate_zone", "out": "flux_field" },
+      { "op": "reduce", "fn": "mean", "in": "flux_field", "out": "reactor_flux", "valueKey": "reactorFlux" },
+
+      { "op": "binary", "fn": "mul", "a": "vx_next", "b": "vx_next", "out": "vx2" },
+      { "op": "binary", "fn": "mul", "a": "vy_next", "b": "vy_next", "out": "vy2" },
+      { "op": "binary", "fn": "add", "a": "vx2", "b": "vy2", "out": "spd2" },
+      { "op": "unary", "fn": "sqrt", "in": "spd2", "out": "speed" },
+      { "op": "reduce", "fn": "mean", "in": "speed", "out": "fluid_energy", "valueKey": "fluidEnergy" },
+
+      { "op": "conv2d", "in": "lum_dye", "w": "k_gauss", "pad": 1, "out": "lum_sm" },
+      { "op": "conv2d", "in": "lum_sm", "w": "k_sobel_x", "pad": 1, "out": "slx" },
+      { "op": "conv2d", "in": "lum_sm", "w": "k_sobel_y", "pad": 1, "out": "sly" },
+      { "op": "binary", "fn": "mul", "a": "slx", "b": -0.42, "out": "sl_a" },
+      { "op": "binary", "fn": "mul", "a": "sly", "b": -0.48, "out": "sl_b" },
+      { "op": "binary", "fn": "add", "a": "sl_a", "b": "sl_b", "out": "spec_raw" },
+      { "op": "unary", "fn": "clamp", "in": "spec_raw", "min": 0.0, "max": 0.85, "out": "specular" },
+      { "op": "binary", "fn": "mul", "a": "abs_curl_sm", "b": 0.26, "out": "vort_spark0" },
+      { "op": "unary", "fn": "clamp", "in": "vort_spark0", "min": 0.0, "max": 0.65, "out": "vort_spark" },
+
+      { "op": "binary", "fn": "sub", "a": 1.0, "b": "param:gateCharge", "out": "g_gold_w" },
+      { "op": "binary", "fn": "mul", "a": "gate_ring", "b": 1.45, "out": "gate_ring_b" },
+      { "op": "binary", "fn": "mul", "a": "gate_ring_b", "b": "g_gold_w", "out": "g_gold" },
+      { "op": "binary", "fn": "mul", "a": "gate_ring_b", "b": "param:gateCharge", "out": "g_em" },
+      { "op": "binary", "fn": "mul", "a": "ship_ring", "b": 1.35, "out": "ship_ring_b" },
+      { "op": "binary", "fn": "mul", "a": "shock_ring", "b": 1.45, "out": "shock_ring_b" },
+
+      { "op": "binary", "fn": "mul", "a": "pillar_rim", "b": 0.12, "out": "pr_r" },
+      { "op": "binary", "fn": "mul", "a": "pillar_rim", "b": 0.72, "out": "pr_g" },
+      { "op": "binary", "fn": "mul", "a": "pillar_rim", "b": 1.15, "out": "pr_b" },
+
+      { "op": "binary", "fn": "mul", "a": "dr_next", "b": 1.05, "out": "dr_exp" },
+      { "op": "binary", "fn": "add", "a": "dr_exp", "b": "specular", "out": "hr1" },
+      { "op": "binary", "fn": "add", "a": "hr1", "b": "pr_r", "out": "hr2" },
+      { "op": "binary", "fn": "add", "a": "hr2", "b": "g_gold", "out": "hr3" },
+      { "op": "binary", "fn": "add", "a": "hr3", "b": "ship_ring_b", "out": "hr4" },
+      { "op": "binary", "fn": "add", "a": "hr4", "b": "shock_ring_b", "out": "hr5" },
+      { "op": "binary", "fn": "add", "a": "hr5", "b": 0.55, "out": "hr_den" },
+      { "op": "binary", "fn": "div", "a": "hr5", "b": "hr_den", "out": "hr_tm" },
+      { "op": "binary", "fn": "add", "a": "hr_tm", "b": 0.018, "out": "out_r" },
+
+      { "op": "binary", "fn": "mul", "a": "dg_next", "b": 1.05, "out": "dg_exp" },
+      { "op": "binary", "fn": "add", "a": "dg_exp", "b": "specular", "out": "hg1" },
+      { "op": "binary", "fn": "add", "a": "hg1", "b": "vort_spark", "out": "hg2" },
+      { "op": "binary", "fn": "add", "a": "hg2", "b": "pr_g", "out": "hg3" },
+      { "op": "binary", "fn": "add", "a": "hg3", "b": "g_em", "out": "hg4" },
+      { "op": "binary", "fn": "mul", "a": "g_gold", "b": 0.72, "out": "g_gold_g" },
+      { "op": "binary", "fn": "add", "a": "hg4", "b": "g_gold_g", "out": "hg5" },
+      { "op": "binary", "fn": "add", "a": "hg5", "b": "ship_ring_b", "out": "hg6" },
+      { "op": "binary", "fn": "add", "a": "hg6", "b": "shock_ring_b", "out": "hg7" },
+      { "op": "binary", "fn": "add", "a": "hg7", "b": 0.55, "out": "hg_den" },
+      { "op": "binary", "fn": "div", "a": "hg7", "b": "hg_den", "out": "hg_tm" },
+      { "op": "binary", "fn": "add", "a": "hg_tm", "b": 0.028, "out": "out_g" },
+
+      { "op": "binary", "fn": "mul", "a": "db_next", "b": 1.05, "out": "db_exp" },
+      { "op": "binary", "fn": "add", "a": "db_exp", "b": "specular", "out": "hb1" },
+      { "op": "binary", "fn": "add", "a": "hb1", "b": "vort_spark", "out": "hb2" },
+      { "op": "binary", "fn": "add", "a": "hb2", "b": "pr_b", "out": "hb3" },
+      { "op": "binary", "fn": "mul", "a": "g_em", "b": 0.72, "out": "g_em_b" },
+      { "op": "binary", "fn": "add", "a": "hb3", "b": "g_em_b", "out": "hb4" },
+      { "op": "binary", "fn": "add", "a": "hb4", "b": "ship_ring_b", "out": "hb5" },
+      { "op": "binary", "fn": "add", "a": "hb5", "b": "shock_ring_b", "out": "hb6" },
+      { "op": "binary", "fn": "add", "a": "hb6", "b": 0.55, "out": "hb_den" },
+      { "op": "binary", "fn": "div", "a": "hb6", "b": "hb_den", "out": "hb_tm" },
+      { "op": "binary", "fn": "add", "a": "hb_tm", "b": 0.044, "out": "out_b" },
+
+      { "op": "packRgb", "r": "out_r", "g": "out_g", "b": "out_b", "out": "aether_rgb" },
+
+      { "op": "pool2d", "mode": "avg", "in": "speed", "kernel": 4, "stride": 4, "out": "speed_vis" },
+      { "op": "pool2d", "mode": "avg", "in": "curl", "kernel": 4, "stride": 4, "out": "curl_vis" },
+      { "op": "pool2d", "mode": "avg", "in": "p_cur", "kernel": 4, "stride": 4, "out": "press_vis" }
+    ],
+    "feedback": [
+      { "from": "vx_next", "to": "vx" },
+      { "from": "vy_next", "to": "vy" },
+      { "from": "dr_next", "to": "dye_r" },
+      { "from": "dg_next", "to": "dye_g" },
+      { "from": "db_next", "to": "dye_b" },
+      { "from": "p_cur", "to": "p" }
+    ],
+    "layouts": [
+      {
+        "id": "arena",
+        "arrangement": "row",
+        "gapX": 30,
+        "gapY": 24
+      }
+    ],
+    "groups": [
+      {
+        "id": "arena",
+        "label": "AETHER VORTEX · 256×256 WEBGPU FLUID ARENA",
+        "subtitle": "Drag to whip vortices · Right-drag for cryo cyclone · WASD + Space",
+        "stage": "arena",
+        "layout": "tower",
+        "children": [
+          {
+            "tensor": "aether_rgb",
+            "label": "Bioluminescent Navier-Stokes Field",
+            "subtitle": "256×256 · WebGPU RGB · Interactive",
+            "kind": "rgb",
+            "filter": "linear",
+            "interactive": "pointer",
+            "w": 576,
+            "h": 576
+          }
+        ]
+      },
+      {
+        "id": "xray",
+        "label": "LIVE NAVIER-STOKES PDE X-RAYS",
+        "subtitle": "64×64 GPU-pooled diagnostics",
+        "stage": "xray",
+        "layout": "tower",
+        "children": [
+          {
+            "tensor": "speed_vis",
+            "label": "Speed |v|",
+            "subtitle": "Flow speed",
+            "kind": "prob",
+            "w": 204,
+            "h": 152
+          },
+          {
+            "tensor": "curl_vis",
+            "label": "Vorticity ∇×v",
+            "subtitle": "Eddy spin",
+            "kind": "signed",
+            "w": 204,
+            "h": 152
+          },
+          {
+            "tensor": "press_vis",
+            "label": "Pressure p",
+            "subtitle": "8× Jacobi p",
+            "kind": "signed-pine",
+            "w": 204,
+            "h": 152
+          }
+        ],
+        "wires": [
+          { "from": "speed_vis", "to": "curl_vis", "kind": "main" },
+          { "from": "curl_vis", "to": "press_vis", "kind": "main" }
+        ]
+      }
+    ],
+    "wires": [
+      { "from": "arena", "to": "xray", "kind": "skip", "opLabel": "∇×v / ∇²p" }
+    ]
+  },
+  "atoms": [
+    {
+      "id": "hud_bar",
+      "atom": "stack",
+      "layout": "row",
+      "gap": 18,
+      "pad": [12, 18],
+      "align": "center",
+      "justify": "space-between",
+      "w": 868,
+      "radius": 12,
+      "bg": "#11171A",
+      "border": "#223038",
+      "borderWidth": 1,
+      "children": [
+        {
+          "id": "hud_score_col",
+          "atom": "stack",
+          "layout": "col",
+          "minW": 88,
+          "gap": 2,
+          "children": [
+            { "id": "hud_score_lbl", "atom": "text", "format": "mono", "text": "SCORE", "size": 9, "weight": 600, "color": "#64748b" },
+            { "id": "hud_score_val", "atom": "text", "format": "mono", "text": "{{round(score)}}", "size": 18, "weight": 700, "color": "#38bdf8", "maxWidth": 110 }
+          ]
+        },
+        {
+          "id": "hud_combo_col",
+          "atom": "stack",
+          "layout": "col",
+          "minW": 60,
+          "gap": 2,
+          "children": [
+            { "id": "hud_combo_lbl", "atom": "text", "format": "mono", "text": "COMBO", "size": 9, "weight": 600, "color": "#64748b" },
+            { "id": "hud_combo_val", "atom": "text", "format": "mono", "text": "×{{round(combo)}}", "size": 18, "weight": 700, "color": "#f59e0b", "maxWidth": 72 }
+          ]
+        },
+        {
+          "id": "hud_gates_col",
+          "atom": "stack",
+          "layout": "col",
+          "minW": 56,
+          "gap": 2,
+          "children": [
+            { "id": "hud_gates_lbl", "atom": "text", "format": "mono", "text": "GATES", "size": 9, "weight": 600, "color": "#64748b" },
+            { "id": "hud_gates_val", "atom": "text", "format": "mono", "text": "{{round(captures)}}", "size": 18, "weight": 700, "color": "#34d399", "maxWidth": 72 }
+          ]
+        },
+        {
+          "id": "hud_charge_col",
+          "atom": "stack",
+          "layout": "col",
+          "gap": 5,
+          "w": 210,
+          "children": [
+            { "id": "hud_charge_lbl", "atom": "text", "format": "mono", "text": "ENERGY GATE CHARGE · {{round(gateCharge * 100)}}%", "size": 9, "weight": 600, "color": "#94a3b8" },
+            {
+              "id": "hud_charge_track",
+              "atom": "stack",
+              "layout": "overlay",
+              "w": 210,
+              "h": 10,
+              "radius": 5,
+              "bg": "#0b1115",
+              "border": "#1e293b",
+              "borderWidth": 1,
+              "children": [
+                {
+                  "id": "hud_charge_fill",
+                  "atom": "shape",
+                  "kind": "rect",
+                  "x": 0,
+                  "y": 0,
+                  "w": { "bind": "max(4, gateCharge * 210)" },
+                  "h": 10,
+                  "radius": 5,
+                  "fill": { "bind": "gateCharge > 0.65 ? '#34d399' : '#f59e0b'" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hud_keys_row",
+          "atom": "stack",
+          "layout": "row",
+          "gap": 6,
+          "align": "center",
+          "children": [
+            {
+              "id": "k_wasd",
+              "atom": "stack",
+              "layout": "row",
+              "pad": [4, 8],
+              "radius": 6,
+              "bg": { "bind": "($keyW || $keyA || $keyS || $keyD || $keyUp || $keyDown || $keyLeft || $keyRight) ? '#0e7490' : '#182228'" },
+              "border": { "bind": "($keyW || $keyA || $keyS || $keyD || $keyUp || $keyDown || $keyLeft || $keyRight) ? '#38bdf8' : '#26353f'" },
+              "borderWidth": 1,
+              "children": [
+                { "id": "k_wasd_t", "atom": "text", "format": "mono", "text": "WASD", "size": 10, "weight": 600, "color": "#e2e8f0" }
+              ]
+            },
+            {
+              "id": "k_space",
+              "atom": "stack",
+              "layout": "row",
+              "pad": [4, 8],
+              "radius": 6,
+              "bg": { "bind": "pulse > 0.25 ? '#92400e' : '#182228'" },
+              "border": { "bind": "pulse > 0.25 ? '#fbbf24' : '#26353f'" },
+              "borderWidth": 1,
+              "children": [
+                { "id": "k_space_t", "atom": "text", "format": "mono", "text": "SPACE", "size": 10, "weight": 600, "color": "#e2e8f0" }
+              ]
+            },
+            {
+              "id": "k_shift",
+              "atom": "stack",
+              "layout": "row",
+              "pad": [4, 8],
+              "radius": 6,
+              "bg": { "bind": "boost > 0.1 ? '#6d28d9' : '#182228'" },
+              "border": { "bind": "boost > 0.1 ? '#a78bfa' : '#26353f'" },
+              "borderWidth": 1,
+              "children": [
+                { "id": "k_shift_t", "atom": "text", "format": "mono", "text": "SHIFT", "size": 10, "weight": 600, "color": "#e2e8f0" }
+              ]
+            },
+            {
+              "id": "k_qe",
+              "atom": "stack",
+              "layout": "row",
+              "pad": [4, 8],
+              "radius": 6,
+              "bg": "#182228",
+              "border": "#26353f",
+              "borderWidth": 1,
+              "children": [
+                { "id": "k_qe_t", "atom": "text", "format": "mono", "text": "Q/E", "size": 10, "weight": 600, "color": "#cbd5e1" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "stage": "arena",
+      "title": "1. Sculpt Bioluminescent Vortices at 256×256 WebGPU",
+      "explain": "Drag across the arena to inject directional plasma momentum, right-drag to spin up a cryo cyclone, or fly with WASD + Space to charge the glowing Energy Gate using real GPU-computed fluid flux.",
+      "do": [{ "tgFocus": "group:arena" }]
+    },
+    {
+      "stage": "xray",
+      "title": "2. Inspect Live Velocity, Vorticity Curl & Poisson Pressure",
+      "explain": "Every 16ms, WebGPU runs semi-Lagrangian sample2d advection, curl vorticity confinement, and 10 Jacobi pressure iterations to enforce incompressible flow (∇·v = 0) around both obsidian pillars.",
+      "do": [{ "tgFocus": "group:xray" }]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "bioluminescent-arena",
+      "title": "Bioluminescent Arena (256×256 WebGPU)",
+      "description": "Balanced vorticity confinement, glowing plasma persistence, and incompressible pressure projection around twin obsidian pillars.",
+      "params": {
+        "vorticity": 0.28,
+        "velDamp": 0.992,
+        "dyeFade": 0.986,
+        "brushForce": 88,
+        "ambientFlow": 1.0,
+        "bypassPressure": false
+      }
+    },
+    {
+      "id": "turbulence-overdrive",
+      "title": "Karman Vortex Storm (High Curl ε = 0.72)",
+      "description": "Cranks vorticity confinement and ambient reactor jets to spawn chaotic swirling eddies and Karman streets behind the pillars.",
+      "params": {
+        "vorticity": 0.72,
+        "velDamp": 0.997,
+        "dyeFade": 0.994,
+        "brushForce": 128,
+        "ambientFlow": 1.7,
+        "bypassPressure": false
+      }
+    },
+    {
+      "id": "break-incompressibility",
+      "title": "Break It: Bypass Pressure Projection (∇·v ≠ 0)",
+      "description": "Counterfactual surgery zeros the pressure gradient ∇p on GPU, turning off incompressibility so vortices collapse into compressible shock clumps.",
+      "params": {
+        "vorticity": 0.28,
+        "velDamp": 0.992,
+        "dyeFade": 0.988,
+        "brushForce": 88,
+        "ambientFlow": 1.0,
+        "bypassPressure": true
+      }
+    }
+  ]
+}

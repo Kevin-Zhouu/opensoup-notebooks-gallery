@@ -1,0 +1,92 @@
+name: Validate & Publish OpenSoup Notebooks Gallery
+
+on:
+  pull_request:
+    branches: [staging, main]
+  push:
+    branches: [staging, main]
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: 'Target R2 gallery environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - prod
+
+concurrency:
+  group: opensoup-gallery-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Schema, Notebooks & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm test
+      - run: npm run validate
+
+  publish-staging:
+    name: Publish to staging-gallery.opensoup.app
+    needs: validate
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'workflow_dispatch' && inputs.target_env == 'staging')
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: node scripts/publish.mjs --env staging
+      - name: Smoke Test Staging Gallery Manifest
+        run: |
+          curl -fsSL https://staging-gallery.opensoup.app/v1/gallery.json | node -e "
+            const m = JSON.parse(require('fs').readFileSync(0,'utf8'));
+            if (m.schemaVersion !== 1 || !m.heroClips?.length || !m.featuredLabs?.length) process.exit(1);
+            console.log('Staging gallery OK:', m.notebooks.length, 'notebooks,', m.heroClips.length, 'clips');
+          "
+
+  publish-prod:
+    name: Publish to gallery.opensoup.app
+    needs: validate
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.target_env == 'prod')
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: node scripts/publish.mjs --env prod
+      - name: Smoke Test Prod Gallery Manifest
+        run: |
+          curl -fsSL https://gallery.opensoup.app/v1/gallery.json | node -e "
+            const m = JSON.parse(require('fs').readFileSync(0,'utf8'));
+            if (m.schemaVersion !== 1 || !m.heroClips?.length || !m.featuredLabs?.length) process.exit(1);
+            console.log('Prod gallery OK:', m.notebooks.length, 'notebooks,', m.heroClips.length, 'clips');
+          "

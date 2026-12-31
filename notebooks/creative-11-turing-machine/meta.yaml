@@ -1,0 +1,10 @@
+id: creative-11-turing-machine
+status: published
+title: "TURING MACHINE: Universal Tape Computer & Busy Beaver"
+tagline: Authentic 5-Tuple δ(q, sym) Execution · Rado’s 3-State Busy Beaver · Binary +1 · Palindrome
+  · Unary Adder
+description: A universal mechanical Turing Machine running real 5-tuple transition tables over a
+  15-cell tape with a smoothly sliding Read/Write Head, glowing State Graph, and live Transition
+  Table. Execute Rado’s famous 3-State Busy Beaver (13 steps → 6 ones → HALT), Binary Incrementer
+  with live input N, Palindrome Recognizer, and Unary Adder.
+updatedAt: 2026-12-23T20:11:56.000Z

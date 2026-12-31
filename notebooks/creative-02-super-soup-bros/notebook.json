@@ -1,0 +1,2235 @@
+{
+  "version": 1,
+  "title": "Super Soup Bros: Playable NES Platformer & Physics Engine",
+  "subtitle": "Playable with ←/→ / A/D + Space Jump · Real Gravity & AABB Collisions · ?-Block, Goomba & Flagpole",
+  "summary": "A genuinely playable NES platformer inside OpenSoup! Press ←/→ or A/D to run, Space/W/↑ to jump with variable jump height, and R to restart—bonk the ?-block for coins, stomp the patrolling Goomba, vault the Warp Pipe & Pit, and tune Earth/Moon gravity live via RotaryKnobs.",
+  "topic": "Super Soup Bros NES Platformer",
+  "trust": "computed",
+  "theme": {
+    "preset": "midnight",
+    "gridStyle": "none"
+  },
+  "keyboard": {
+    "hint": "← / → or A / D: Run · Space / W / ↑: Jump · R / Enter: Restart Level",
+    "captureKeys": [
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "KeyA",
+      "KeyD",
+      "KeyW",
+      "KeyR",
+      "Space",
+      "Enter"
+    ],
+    "onKeyDown": {
+      "KeyR": {
+        "play_live": "true",
+        "p_reset": "false",
+        "p_x": "44",
+        "p_y": "304",
+        "p_vx": "0",
+        "p_vy": "0",
+        "p_face": "1",
+        "p_ground": "1",
+        "p_gx": "380",
+        "p_gdir": "-1",
+        "p_galive": "1",
+        "p_qused": "0",
+        "p_coin_t": "0",
+        "p_coins": "0",
+        "p_score": "0",
+        "p_alive": "1",
+        "p_won": "0",
+        "p_flag_y": "132",
+        "p_frame": "0"
+      },
+      "Enter": {
+        "play_live": "true",
+        "p_reset": "!play_live || p_alive == 0 || p_won == 1"
+      },
+      "ArrowLeft": {
+        "p_x": "play_live ? p_x : 44",
+        "p_y": "play_live ? p_y : 304",
+        "p_vx": "play_live ? p_vx : 0",
+        "p_vy": "play_live ? p_vy : 0",
+        "p_face": "play_live ? p_face : 1",
+        "p_ground": "play_live ? p_ground : 1",
+        "p_gx": "play_live ? p_gx : 380",
+        "p_gdir": "play_live ? p_gdir : -1",
+        "p_galive": "play_live ? p_galive : 1",
+        "p_qused": "play_live ? p_qused : 0",
+        "p_coin_t": "play_live ? p_coin_t : 0",
+        "p_coins": "play_live ? p_coins : 0",
+        "p_score": "play_live ? p_score : 0",
+        "p_alive": "play_live ? p_alive : 1",
+        "p_won": "play_live ? p_won : 0",
+        "p_flag_y": "play_live ? p_flag_y : 132",
+        "p_frame": "play_live ? p_frame : 0",
+        "p_reset": "false",
+        "play_live": "true"
+      },
+      "ArrowRight": {
+        "p_x": "play_live ? p_x : 44",
+        "p_y": "play_live ? p_y : 304",
+        "p_vx": "play_live ? p_vx : 0",
+        "p_vy": "play_live ? p_vy : 0",
+        "p_face": "play_live ? p_face : 1",
+        "p_ground": "play_live ? p_ground : 1",
+        "p_gx": "play_live ? p_gx : 380",
+        "p_gdir": "play_live ? p_gdir : -1",
+        "p_galive": "play_live ? p_galive : 1",
+        "p_qused": "play_live ? p_qused : 0",
+        "p_coin_t": "play_live ? p_coin_t : 0",
+        "p_coins": "play_live ? p_coins : 0",
+        "p_score": "play_live ? p_score : 0",
+        "p_alive": "play_live ? p_alive : 1",
+        "p_won": "play_live ? p_won : 0",
+        "p_flag_y": "play_live ? p_flag_y : 132",
+        "p_frame": "play_live ? p_frame : 0",
+        "p_reset": "false",
+        "play_live": "true"
+      },
+      "ArrowUp": {
+        "p_x": "play_live ? p_x : 44",
+        "p_y": "play_live ? p_y : 304",
+        "p_vx": "play_live ? p_vx : 0",
+        "p_vy": "play_live ? p_vy : 0",
+        "p_face": "play_live ? p_face : 1",
+        "p_ground": "play_live ? p_ground : 1",
+        "p_gx": "play_live ? p_gx : 380",
+        "p_gdir": "play_live ? p_gdir : -1",
+        "p_galive": "play_live ? p_galive : 1",
+        "p_qused": "play_live ? p_qused : 0",
+        "p_coin_t": "play_live ? p_coin_t : 0",
+        "p_coins": "play_live ? p_coins : 0",
+        "p_score": "play_live ? p_score : 0",
+        "p_alive": "play_live ? p_alive : 1",
+        "p_won": "play_live ? p_won : 0",
+        "p_flag_y": "play_live ? p_flag_y : 132",
+        "p_frame": "play_live ? p_frame : 0",
+        "p_reset": "false",
+        "play_live": "true"
+      },
+      "KeyA": {
+        "p_x": "play_live ? p_x : 44",
+        "p_y": "play_live ? p_y : 304",
+        "p_vx": "play_live ? p_vx : 0",
+        "p_vy": "play_live ? p_vy : 0",
+        "p_face": "play_live ? p_face : 1",
+        "p_ground": "play_live ? p_ground : 1",
+        "p_gx": "play_live ? p_gx : 380",
+        "p_gdir": "play_live ? p_gdir : -1",
+        "p_galive": "play_live ? p_galive : 1",
+        "p_qused": "play_live ? p_qused : 0",
+        "p_coin_t": "play_live ? p_coin_t : 0",
+        "p_coins": "play_live ? p_coins : 0",
+        "p_score": "play_live ? p_score : 0",
+        "p_alive": "play_live ? p_alive : 1",
+        "p_won": "play_live ? p_won : 0",
+        "p_flag_y": "play_live ? p_flag_y : 132",
+        "p_frame": "play_live ? p_frame : 0",
+        "p_reset": "false",
+        "play_live": "true"
+      },
+      "KeyD": {
+        "p_x": "play_live ? p_x : 44",
+        "p_y": "play_live ? p_y : 304",
+        "p_vx": "play_live ? p_vx : 0",
+        "p_vy": "play_live ? p_vy : 0",
+        "p_face": "play_live ? p_face : 1",
+        "p_ground": "play_live ? p_ground : 1",
+        "p_gx": "play_live ? p_gx : 380",
+        "p_gdir": "play_live ? p_gdir : -1",
+        "p_galive": "play_live ? p_galive : 1",
+        "p_qused": "play_live ? p_qused : 0",
+        "p_coin_t": "play_live ? p_coin_t : 0",
+        "p_coins": "play_live ? p_coins : 0",
+        "p_score": "play_live ? p_score : 0",
+        "p_alive": "play_live ? p_alive : 1",
+        "p_won": "play_live ? p_won : 0",
+        "p_flag_y": "play_live ? p_flag_y : 132",
+        "p_frame": "play_live ? p_frame : 0",
+        "p_reset": "false",
+        "play_live": "true"
+      },
+      "KeyW": {
+        "p_x": "play_live ? p_x : 44",
+        "p_y": "play_live ? p_y : 304",
+        "p_vx": "play_live ? p_vx : 0",
+        "p_vy": "play_live ? p_vy : 0",
+        "p_face": "play_live ? p_face : 1",
+        "p_ground": "play_live ? p_ground : 1",
+        "p_gx": "play_live ? p_gx : 380",
+        "p_gdir": "play_live ? p_gdir : -1",
+        "p_galive": "play_live ? p_galive : 1",
+        "p_qused": "play_live ? p_qused : 0",
+        "p_coin_t": "play_live ? p_coin_t : 0",
+        "p_coins": "play_live ? p_coins : 0",
+        "p_score": "play_live ? p_score : 0",
+        "p_alive": "play_live ? p_alive : 1",
+        "p_won": "play_live ? p_won : 0",
+        "p_flag_y": "play_live ? p_flag_y : 132",
+        "p_frame": "play_live ? p_frame : 0",
+        "p_reset": "false",
+        "play_live": "true"
+      },
+      "Space": {
+        "p_x": "play_live ? p_x : 44",
+        "p_y": "play_live ? p_y : 304",
+        "p_vx": "play_live ? p_vx : 0",
+        "p_vy": "play_live ? p_vy : 0",
+        "p_face": "play_live ? p_face : 1",
+        "p_ground": "play_live ? p_ground : 1",
+        "p_gx": "play_live ? p_gx : 380",
+        "p_gdir": "play_live ? p_gdir : -1",
+        "p_galive": "play_live ? p_galive : 1",
+        "p_qused": "play_live ? p_qused : 0",
+        "p_coin_t": "play_live ? p_coin_t : 0",
+        "p_coins": "play_live ? p_coins : 0",
+        "p_score": "play_live ? p_score : 0",
+        "p_alive": "play_live ? p_alive : 1",
+        "p_won": "play_live ? p_won : 0",
+        "p_flag_y": "play_live ? p_flag_y : 132",
+        "p_frame": "play_live ? p_frame : 0",
+        "p_reset": "false",
+        "play_live": "true"
+      }
+    },
+    "onTick": {
+      "hz": 30,
+      "alwaysTick": true,
+      "activeWhen": "p_reset || (play_live && ((p_alive == 1 && (p_won == 0 || p_flag_y < 296 || p_y < 304)) || p_coin_t > 0))",
+      "let": {
+        "_inL": "($keyLeft || $keyA || btn_l) ? 1 : 0",
+        "_inR": "($keyRight || $keyD || btn_r) ? 1 : 0",
+        "_inJ": "($keySpace || $keyW || $keyUp || btn_j) ? 1 : 0",
+        "_dir": "_inR - _inL",
+        "_play": "(!p_reset && p_alive == 1 && p_won == 0) ? 1 : 0",
+        "_maxV": "run_speed * 0.34",
+        "_vx0": "_play == 1 ? (_dir != 0 ? clamp(p_vx + _dir * (p_ground == 1 ? 2.1 : 1.25), -_maxV, _maxV) : (abs(p_vx) < 1.1 ? 0 : p_vx * 0.68)) : 0",
+        "_nx0": "clamp(p_x + _vx0, 16, 828)",
+        "_hitPL": "(_play == 1 && p_x + 28 <= 474 && _nx0 + 28 > 470 && p_y + 36 > 266) ? 1 : 0",
+        "_hitPR": "(_play == 1 && p_x >= 531 && _nx0 < 535 && p_y + 36 > 266) ? 1 : 0",
+        "_nx": "_hitPL == 1 ? 442 : _hitPR == 1 ? 535 : _nx0",
+        "_vx": "(_hitPL == 1 || _hitPR == 1) ? 0 : _vx0",
+        "_vy0": "(_play == 1 && p_ground == 1 && _inJ == 1) ? (-jump_power * 0.88) : p_vy",
+        "_vy1": "_play == 1 ? clamp(_vy0 + ((_vy0 < -3 && _inJ == 0) ? (gravity * 1.42) : (gravity * 0.82)), -22, 18) : 0",
+        "_ny0": "_play == 1 ? (p_y + _vy1) : p_y",
+        "_underB": "(_play == 1 && _vy1 < 0 && _nx + 24 > 172 && _nx + 4 < 288 && p_y >= 254 && _ny0 <= 265) ? 1 : 0",
+        "_hitQ": "(_underB == 1 && p_qused == 0 && _nx + 24 > 206 && _nx + 4 < 254) ? 1 : 0",
+        "_landB": "(_play == 1 && _nx + 24 > 170 && _nx + 4 < 290 && _vy1 >= 0 && p_y + 36 <= 235 && _ny0 + 36 >= 225) ? 1 : 0",
+        "_landP": "(_play == 1 && _nx + 24 > 470 && _nx + 4 < 535 && _vy1 >= 0 && p_y + 36 <= 276 && _ny0 + 36 >= 262) ? 1 : 0",
+        "_landG": "(_play == 1 && !(_nx + 20 > 622 && _nx + 8 < 698) && _vy1 >= 0 && p_y + 36 <= 354 && _ny0 + 36 >= 340) ? 1 : 0",
+        "_gx0": "(_play == 1 && p_galive == 1) ? (p_gx + p_gdir * 2.5) : p_gx",
+        "p_gdir": "p_reset ? -1 : (_gx0 <= 116 ? 1 : _gx0 >= 438 ? -1 : p_gdir)",
+        "p_gx": "p_reset ? 380 : clamp(_gx0, 116, 438)",
+        "_hitG": "(_play == 1 && p_galive == 1 && abs((_nx + 14) - (p_gx + 14)) < 25 && abs((_ny0 + 18) - 322) < 29) ? 1 : 0",
+        "_stomp": "(_hitG == 1 && p_ground == 0 && _vy1 > 0 && p_y + 36 <= 328) ? 1 : 0",
+        "_bonk": "(_hitG == 1 && _stomp == 0) ? 1 : 0",
+        "p_x": "p_reset ? 44 : (round(_nx * 10) / 10)",
+        "p_vx": "p_reset ? 0 : (round(_vx * 100) / 100)",
+        "p_face": "p_reset ? 1 : (_dir > 0 ? 1 : _dir < 0 ? -1 : p_face)",
+        "p_y": "p_reset ? 304 : p_won == 1 ? min(304, p_y + 8) : _underB == 1 ? 265 : _stomp == 1 ? 292 : _landB == 1 ? 189 : _landP == 1 ? 226 : _landG == 1 ? 304 : min(404, round(_ny0 * 10) / 10)",
+        "p_vy": "p_reset ? 0 : _underB == 1 ? 1.5 : _stomp == 1 ? (-jump_power * 0.62) : (_landB == 1 || _landP == 1 || _landG == 1) ? 0 : (round(_vy1 * 100) / 100)",
+        "p_ground": "p_reset ? 1 : ((_landB == 1 || _landP == 1 || _landG == 1) ? 1 : 0)",
+        "p_galive": "p_reset ? 1 : (_stomp == 1 ? 0 : p_galive)",
+        "p_qused": "p_reset ? 0 : (_hitQ == 1 ? 1 : p_qused)",
+        "p_coin_t": "p_reset ? 0 : (_hitQ == 1 ? 1 : (p_coin_t > 0 && p_coin_t < 10 ? p_coin_t + 1 : 0))",
+        "p_coins": "p_reset ? 0 : (p_coins + (_hitQ == 1 ? 1 : 0))",
+        "p_alive": "p_reset ? 1 : ((p_y > 368 || _bonk == 1) ? 0 : p_alive)",
+        "_newWin": "(!p_reset && p_alive == 1 && p_won == 0 && p_x >= 812) ? 1 : 0",
+        "p_won": "p_reset ? 0 : (_newWin == 1 ? 1 : p_won)",
+        "p_score": "p_reset ? 0 : (p_score + (_hitQ == 1 ? 200 : 0) + (_stomp == 1 ? 300 : 0) + (_newWin == 1 ? 1000 : 0))",
+        "p_flag_y": "p_reset ? 132 : (p_won == 1 ? min(296, p_flag_y + 9) : p_flag_y)",
+        "p_frame": "p_reset ? 0 : (abs(_vx) > 0.5 ? (p_frame + 1) : p_frame)",
+        "p_reset": "false"
+      }
+    }
+  },
+  "params": [
+    {
+      "id": "jump_power",
+      "label": "Jump Force",
+      "type": "number",
+      "default": 16.5,
+      "min": 10,
+      "max": 22,
+      "step": 0.5,
+      "canvasOnly": true
+    },
+    {
+      "id": "gravity",
+      "label": "Gravity (g)",
+      "type": "number",
+      "default": 1,
+      "min": 0.45,
+      "max": 1.8,
+      "step": 0.05,
+      "canvasOnly": true
+    },
+    {
+      "id": "run_speed",
+      "label": "Run Speed",
+      "type": "number",
+      "default": 22,
+      "min": 16,
+      "max": 28,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "jump1_tick",
+      "label": "Jump 1 Tick",
+      "type": "number",
+      "default": 6,
+      "min": 4,
+      "max": 14,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "jump2_tick",
+      "label": "Jump 2 Tick",
+      "type": "number",
+      "default": 23,
+      "min": 15,
+      "max": 28,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "play_live",
+      "label": "Play Live Mode",
+      "type": "boolean",
+      "default": false,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_reset",
+      "label": "Pending Reset",
+      "type": "boolean",
+      "default": false,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_x",
+      "label": "Live X",
+      "type": "number",
+      "default": 44,
+      "min": 16,
+      "max": 828,
+      "step": 0.1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_y",
+      "label": "Live Y",
+      "type": "number",
+      "default": 304,
+      "min": 0,
+      "max": 404,
+      "step": 0.1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_vx",
+      "label": "Live VX",
+      "type": "number",
+      "default": 0,
+      "min": -16,
+      "max": 16,
+      "step": 0.01,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_vy",
+      "label": "Live VY",
+      "type": "number",
+      "default": 0,
+      "min": -24,
+      "max": 22,
+      "step": 0.01,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_face",
+      "label": "Facing",
+      "type": "number",
+      "default": 1,
+      "min": -1,
+      "max": 1,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_ground",
+      "label": "Grounded",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_gx",
+      "label": "Goomba X",
+      "type": "number",
+      "default": 380,
+      "min": 110,
+      "max": 440,
+      "step": 0.1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_gdir",
+      "label": "Goomba Dir",
+      "type": "number",
+      "default": -1,
+      "min": -1,
+      "max": 1,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_galive",
+      "label": "Goomba Alive",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_qused",
+      "label": "QBlock Used",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_coin_t",
+      "label": "Coin Anim",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_coins",
+      "label": "Live Coins",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 99,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_score",
+      "label": "Live Score",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 9999,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_alive",
+      "label": "Live Alive",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_won",
+      "label": "Live Won",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_flag_y",
+      "label": "Live Flag Y",
+      "type": "number",
+      "default": 132,
+      "min": 132,
+      "max": 296,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "p_frame",
+      "label": "Stride Frame",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 999999,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "btn_l",
+      "label": "Gamepad Left",
+      "type": "boolean",
+      "default": false,
+      "canvasOnly": true
+    },
+    {
+      "id": "btn_r",
+      "label": "Gamepad Right",
+      "type": "boolean",
+      "default": false,
+      "canvasOnly": true
+    },
+    {
+      "id": "btn_j",
+      "label": "Gamepad Jump",
+      "type": "boolean",
+      "default": false,
+      "canvasOnly": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "start",
+      "title": "World 1-1 Start"
+    },
+    {
+      "id": "run",
+      "title": "Physics Run"
+    }
+  ],
+  "state": {
+    "tick": 0,
+    "mx": 44,
+    "my": 304,
+    "vy": 0,
+    "vy_jump": 0,
+    "vy_grav": 0,
+    "vx_now": 0,
+    "nx_raw": 44,
+    "ny_raw": 304,
+    "grounded": 1,
+    "want_jump": 0,
+    "hit_pipe_side": 0,
+    "hit_qblock": 0,
+    "q_used": 0,
+    "q_bounce": 0,
+    "coin_active": 0,
+    "coin_life": 0,
+    "coin_y": 198,
+    "over_pit": 0,
+    "on_pipe_x": 0,
+    "on_brick_x": 0,
+    "land_brick": 0,
+    "land_pipe": 0,
+    "land_ground": 1,
+    "gx": 345,
+    "goomba_alive": 1,
+    "hit_goomba_box": 0,
+    "stomp_goomba": 0,
+    "bonk_goomba": 0,
+    "fell_pit": 0,
+    "alive": 1,
+    "won": 0,
+    "prev_won": 0,
+    "flag_y": 132,
+    "coins": 0,
+    "score": 0,
+    "status_txt": "'READY WORLD 1-1'",
+    "trail": [
+      [
+        58,
+        322
+      ]
+    ]
+  },
+  "derived": {
+    "eff_mx": "play_live ? p_x : mx",
+    "eff_my": "play_live ? p_y : my",
+    "eff_gx": "play_live ? p_gx : gx",
+    "eff_galive": "play_live ? p_galive : goomba_alive",
+    "eff_qused": "play_live ? p_qused : q_used",
+    "eff_coins": "play_live ? p_coins : coins",
+    "eff_score": "play_live ? p_score : score",
+    "eff_alive": "play_live ? p_alive : alive",
+    "eff_won": "play_live ? p_won : won",
+    "eff_flag_y": "play_live ? p_flag_y : flag_y",
+    "eff_coin_active": "play_live ? (p_coin_t > 0 ? 1 : 0) : coin_active",
+    "eff_coin_y": "play_live ? (206 - p_coin_t * 9) : coin_y",
+    "eff_face": "play_live ? p_face : 1",
+    "eff_status": "play_live ? (p_won == 1 ? 'COURSE CLEAR! PRESS R TO PLAY AGAIN' : p_alive == 0 ? (p_y > 368 ? 'FELL IN PIT! PRESS R TO RETRY' : 'GOOMBA BONK! PRESS R TO RETRY') : 'LIVE PLAY  ·  ←/→ OR A/D + SPACE JUMP') : status_txt",
+    "step_leg": "play_live ? (p_ground == 0 ? 4 : (mod(floor(p_frame / 3), 2) == 0 ? 0 : 4)) : (grounded == 0 ? 4 : (mod(tick, 2) == 0 ? 0 : 4))",
+    "mario_parts": "[[4, 0, 20, 6, '#e52521'],[eff_face >= 0 ? 2 : 1, 5, 25, 4, '#e52521'],[5, 9, 17, 9, '#fcd5a5'],[eff_face >= 0 ? 16 : 9, 11, 3, 3, '#1e293b'],[eff_face >= 0 ? 14 : 5, 15, 9, 3, '#7c2d12'],[3, 18, 22, 8, '#e52521'],[6, 20, 16, 11, '#2563eb'],[9, 23, 3, 3, '#facc15'],[16, 23, 3, 3, '#facc15'],[3 + step_leg, 31, 9, 5, '#78350f'],[16 - step_leg, 31, 9, 5, '#78350f']]",
+    "goomba_parts": "eff_galive == 1 ? [[2, 312, 24, 16, '#92400e'],[6, 316, 5, 5, '#fef3c7'],[17, 316, 5, 5, '#fef3c7'],[8, 328, 12, 6, '#fed7aa'],[2, 334, 9, 6, '#1c1917'],[17, 334, 9, 6, '#1c1917']] : [[0, 333, 28, 7, '#78350f'],[6, 335, 16, 3, '#fed7aa'],[0, 339, 1, 1, '#78350f'],[0, 339, 1, 1, '#78350f'],[0, 339, 1, 1, '#78350f'],[0, 339, 1, 1, '#78350f']]",
+    "prop_rects": "[[221, eff_coin_y, 18, 22, '#facc15', eff_coin_active],[225, eff_coin_y + 4, 10, 14, '#fef08a', eff_coin_active],[804, eff_flag_y, 32, 22, '#22c55e', 1],[812, eff_flag_y + 6, 14, 10, '#f8fafc', 1]]"
+  },
+  "atoms": [
+    {
+      "id": "nes_cabinet",
+      "atom": "stack",
+      "layout": "overlay",
+      "children": [
+        {
+          "id": "cab_bg",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 968,
+          "h": 618,
+          "radius": 18,
+          "fill": "#0c1018",
+          "stroke": "#273244",
+          "strokeWidth": 2
+        },
+        {
+          "id": "cab_logo",
+          "atom": "text",
+          "format": "mono",
+          "text": "SUPER SOUP BROS  //  PLAYABLE NES WORLD 1-1 (←→ / AD + SPACE JUMP)",
+          "x": 24,
+          "y": 14,
+          "w": 580,
+          "h": 20,
+          "size": 12.5,
+          "weight": 800,
+          "color": "#fbbf24"
+        },
+        {
+          "id": "cab_status",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "eff_status",
+            "fallback": "PRESS ←/→ OR SPACE TO PLAY"
+          },
+          "x": 560,
+          "y": 14,
+          "w": 384,
+          "h": 20,
+          "size": 11.5,
+          "weight": 800,
+          "align": "right",
+          "color": {
+            "bind": "eff_won == 1 ? '#34d399' : eff_alive == 0 ? '#f87171' : '#38bdf8'",
+            "fallback": "#38bdf8"
+          }
+        },
+        {
+          "id": "nes_screen",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "sky",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 920,
+              "h": 400,
+              "radius": 8,
+              "fill": "#5c94fc",
+              "stroke": "#1e293b",
+              "strokeWidth": 2
+            },
+            {
+              "id": "pit_abyss",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 620,
+              "y": 340,
+              "w": 80,
+              "h": 60,
+              "fill": "#0b0f1a"
+            },
+            {
+              "id": "hill_1",
+              "atom": "shape",
+              "kind": "poly",
+              "x": 0,
+              "y": 0,
+              "w": 920,
+              "h": 400,
+              "points": [
+                [
+                  30,
+                  340
+                ],
+                [
+                  115,
+                  255
+                ],
+                [
+                  200,
+                  340
+                ]
+              ],
+              "fill": "#00a800",
+              "stroke": "#006800",
+              "strokeWidth": 2
+            },
+            {
+              "id": "hill_2",
+              "atom": "shape",
+              "kind": "poly",
+              "x": 0,
+              "y": 0,
+              "w": 920,
+              "h": 400,
+              "points": [
+                [
+                  310,
+                  340
+                ],
+                [
+                  375,
+                  285
+                ],
+                [
+                  440,
+                  340
+                ]
+              ],
+              "fill": "#00a800",
+              "stroke": "#006800",
+              "strokeWidth": 2
+            },
+            {
+              "id": "hill_3",
+              "atom": "shape",
+              "kind": "poly",
+              "x": 0,
+              "y": 0,
+              "w": 920,
+              "h": 400,
+              "points": [
+                [
+                  705,
+                  340
+                ],
+                [
+                  770,
+                  275
+                ],
+                [
+                  835,
+                  340
+                ]
+              ],
+              "fill": "#00a800",
+              "stroke": "#006800",
+              "strokeWidth": 2
+            },
+            {
+              "id": "cld1a",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 96,
+              "y": 74,
+              "w": 72,
+              "h": 24,
+              "radius": 12,
+              "fill": "#f8fafc"
+            },
+            {
+              "id": "cld1b",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 114,
+              "y": 60,
+              "w": 38,
+              "h": 24,
+              "radius": 12,
+              "fill": "#f8fafc"
+            },
+            {
+              "id": "cld2a",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 410,
+              "y": 64,
+              "w": 88,
+              "h": 26,
+              "radius": 13,
+              "fill": "#f8fafc"
+            },
+            {
+              "id": "cld2b",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 432,
+              "y": 48,
+              "w": 44,
+              "h": 26,
+              "radius": 13,
+              "fill": "#f8fafc"
+            },
+            {
+              "id": "cld3a",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 690,
+              "y": 84,
+              "w": 74,
+              "h": 22,
+              "radius": 11,
+              "fill": "#f8fafc"
+            },
+            {
+              "id": "brk_l",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 170,
+              "y": 225,
+              "w": 40,
+              "h": 40,
+              "radius": 3,
+              "fill": "#c84c0c",
+              "stroke": "#581c00",
+              "strokeWidth": 2
+            },
+            {
+              "id": "brk_r",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 250,
+              "y": 225,
+              "w": 40,
+              "h": 40,
+              "radius": 3,
+              "fill": "#c84c0c",
+              "stroke": "#581c00",
+              "strokeWidth": 2
+            },
+            {
+              "id": "q_blk",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 210,
+              "y": 225,
+              "w": 40,
+              "h": 40,
+              "radius": 3,
+              "fill": {
+                "bind": "eff_qused == 1 ? '#78350f' : '#fbbf24'",
+                "fallback": "#fbbf24"
+              },
+              "stroke": "#451a03",
+              "strokeWidth": 2
+            },
+            {
+              "id": "q_mark",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "eff_qused == 1 ? '·' : '?'"
+              },
+              "x": 210,
+              "y": 232,
+              "w": 40,
+              "h": 26,
+              "size": 20,
+              "weight": 900,
+              "align": "center",
+              "color": {
+                "bind": "eff_qused == 1 ? '#a16207' : '#78350f'",
+                "fallback": "#78350f"
+              }
+            },
+            {
+              "id": "pipe_body",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 476,
+              "y": 282,
+              "w": 53,
+              "h": 58,
+              "fill": "#00a800",
+              "stroke": "#004800",
+              "strokeWidth": 2
+            },
+            {
+              "id": "pipe_hi",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 484,
+              "y": 284,
+              "w": 10,
+              "h": 54,
+              "fill": "#80d010"
+            },
+            {
+              "id": "pipe_lip",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 468,
+              "y": 262,
+              "w": 69,
+              "h": 22,
+              "radius": 3,
+              "fill": "#00b800",
+              "stroke": "#004800",
+              "strokeWidth": 2
+            },
+            {
+              "id": "pipe_lip_hi",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 476,
+              "y": 264,
+              "w": 12,
+              "h": 18,
+              "fill": "#80d010"
+            },
+            {
+              "id": "pole",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 836,
+              "y": 120,
+              "w": 6,
+              "h": 220,
+              "fill": "#e2e8f0",
+              "stroke": "#475569",
+              "strokeWidth": 1
+            },
+            {
+              "id": "pole_top",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 832,
+              "y": 112,
+              "w": 14,
+              "h": 14,
+              "radius": 7,
+              "fill": "#fde047",
+              "stroke": "#854d0e",
+              "strokeWidth": 1.5
+            },
+            {
+              "id": "castle_base",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 858,
+              "y": 262,
+              "w": 54,
+              "h": 78,
+              "fill": "#b45309",
+              "stroke": "#451a03",
+              "strokeWidth": 2
+            },
+            {
+              "id": "castle_door",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 874,
+              "y": 298,
+              "w": 22,
+              "h": 42,
+              "radius": 10,
+              "fill": "#0f172a"
+            },
+            {
+              "id": "castle_b1",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 858,
+              "y": 250,
+              "w": 14,
+              "h": 14,
+              "fill": "#b45309",
+              "stroke": "#451a03",
+              "strokeWidth": 1.5
+            },
+            {
+              "id": "castle_b2",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 878,
+              "y": 250,
+              "w": 14,
+              "h": 14,
+              "fill": "#b45309",
+              "stroke": "#451a03",
+              "strokeWidth": 1.5
+            },
+            {
+              "id": "castle_b3",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 898,
+              "y": 250,
+              "w": 14,
+              "h": 14,
+              "fill": "#b45309",
+              "stroke": "#451a03",
+              "strokeWidth": 1.5
+            },
+            {
+              "id": "ground_left",
+              "atom": "repeat",
+              "each": "range(0, 40)",
+              "key": "idx",
+              "template": {
+                "id": "g_tile_l",
+                "atom": "shape",
+                "kind": "rect",
+                "w": 30,
+                "h": 28,
+                "radius": 2,
+                "fill": {
+                  "bind": "mod(idx, 2) == 0 ? '#c84c0c' : '#b83f06'",
+                  "fallback": "#c84c0c"
+                },
+                "stroke": "#581c00",
+                "strokeWidth": 1.5
+              },
+              "x": 0,
+              "y": 340,
+              "layout": "grid",
+              "cols": 20,
+              "gap": 1,
+              "maxItems": 40
+            },
+            {
+              "id": "ground_right",
+              "atom": "repeat",
+              "each": "range(0, 14)",
+              "key": "idx",
+              "template": {
+                "id": "g_tile_r",
+                "atom": "shape",
+                "kind": "rect",
+                "w": 30,
+                "h": 28,
+                "radius": 2,
+                "fill": {
+                  "bind": "mod(idx, 2) == 0 ? '#c84c0c' : '#b83f06'",
+                  "fallback": "#c84c0c"
+                },
+                "stroke": "#581c00",
+                "strokeWidth": 1.5
+              },
+              "x": 700,
+              "y": 340,
+              "layout": "grid",
+              "cols": 7,
+              "gap": 1,
+              "maxItems": 14
+            },
+            {
+              "id": "mario_trail",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 920,
+              "h": 400,
+              "points": {
+                "bind": "trail"
+              },
+              "stroke": "#fef08a",
+              "strokeWidth": 2.2,
+              "dash": [
+                5,
+                5
+              ],
+              "opacity": {
+                "bind": "play_live ? 0 : 0.78",
+                "fallback": 0.78
+              }
+            },
+            {
+              "id": "coin_and_flag",
+              "atom": "repeat",
+              "each": "prop_rects",
+              "key": "idx",
+              "template": {
+                "id": "prop_px",
+                "atom": "shape",
+                "kind": "rect",
+                "x": {
+                  "bind": "item[0]",
+                  "fallback": 220
+                },
+                "y": {
+                  "bind": "item[1]",
+                  "fallback": 225
+                },
+                "w": {
+                  "bind": "item[2]",
+                  "fallback": 20
+                },
+                "h": {
+                  "bind": "item[3]",
+                  "fallback": 20
+                },
+                "radius": 4,
+                "fill": {
+                  "bind": "item[4]",
+                  "fallback": "#fbbf24"
+                },
+                "opacity": {
+                  "bind": "item[5]",
+                  "fallback": 1
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 920,
+              "h": 400,
+              "layout": "free",
+              "maxItems": 6
+            },
+            {
+              "id": "goomba_enemy",
+              "atom": "repeat",
+              "each": "goomba_parts",
+              "key": "idx",
+              "template": {
+                "id": "goomba_px",
+                "atom": "shape",
+                "kind": "rect",
+                "x": {
+                  "bind": "eff_gx + item[0]",
+                  "fallback": 380
+                },
+                "y": {
+                  "bind": "item[1]",
+                  "fallback": 312
+                },
+                "w": {
+                  "bind": "item[2]",
+                  "fallback": 28
+                },
+                "h": {
+                  "bind": "item[3]",
+                  "fallback": 14
+                },
+                "radius": 3,
+                "fill": {
+                  "bind": "item[4]",
+                  "fallback": "#92400e"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 920,
+              "h": 400,
+              "layout": "free",
+              "maxItems": 6
+            },
+            {
+              "id": "mario_hero",
+              "atom": "repeat",
+              "each": "mario_parts",
+              "key": "idx",
+              "template": {
+                "id": "mario_px",
+                "atom": "shape",
+                "kind": "rect",
+                "x": {
+                  "bind": "eff_mx + item[0]",
+                  "fallback": 40
+                },
+                "y": {
+                  "bind": "eff_my + item[1]",
+                  "fallback": 304
+                },
+                "w": {
+                  "bind": "item[2]",
+                  "fallback": 10
+                },
+                "h": {
+                  "bind": "item[3]",
+                  "fallback": 6
+                },
+                "radius": 1,
+                "fill": {
+                  "bind": "item[4]",
+                  "fallback": "#ef4444"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "w": 920,
+              "h": 400,
+              "layout": "free",
+              "maxItems": 12
+            },
+            {
+              "id": "hud_score",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'MARIO   ' + str(eff_score)"
+              },
+              "x": 22,
+              "y": 12,
+              "w": 200,
+              "h": 18,
+              "size": 13,
+              "weight": 800,
+              "color": "#ffffff"
+            },
+            {
+              "id": "hud_coins",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'COINS x' + str(eff_coins)"
+              },
+              "x": 248,
+              "y": 12,
+              "w": 140,
+              "h": 18,
+              "size": 13,
+              "weight": 800,
+              "color": "#fef08a"
+            },
+            {
+              "id": "hud_world",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "play_live ? 'LIVE ARCADE' : 'WORLD 1-1'"
+              },
+              "x": 430,
+              "y": 12,
+              "w": 170,
+              "h": 18,
+              "size": 13,
+              "weight": 800,
+              "align": "center",
+              "color": {
+                "bind": "play_live ? '#fde047' : '#ffffff'"
+              }
+            },
+            {
+              "id": "hud_time",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "play_live ? ('x=' + round(p_x) + ' vy=' + fixed(p_vy, 1)) : ('TICK ' + str(tick) + '/48  vy=' + fixed(vy, 1))"
+              },
+              "x": 630,
+              "y": 12,
+              "w": 270,
+              "h": 18,
+              "size": 12,
+              "weight": 700,
+              "align": "right",
+              "color": "#e0f2fe"
+            }
+          ],
+          "x": 24,
+          "y": 46,
+          "w": 920,
+          "h": 400
+        },
+        {
+          "id": "ctrl_deck",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 24,
+          "y": 460,
+          "w": 920,
+          "h": 142,
+          "radius": 12,
+          "fill": "#111827",
+          "stroke": "#1f2937",
+          "strokeWidth": 1.2
+        },
+        {
+          "id": "deck_lbl_l",
+          "atom": "text",
+          "format": "mono",
+          "text": "NES GAMEPAD (KEYBOARD OR CLICK/HOLD)",
+          "x": 40,
+          "y": 470,
+          "w": 290,
+          "h": 14,
+          "size": 9.5,
+          "weight": 800,
+          "color": "#fbbf24"
+        },
+        {
+          "id": "pad_left",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "pad_left_sh",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 2,
+              "w": 72,
+              "h": 44,
+              "radius": 8,
+              "fill": "#020617"
+            },
+            {
+              "id": "pad_left_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": {
+                "bind": "($keyLeft || $keyA || btn_l) || $pressed ? 2 : 0",
+                "fallback": 0
+              },
+              "w": 72,
+              "h": 44,
+              "radius": 8,
+              "fill": {
+                "bind": "($keyLeft || $keyA || btn_l) || $pressed ? '#38bdf8' : '#182132'"
+              },
+              "stroke": {
+                "bind": "($keyLeft || $keyA || btn_l) || $hovered || $pressed ? '#f8fafc' : '#475569'"
+              },
+              "strokeWidth": 1.5
+            },
+            {
+              "id": "pad_left_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "◀ A",
+              "x": 0,
+              "y": {
+                "bind": "15 + (($keyLeft || $keyA || btn_l) || $pressed ? 2 : 0)",
+                "fallback": 15
+              },
+              "w": 72,
+              "h": 14,
+              "size": 11,
+              "weight": 900,
+              "align": "center",
+              "color": {
+                "bind": "($keyLeft || $keyA || btn_l) || $pressed ? '#090d14' : '#f8fafc'"
+              }
+            }
+          ],
+          "x": 40,
+          "y": 494,
+          "w": 72,
+          "h": 44,
+          "scale": {
+            "bind": "($keyLeft || $keyA || btn_l) || $pressed ? 0.95 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onPress": {
+              "play_live": "true",
+              "btn_l": "true"
+            },
+            "onRelease": {
+              "btn_l": "false"
+            }
+          }
+        },
+        {
+          "id": "pad_right",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "pad_right_sh",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 2,
+              "w": 72,
+              "h": 44,
+              "radius": 8,
+              "fill": "#020617"
+            },
+            {
+              "id": "pad_right_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": {
+                "bind": "($keyRight || $keyD || btn_r) || $pressed ? 2 : 0",
+                "fallback": 0
+              },
+              "w": 72,
+              "h": 44,
+              "radius": 8,
+              "fill": {
+                "bind": "($keyRight || $keyD || btn_r) || $pressed ? '#38bdf8' : '#182132'"
+              },
+              "stroke": {
+                "bind": "($keyRight || $keyD || btn_r) || $hovered || $pressed ? '#f8fafc' : '#475569'"
+              },
+              "strokeWidth": 1.5
+            },
+            {
+              "id": "pad_right_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "D ▶",
+              "x": 0,
+              "y": {
+                "bind": "15 + (($keyRight || $keyD || btn_r) || $pressed ? 2 : 0)",
+                "fallback": 15
+              },
+              "w": 72,
+              "h": 14,
+              "size": 11,
+              "weight": 900,
+              "align": "center",
+              "color": {
+                "bind": "($keyRight || $keyD || btn_r) || $pressed ? '#090d14' : '#f8fafc'"
+              }
+            }
+          ],
+          "x": 120,
+          "y": 494,
+          "w": 72,
+          "h": 44,
+          "scale": {
+            "bind": "($keyRight || $keyD || btn_r) || $pressed ? 0.95 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onPress": {
+              "play_live": "true",
+              "btn_r": "true"
+            },
+            "onRelease": {
+              "btn_r": "false"
+            }
+          }
+        },
+        {
+          "id": "pad_jump",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "pad_jump_sh",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 2,
+              "w": 128,
+              "h": 44,
+              "radius": 8,
+              "fill": "#020617"
+            },
+            {
+              "id": "pad_jump_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": {
+                "bind": "($keySpace || $keyW || $keyUp || btn_j) || $pressed ? 2 : 0",
+                "fallback": 0
+              },
+              "w": 128,
+              "h": 44,
+              "radius": 8,
+              "fill": {
+                "bind": "($keySpace || $keyW || $keyUp || btn_j) || $pressed ? '#ef4444' : '#7f1d1d'"
+              },
+              "stroke": {
+                "bind": "($keySpace || $keyW || $keyUp || btn_j) || $hovered || $pressed ? '#f8fafc' : '#475569'"
+              },
+              "strokeWidth": 1.5
+            },
+            {
+              "id": "pad_jump_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "JUMP (SPACE)",
+              "x": 0,
+              "y": {
+                "bind": "15 + (($keySpace || $keyW || $keyUp || btn_j) || $pressed ? 2 : 0)",
+                "fallback": 15
+              },
+              "w": 128,
+              "h": 14,
+              "size": 11,
+              "weight": 900,
+              "align": "center",
+              "color": {
+                "bind": "($keySpace || $keyW || $keyUp || btn_j) || $pressed ? '#090d14' : '#f8fafc'"
+              }
+            }
+          ],
+          "x": 204,
+          "y": 494,
+          "w": 128,
+          "h": 44,
+          "scale": {
+            "bind": "($keySpace || $keyW || $keyUp || btn_j) || $pressed ? 0.95 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onPress": {
+              "play_live": "true",
+              "btn_j": "true"
+            },
+            "onRelease": {
+              "btn_j": "false"
+            }
+          }
+        },
+        {
+          "id": "btn_restart",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "btn_restart_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 148,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : ($hovered ? '#1a2335' : '#131b29')"
+              },
+              "stroke": {
+                "bind": "$hovered || $pressed ? '#fbbf24' : '#2f3d54'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "btn_restart_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Restart Level (R)",
+              "x": 0,
+              "y": 8,
+              "w": 148,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 40,
+          "y": 554,
+          "w": 148,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "play_live": "true",
+              "p_reset": "true"
+            }
+          }
+        },
+        {
+          "id": "btn_replay_mode",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "btn_replay_mode_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 134,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : ($hovered ? '#1a2335' : '#131b29')"
+              },
+              "stroke": {
+                "bind": "$hovered || $pressed ? '#38bdf8' : '#2f3d54'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "btn_replay_mode_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Auto 1-1 Replay ▶",
+              "x": 0,
+              "y": 8,
+              "w": 134,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 198,
+          "y": 554,
+          "w": 134,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "play_live": "false",
+              "jump_power": "16.5",
+              "gravity": "1.0",
+              "run_speed": "22",
+              "jump1_tick": "6",
+              "jump2_tick": "23"
+            },
+            "action": "play"
+          }
+        },
+        {
+          "id": "deck_lbl_m",
+          "atom": "text",
+          "format": "mono",
+          "text": "LIVE PHYSICS KNOBS (DRAG TO TUNE!)",
+          "x": 356,
+          "y": 470,
+          "w": 266,
+          "h": 14,
+          "size": 9.5,
+          "weight": 800,
+          "color": "#38bdf8"
+        },
+        {
+          "use": "ui:RotaryKnob",
+          "id": "knob_jump",
+          "props": {
+            "target": "jump_power",
+            "min": 10,
+            "max": 22,
+            "step": 0.5,
+            "defaultVal": 16.5,
+            "label": "JUMP FORCE",
+            "accent": "#ef4444"
+          },
+          "x": 356,
+          "y": 490
+        },
+        {
+          "use": "ui:RotaryKnob",
+          "id": "knob_grav",
+          "props": {
+            "target": "gravity",
+            "min": 0.45,
+            "max": 1.8,
+            "step": 0.05,
+            "defaultVal": 1,
+            "label": "GRAVITY",
+            "unit": "g",
+            "accent": "#38bdf8"
+          },
+          "x": 446,
+          "y": 490
+        },
+        {
+          "use": "ui:RotaryKnob",
+          "id": "knob_spd",
+          "props": {
+            "target": "run_speed",
+            "min": 16,
+            "max": 28,
+            "step": 1,
+            "defaultVal": 22,
+            "label": "RUN SPEED",
+            "accent": "#fbbf24"
+          },
+          "x": 536,
+          "y": 490
+        },
+        {
+          "id": "deck_lbl_r",
+          "atom": "text",
+          "format": "mono",
+          "text": "INSTANT PHYSICS PRESETS",
+          "x": 640,
+          "y": 470,
+          "w": 286,
+          "h": 14,
+          "size": 9.5,
+          "weight": 800,
+          "color": "#94a3b8"
+        },
+        {
+          "id": "btn_play_earth",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "btn_play_earth_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 138,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : ($hovered ? '#1a2335' : '#131b29')"
+              },
+              "stroke": {
+                "bind": "$hovered || $pressed ? '#22c55e' : '#2f3d54'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "btn_play_earth_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Play World 1-1 (Earth)",
+              "x": 0,
+              "y": 8,
+              "w": 138,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 640,
+          "y": 492,
+          "w": 138,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "play_live": "true",
+              "p_reset": "true",
+              "jump_power": "16.5",
+              "gravity": "1.0",
+              "run_speed": "22"
+            }
+          }
+        },
+        {
+          "id": "btn_moon",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "btn_moon_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 140,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : ($hovered ? '#1a2335' : '#131b29')"
+              },
+              "stroke": {
+                "bind": "$hovered || $pressed ? '#c084fc' : '#2f3d54'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "btn_moon_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Play Moon Gravity",
+              "x": 0,
+              "y": 8,
+              "w": 140,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 786,
+          "y": 492,
+          "w": 140,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "play_live": "true",
+              "p_reset": "true",
+              "jump_power": "15.0",
+              "gravity": "0.55",
+              "run_speed": "24"
+            }
+          }
+        },
+        {
+          "id": "btn_heavy",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "btn_heavy_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 138,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : ($hovered ? '#1a2335' : '#131b29')"
+              },
+              "stroke": {
+                "bind": "$hovered || $pressed ? '#f87171' : '#2f3d54'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "btn_heavy_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Heavy Gravity (1.65g)",
+              "x": 0,
+              "y": 8,
+              "w": 138,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 640,
+          "y": 530,
+          "w": 138,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "play_live": "true",
+              "p_reset": "true",
+              "jump_power": "12.5",
+              "gravity": "1.65",
+              "run_speed": "22"
+            }
+          }
+        },
+        {
+          "id": "btn_spd",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "btn_spd_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 140,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : ($hovered ? '#1a2335' : '#131b29')"
+              },
+              "stroke": {
+                "bind": "$hovered || $pressed ? '#fbbf24' : '#2f3d54'"
+              },
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "btn_spd_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Turbo Speedrun",
+              "x": 0,
+              "y": 8,
+              "w": 140,
+              "h": 14,
+              "size": 10,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 786,
+          "y": 530,
+          "w": 140,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "play_live": "true",
+              "p_reset": "true",
+              "jump_power": "19.5",
+              "gravity": "1.0",
+              "run_speed": "27"
+            }
+          }
+        },
+        {
+          "id": "deck_tip",
+          "atom": "text",
+          "format": "mono",
+          "text": "Press A/D or ←/→ + Space anytime! Bonk ?, stomp Goomba, leap Pit!",
+          "x": 640,
+          "y": 572,
+          "w": 286,
+          "h": 24,
+          "size": 9,
+          "weight": 600,
+          "color": "#94a3b8"
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "w": 968,
+      "h": 618
+    }
+  ],
+  "steps": [
+    {
+      "stage": "start",
+      "title": "World 1-1 ready",
+      "explain": "Mario stands at the start line with Jump Force={{jump_power}}, Gravity={{gravity}}, Run Speed={{run_speed}}.",
+      "watch": "Press ←/→ or A/D + Space to play live immediately, or press Play to watch the auto 1-1 physics run!",
+      "do": [
+        {
+          "let": {
+            "tick": 0,
+            "mx": 44,
+            "my": 304,
+            "vy": 0,
+            "grounded": 1,
+            "q_used": 0,
+            "coin_active": 0,
+            "coin_life": 0,
+            "coin_y": 198,
+            "gx": 345,
+            "goomba_alive": 1,
+            "alive": 1,
+            "won": 0,
+            "prev_won": 0,
+            "flag_y": 132,
+            "coins": 0,
+            "score": 0,
+            "status_txt": "'READY WORLD 1-1'",
+            "trail": [
+              [
+                58,
+                322
+              ]
+            ]
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "run",
+      "title": "Tick {{tick}}: {{status_txt}}",
+      "explain": "Mario at x={{fixed(mx, 0)}}, y={{fixed(my, 0)}} (vy={{fixed(vy, 1)}}). Coins={{coins}}, Score={{score}}.",
+      "watch": "Follow Mario along the dashed parabola—or press any movement/jump key to take control live!",
+      "repeat": 48,
+      "loop": "mario_sim",
+      "do": [
+        {
+          "let": {
+            "tick": "tick + 1",
+            "want_jump": "(tick == jump1_tick || tick == jump2_tick || tick == jump2_tick + 10) ? 1 : 0",
+            "vy_jump": "(alive == 1 && won == 0 && grounded == 1 && want_jump == 1) ? (-jump_power) : vy",
+            "vx_now": "(alive == 1 && won == 0) ? run_speed : 0",
+            "nx_raw": "mx + vx_now",
+            "hit_pipe_side": "(alive == 1 && won == 0 && mx + 28 <= 476 && nx_raw + 28 > 470 && my + 36 > 268) ? 1 : 0",
+            "mx": "hit_pipe_side == 1 ? 442 : clamp(nx_raw, 16, 822)",
+            "vy_grav": "(alive == 1 && won == 0) ? clamp(vy_jump + gravity * 1.45, -24, 22) : vy_jump",
+            "ny_raw": "my + vy_grav",
+            "hit_qblock": "(alive == 1 && q_used == 0 && vy_grav < 0 && mx + 26 > 202 && mx + 2 < 258 && my >= 256 && ny_raw <= 268) ? 1 : 0",
+            "q_used": "hit_qblock == 1 ? 1 : q_used",
+            "q_bounce": "hit_qblock == 1 ? -10 : 0",
+            "coin_active": "hit_qblock == 1 ? 1 : (coin_active == 1 && coin_life < 5 ? 1 : 0)",
+            "coin_life": "hit_qblock == 1 ? 1 : (coin_active == 1 ? coin_life + 1 : coin_life)",
+            "coin_y": "hit_qblock == 1 ? 198 : (coin_active == 1 ? coin_y - 11 : 198)",
+            "over_pit": "(mx + 20 > 622 && mx + 8 < 698) ? 1 : 0",
+            "on_pipe_x": "(mx + 24 > 470 && mx + 4 < 535) ? 1 : 0",
+            "on_brick_x": "(mx + 24 > 170 && mx + 4 < 290) ? 1 : 0",
+            "land_brick": "(on_brick_x == 1 && vy_grav >= 0 && my + 36 <= 232 && ny_raw + 36 >= 225) ? 1 : 0",
+            "land_pipe": "(on_pipe_x == 1 && vy_grav >= 0 && my + 36 <= 270 && ny_raw + 36 >= 262) ? 1 : 0",
+            "land_ground": "(over_pit == 0 && vy_grav >= 0 && ny_raw + 36 >= 340) ? 1 : 0",
+            "gx": "goomba_alive == 1 ? max(110, gx - 5.2) : gx",
+            "hit_goomba_box": "(alive == 1 && goomba_alive == 1 && abs((mx + 14) - (gx + 14)) < 28 && abs((my + 18) - 322) < 34) ? 1 : 0",
+            "stomp_goomba": "(hit_goomba_box == 1 && (vy_grav > 0 || my + 36 < 332)) ? 1 : 0",
+            "bonk_goomba": "(hit_goomba_box == 1 && stomp_goomba == 0) ? 1 : 0",
+            "goomba_alive": "stomp_goomba == 1 ? 0 : goomba_alive",
+            "my": "hit_qblock == 1 ? 266 : stomp_goomba == 1 ? 290 : land_brick == 1 ? 189 : land_pipe == 1 ? 226 : land_ground == 1 ? 304 : min(404, ny_raw)",
+            "vy": "hit_qblock == 1 ? 2 : stomp_goomba == 1 ? (-jump_power * 0.42) : (land_brick == 1 || land_pipe == 1 || land_ground == 1) ? 0 : vy_grav",
+            "grounded": "(land_brick == 1 || land_pipe == 1 || land_ground == 1) ? 1 : 0",
+            "fell_pit": "(my > 368) ? 1 : 0",
+            "alive": "(fell_pit == 1 || bonk_goomba == 1) ? 0 : alive",
+            "won": "(alive == 1 && mx >= 810) ? 1 : won",
+            "flag_y": "won == 1 ? min(296, flag_y + 42) : flag_y",
+            "coins": "coins + (hit_qblock == 1 ? 1 : 0)",
+            "score": "score + (hit_qblock == 1 ? 200 : 0) + (stomp_goomba == 1 ? 300 : 0) + (won == 1 && prev_won == 0 ? 1000 : 0)",
+            "prev_won": "won",
+            "status_txt": "won == 1 ? 'COURSE CLEAR!' : alive == 0 ? (fell_pit == 1 ? 'FELL IN PIT!' : 'GOOMBA BONK!') : hit_pipe_side == 1 ? 'BLOCKED BY PIPE!' : stomp_goomba == 1 ? 'GOOMBA STOMP +300!' : hit_qblock == 1 ? 'COIN POP +200!' : 'RUNNING WORLD 1-1'",
+            "trail": "append(trail, [mx + 14, my + 18])"
+          },
+          "tween": "sweep"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "perfect",
+      "title": "Perfect 1-1 Clear (1500 pts)",
+      "description": "Bonks the ?-block for a coin (+200), stomps the Goomba (+300), vaults the Warp Pipe & Pit, and grabs the Flagpole (+1000).",
+      "params": {
+        "play_live": false,
+        "jump_power": 16.5,
+        "gravity": 1,
+        "run_speed": 22,
+        "jump1_tick": 6,
+        "jump2_tick": 23
+      }
+    },
+    {
+      "id": "moon",
+      "title": "Moon Gravity (g = 0.55)",
+      "description": "Low gravity turns every jump into a soaring floaty parabola across the entire stage.",
+      "params": {
+        "play_live": false,
+        "jump_power": 14.5,
+        "gravity": 0.55,
+        "run_speed": 24,
+        "jump1_tick": 6,
+        "jump2_tick": 22
+      }
+    },
+    {
+      "id": "pipe_crash",
+      "title": "Late Jump → Pipe Collision",
+      "description": "Delaying Jump 2 causes Mario to slam straight into the emerald Warp Pipe wall.",
+      "params": {
+        "play_live": false,
+        "jump_power": 16.5,
+        "gravity": 1,
+        "run_speed": 22,
+        "jump1_tick": 6,
+        "jump2_tick": 28
+      }
+    },
+    {
+      "id": "heavy_fail",
+      "title": "Heavy Gravity → Pipe Block",
+      "description": "High gravity (g = 1.65) crushes Mario’s jump arc so he cannot clear the obstacles.",
+      "params": {
+        "play_live": false,
+        "jump_power": 12,
+        "gravity": 1.65,
+        "run_speed": 22,
+        "jump1_tick": 6,
+        "jump2_tick": 23
+      }
+    }
+  ],
+  "templates": {
+    "ui:RotaryKnob": {
+      "id": "RotaryKnob",
+      "pkg": "ui",
+      "description": "Braun / Teenage Engineering rotary dial with vertical drag, optional angle wrap, and double-click reset.",
+      "props": {
+        "target": {
+          "type": "param",
+          "required": true,
+          "description": "Numeric parameter id controlled by this knob"
+        },
+        "min": {
+          "type": "number",
+          "default": 0
+        },
+        "max": {
+          "type": "number",
+          "default": 100
+        },
+        "step": {
+          "type": "number",
+          "default": 0
+        },
+        "defaultVal": {
+          "type": "number",
+          "default": 0
+        },
+        "label": {
+          "type": "string",
+          "default": ""
+        },
+        "unit": {
+          "type": "string",
+          "default": ""
+        },
+        "wrap": {
+          "type": "boolean",
+          "default": false
+        },
+        "accent": {
+          "type": "color",
+          "default": "#38bdf8"
+        }
+      },
+      "template": {
+        "id": "$id",
+        "atom": "stack",
+        "layout": "overlay",
+        "w": 76,
+        "h": 94,
+        "interact": {
+          "cursor": "ns-resize",
+          "onDrag": {
+            "$target": "$wrap ? ($step > 0 ? ($min + mod(round(($start - $dy * ($max - $min) / 140 - $min) / $step) * $step, max(1e-6, $max - $min))) : ($min + mod($start - $dy * ($max - $min) / 140 - $min, max(1e-6, $max - $min)))) : ($step > 0 ? clamp($min + round(($start - $dy * ($max - $min) / 140 - $min) / $step) * $step, $min, $max) : clamp($start - $dy * ($max - $min) / 140, $min, $max))"
+          },
+          "onDoubleClick": {
+            "$target": "$defaultVal"
+          },
+          "hint": "Drag vertically to adjust; double-click to reset"
+        },
+        "children": [
+          {
+            "id": "$id.track",
+            "atom": "shape",
+            "kind": "arc",
+            "x": 10,
+            "y": 4,
+            "w": 56,
+            "h": 56,
+            "r": 24,
+            "startAngle": 2.3562,
+            "endAngle": 7.0686,
+            "stroke": "#334155",
+            "strokeWidth": 4.5
+          },
+          {
+            "id": "$id.arc",
+            "atom": "shape",
+            "kind": "arc",
+            "x": 10,
+            "y": 4,
+            "w": 56,
+            "h": 56,
+            "r": 24,
+            "startAngle": 2.3562,
+            "endAngle": {
+              "bind": "2.3562 + 4.7124 * clamp(($target - $min) / max(1e-6, $max - $min), 0, 1)"
+            },
+            "stroke": {
+              "bind": "$pressed ? '#f59e0b' : '$accent'"
+            },
+            "strokeWidth": {
+              "bind": "$hovered || $pressed ? 5.2 : 4.5"
+            }
+          },
+          {
+            "id": "$id.cap",
+            "atom": "shape",
+            "kind": "circle",
+            "x": 18,
+            "y": 12,
+            "w": 40,
+            "h": 40,
+            "r": 19,
+            "fill": {
+              "bind": "$pressed ? '#1e293b' : ($hovered ? '#172030' : '#0f172a')"
+            },
+            "stroke": {
+              "bind": "$hovered || $pressed ? '$accent' : '#475569'"
+            },
+            "strokeWidth": {
+              "bind": "$hovered || $pressed ? 1.8 : 1.2"
+            }
+          },
+          {
+            "id": "$id.needle",
+            "atom": "shape",
+            "kind": "line",
+            "x": 10,
+            "y": 4,
+            "w": 56,
+            "h": 56,
+            "points": {
+              "bind": "[[28 + cos(2.3562 + 4.7124 * clamp(($target - $min) / max(1e-6, $max - $min), 0, 1)) * 5, 28 + sin(2.3562 + 4.7124 * clamp(($target - $min) / max(1e-6, $max - $min), 0, 1)) * 5], [28 + cos(2.3562 + 4.7124 * clamp(($target - $min) / max(1e-6, $max - $min), 0, 1)) * 16.5, 28 + sin(2.3562 + 4.7124 * clamp(($target - $min) / max(1e-6, $max - $min), 0, 1)) * 16.5]]"
+            },
+            "stroke": {
+              "bind": "$pressed ? '#f59e0b' : '$accent'"
+            },
+            "strokeWidth": 2.6
+          },
+          {
+            "id": "$id.val",
+            "atom": "text",
+            "format": "mono",
+            "x": 0,
+            "y": 62,
+            "w": 76,
+            "size": 11,
+            "weight": 700,
+            "align": "center",
+            "color": {
+              "bind": "$pressed ? '#f59e0b' : '$accent'"
+            },
+            "text": {
+              "bind": "($step >= 1 ? round($target) : round($target, 2)) + '$unit'"
+            }
+          },
+          {
+            "id": "$id.lbl",
+            "atom": "text",
+            "format": "plain",
+            "x": 0,
+            "y": 78,
+            "w": 76,
+            "size": 10,
+            "weight": 600,
+            "align": "center",
+            "color": "#94a3b8",
+            "text": "$label"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "opensoup-notebooks-gallery",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Public notebooks, notes, metadata, and demo recordings for OpenSoup (synced to Cloudflare R2).",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "publish": "node scripts/publish.mjs",
+    "publish:dry": "node scripts/publish.mjs --dry-run",
+    "upload-media": "node scripts/upload-media.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.750.0",
+    "yaml": "^2.7.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

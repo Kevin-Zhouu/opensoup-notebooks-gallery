@@ -1,0 +1,4095 @@
+{
+  "version": 1,
+  "title": "CASIO SOUP-991: Tactile Atomic Keypad & Silicon ALU X-Ray",
+  "subtitle": "Custom Canvas2D Hardware Keycaps (spec.templates) · 7-Segment LCD · 8-Bit Ripple-Carry Adder · Function Graph",
+  "summary": "A pocket scientific calculator whose entire 28-key Dieter Rams hardware keypad is built from custom declarative Canvas2D Atomic Interactive Components (`custom:CasioDigitKey`, `custom:CasioOpKey`, `ui:TactileKey`)—with tactile press physics, true 7-segment LCD, 8-bit Ripple-Carry Full Adder X-ray, and live function graph.",
+  "topic": "CASIO SOUP-991 Scientific Calculator",
+  "trust": "computed",
+  "theme": {
+    "preset": "midnight",
+    "gridStyle": "dots"
+  },
+  "templates": {
+    "custom:CasioDigitKey": {
+      "id": "CasioDigitKey",
+      "pkg": "custom",
+      "description": "Dieter Rams / Casio beveled dark hardware digit keycap with press depress physics and AST operand appending.",
+      "props": {
+        "d": {
+          "type": "number",
+          "required": true
+        },
+        "label": {
+          "type": "string",
+          "required": true
+        }
+      },
+      "template": {
+        "id": "$id",
+        "atom": "stack",
+        "layout": "overlay",
+        "w": 82,
+        "h": 34,
+        "scale": {
+          "bind": "$pressed ? 0.95 : ($hovered ? 1.02 : 1)"
+        },
+        "interact": {
+          "cursor": "pointer",
+          "onClick": {
+            "val_a": "active_reg == 'a' ? (abs(val_a * 10 + (val_a < 0 ? -$d : $d)) <= 200 ? (val_a * 10 + (val_a < 0 ? -$d : $d)) : $d) : val_a",
+            "val_b": "active_reg == 'b' ? (abs(val_b * 10 + (val_b < 0 ? -$d : $d)) <= 200 ? (val_b * 10 + (val_b < 0 ? -$d : $d)) : $d) : val_b"
+          },
+          "hint": "Click digit key to type into active register"
+        },
+        "children": [
+          {
+            "id": "$id.sh",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": 2,
+            "w": 82,
+            "h": 34,
+            "radius": 7,
+            "fill": "#020617"
+          },
+          {
+            "id": "$id.cap",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": {
+              "bind": "$pressed ? 2 : 0"
+            },
+            "w": 82,
+            "h": 34,
+            "radius": 7,
+            "fill": {
+              "bind": "$pressed ? '#334155' : ($hovered ? '#283141' : '#1f2633')"
+            },
+            "stroke": {
+              "bind": "$hovered || $pressed ? '#38bdf8' : '#3a4559'"
+            },
+            "strokeWidth": {
+              "bind": "$hovered || $pressed ? 1.7 : 1.1"
+            }
+          },
+          {
+            "id": "$id.lbl",
+            "atom": "text",
+            "format": "mono",
+            "x": 0,
+            "y": {
+              "bind": "9 + ($pressed ? 2 : 0)"
+            },
+            "w": 82,
+            "size": 14,
+            "weight": 800,
+            "align": "center",
+            "color": "#f8fafc",
+            "text": "$label"
+          }
+        ]
+      }
+    },
+    "custom:CasioOpKey": {
+      "id": "CasioOpKey",
+      "pkg": "custom",
+      "description": "Color-coded Braun/Casio operator keycap that selects operation & switches cursor to Operand B.",
+      "props": {
+        "label": {
+          "type": "string",
+          "required": true
+        },
+        "opVal": {
+          "type": "string",
+          "required": true
+        },
+        "fill": {
+          "type": "color",
+          "default": "#222b3e"
+        },
+        "accent": {
+          "type": "color",
+          "default": "#f59e0b"
+        }
+      },
+      "template": {
+        "id": "$id",
+        "atom": "stack",
+        "layout": "overlay",
+        "w": 82,
+        "h": 34,
+        "scale": {
+          "bind": "$pressed ? 0.95 : ($hovered ? 1.02 : 1)"
+        },
+        "interact": {
+          "cursor": "pointer",
+          "onClick": {
+            "op": "'$opVal'",
+            "active_reg": "'b'"
+          }
+        },
+        "children": [
+          {
+            "id": "$id.sh",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": 2,
+            "w": 82,
+            "h": 34,
+            "radius": 7,
+            "fill": "#020617"
+          },
+          {
+            "id": "$id.cap",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": {
+              "bind": "$pressed ? 2 : 0"
+            },
+            "w": 82,
+            "h": 34,
+            "radius": 7,
+            "fill": {
+              "bind": "op == '$opVal' ? '#3b280b' : ($pressed ? '#334155' : '$fill')"
+            },
+            "stroke": {
+              "bind": "op == '$opVal' || $hovered || $pressed ? '$accent' : '#475569'"
+            },
+            "strokeWidth": {
+              "bind": "op == '$opVal' || $hovered ? 1.8 : 1.1"
+            }
+          },
+          {
+            "id": "$id.lbl",
+            "atom": "text",
+            "format": "mono",
+            "x": 0,
+            "y": {
+              "bind": "9 + ($pressed ? 2 : 0)"
+            },
+            "w": 82,
+            "size": 13.5,
+            "weight": 800,
+            "align": "center",
+            "color": {
+              "bind": "op == '$opVal' ? '#fde047' : '#e2e8f0'"
+            },
+            "text": "$label"
+          }
+        ]
+      }
+    },
+    "ui:TactileKey": {
+      "id": "TactileKey",
+      "pkg": "ui",
+      "description": "Beveled hardware keycap with hover highlight, press depress physics, and declarative AST onClick mutation.",
+      "props": {
+        "label": {
+          "type": "string",
+          "required": true
+        },
+        "target": {
+          "type": "param",
+          "required": true
+        },
+        "expr": {
+          "type": "expr",
+          "required": true
+        },
+        "w": {
+          "type": "number",
+          "default": 56
+        },
+        "h": {
+          "type": "number",
+          "default": 38
+        },
+        "fill": {
+          "type": "color",
+          "default": "#1e293b"
+        },
+        "activeFill": {
+          "type": "color",
+          "default": "#334155"
+        },
+        "accent": {
+          "type": "color",
+          "default": "#38bdf8"
+        },
+        "textColor": {
+          "type": "color",
+          "default": "#f8fafc"
+        },
+        "fontSize": {
+          "type": "number",
+          "default": 13
+        }
+      },
+      "template": {
+        "id": "$id",
+        "atom": "stack",
+        "layout": "overlay",
+        "w": "$w",
+        "h": "$h",
+        "scale": {
+          "bind": "$pressed ? 0.95 : ($hovered ? 1.03 : 1)"
+        },
+        "interact": {
+          "cursor": "pointer",
+          "onClick": {
+            "$target": "$expr"
+          }
+        },
+        "children": [
+          {
+            "id": "$id.shadow",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": 2,
+            "w": "$w",
+            "h": "$h",
+            "radius": 7,
+            "fill": "#020617"
+          },
+          {
+            "id": "$id.cap",
+            "atom": "shape",
+            "kind": "rect",
+            "x": 0,
+            "y": {
+              "bind": "$pressed ? 2 : 0"
+            },
+            "w": "$w",
+            "h": "$h",
+            "radius": 7,
+            "fill": {
+              "bind": "$pressed ? '$activeFill' : '$fill'"
+            },
+            "stroke": {
+              "bind": "$hovered || $pressed ? '$accent' : '#475569'"
+            },
+            "strokeWidth": {
+              "bind": "$hovered || $pressed ? 1.8 : 1.1"
+            }
+          },
+          {
+            "id": "$id.lbl",
+            "atom": "text",
+            "format": "mono",
+            "x": 0,
+            "y": {
+              "bind": "($h - $fontSize * 1.35) / 2 + ($pressed ? 2 : 0)"
+            },
+            "w": "$w",
+            "size": "$fontSize",
+            "weight": 700,
+            "align": "center",
+            "color": "$textColor",
+            "text": "$label"
+          }
+        ]
+      }
+    }
+  },
+  "params": [
+    {
+      "id": "val_a",
+      "label": "Operand A",
+      "type": "number",
+      "default": 42,
+      "min": -64,
+      "max": 200,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "val_b",
+      "label": "Operand B",
+      "type": "number",
+      "default": 13,
+      "min": -64,
+      "max": 200,
+      "step": 1,
+      "canvasOnly": true
+    },
+    {
+      "id": "op",
+      "label": "Op",
+      "type": "choice",
+      "default": "add",
+      "options": [
+        "add",
+        "sub",
+        "mul",
+        "div",
+        "pow",
+        "mod",
+        "sin",
+        "sqrt"
+      ],
+      "optionLabels": {
+        "add": "+",
+        "sub": "−",
+        "mul": "×",
+        "div": "÷",
+        "pow": "^",
+        "mod": "mod",
+        "sin": "sin",
+        "sqrt": "√"
+      },
+      "canvasOnly": true
+    },
+    {
+      "id": "active_reg",
+      "label": "Active Key Register",
+      "type": "choice",
+      "default": "a",
+      "options": [
+        "a",
+        "b"
+      ],
+      "canvasOnly": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "ripple",
+      "title": "8-Bit Ripple-Carry Cascade"
+    }
+  ],
+  "state": {
+    "seg_a": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "seg_b": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "seg_c": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "seg_d": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "seg_e": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "seg_f": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "seg_g": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "ripple_bit": 0
+  },
+  "derived": {
+    "result": "op == 'add' ? (val_a + val_b) : op == 'sub' ? (val_a - val_b) : op == 'mul' ? (val_a * val_b) : op == 'div' ? (val_b == 0 ? 0 : val_a / val_b) : op == 'pow' ? clamp(val_a ^ clamp(val_b, -4, 12), -99999, 99999) : op == 'mod' ? (val_b == 0 ? 0 : mod(val_a, abs(val_b))) : op == 'sin' ? sin(val_a * pi / 180) : sqrt(abs(val_a))",
+    "expr_line": "op == 'add' ? (str(val_a) + ' + ' + str(val_b) + ' =') : op == 'sub' ? (str(val_a) + ' - ' + str(val_b) + ' =') : op == 'mul' ? (str(val_a) + ' x ' + str(val_b) + ' =') : op == 'div' ? (str(val_a) + ' / ' + str(val_b) + ' =') : op == 'pow' ? (str(val_a) + '^' + str(val_b) + ' =') : op == 'mod' ? (str(val_a) + ' mod ' + str(val_b) + ' =') : op == 'sin' ? ('sin(' + str(val_a) + ' deg) =') : ('sqrt(|' + str(val_a) + '|) =')",
+    "live_tex": "op == 'add' ? (str(val_a) + ' + ' + str(val_b) + ' = ' + fixed(result, 2)) : op == 'sub' ? (str(val_a) + ' - ' + str(val_b) + ' = ' + fixed(result, 2)) : op == 'mul' ? (str(val_a) + ' \\\\times ' + str(val_b) + ' = ' + fixed(result, 2)) : op == 'div' ? ('\\\\frac{' + str(val_a) + '}{' + str(val_b) + '} = ' + fixed(result, 3)) : op == 'pow' ? (str(val_a) + '^{' + str(val_b) + '} = ' + fixed(result, 2)) : op == 'mod' ? (str(val_a) + ' \\\\bmod ' + str(val_b) + ' = ' + fixed(result, 2)) : op == 'sin' ? ('\\\\sin(' + str(val_a) + '^\\\\circ) = ' + fixed(result, 4)) : ('\\\\sqrt{|' + str(val_a) + '|} = ' + fixed(result, 4))",
+    "lcd_val": "abs(result) < 2 && result != floor(result) ? round(abs(result) * 1000) : min(99999, round(abs(result)))",
+    "lcd_s": "result < 0 ? 10 : 11",
+    "lcd_4": "lcd_val >= 10000 ? mod(floor(lcd_val / 10000), 10) : 11",
+    "lcd_3": "lcd_val >= 1000 ? mod(floor(lcd_val / 1000), 10) : 11",
+    "lcd_2": "lcd_val >= 100 ? mod(floor(lcd_val / 100), 10) : 11",
+    "lcd_1": "lcd_val >= 10 ? mod(floor(lcd_val / 10), 10) : 11",
+    "lcd_0": "mod(lcd_val, 10)",
+    "a_u8": "mod(round(val_a), 256)",
+    "b_u8": "mod(round(val_b), 256)",
+    "a_bits": "seq(k, 0, 7, mod(floor(a_u8 / (2 ^ k)), 2))",
+    "b_bits": "seq(k, 0, 7, mod(floor(b_u8 / (2 ^ k)), 2))",
+    "carry_bits": "seq(k, 0, 8, k == 0 ? 0 : floor((mod(a_u8, 2 ^ k) + mod(b_u8, 2 ^ k)) / (2 ^ k)))",
+    "sum_bits": "seq(k, 0, 7, mod(a_bits[k] + b_bits[k] + carry_bits[k], 2))"
+  },
+  "atoms": [
+    {
+      "id": "casio_body",
+      "atom": "stack",
+      "layout": "overlay",
+      "children": [
+        {
+          "id": "calc_shell",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 412,
+          "h": 616,
+          "radius": 22,
+          "fill": "#181c23",
+          "stroke": "#334155",
+          "strokeWidth": 2
+        },
+        {
+          "id": "calc_brand",
+          "atom": "text",
+          "format": "mono",
+          "text": "CASIO  SOUP-991EX",
+          "x": 24,
+          "y": 18,
+          "w": 200,
+          "h": 18,
+          "size": 12.5,
+          "weight": 800,
+          "color": "#e2e8f0"
+        },
+        {
+          "id": "calc_sub",
+          "atom": "text",
+          "format": "mono",
+          "text": "100% CANVAS2D ATOMIC KEYPAD",
+          "x": 24,
+          "y": 36,
+          "w": 220,
+          "h": 14,
+          "size": 9.5,
+          "weight": 600,
+          "color": "#fbbf24"
+        },
+        {
+          "id": "solar_bg",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 266,
+          "y": 18,
+          "w": 122,
+          "h": 28,
+          "radius": 5,
+          "fill": "#2a1a17",
+          "stroke": "#4b5563",
+          "strokeWidth": 1.2
+        },
+        {
+          "id": "sol1",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 296,
+          "y": 19,
+          "w": 1.5,
+          "h": 26,
+          "fill": "#52342f"
+        },
+        {
+          "id": "sol2",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 326,
+          "y": 19,
+          "w": 1.5,
+          "h": 26,
+          "fill": "#52342f"
+        },
+        {
+          "id": "sol3",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 356,
+          "y": 19,
+          "w": 1.5,
+          "h": 26,
+          "fill": "#52342f"
+        },
+        {
+          "id": "lcd_bezel",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 20,
+          "y": 58,
+          "w": 372,
+          "h": 156,
+          "radius": 12,
+          "fill": "#0b0e13",
+          "stroke": "#2d3748",
+          "strokeWidth": 1.5
+        },
+        {
+          "id": "lcd_glass",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 30,
+          "y": 68,
+          "w": 352,
+          "h": 136,
+          "radius": 7,
+          "fill": "#9eb398",
+          "stroke": "#4d5d4a",
+          "strokeWidth": 1.5
+        },
+        {
+          "id": "lcd_reg",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'EDIT: ' + upper(active_reg)"
+          },
+          "x": 40,
+          "y": 76,
+          "w": 72,
+          "h": 16,
+          "size": 10,
+          "weight": 800,
+          "color": "#1b2a19"
+        },
+        {
+          "id": "lcd_expr",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "expr_line",
+            "fallback": "42 + 13 ="
+          },
+          "x": 112,
+          "y": 76,
+          "w": 258,
+          "h": 18,
+          "size": 12.5,
+          "weight": 700,
+          "align": "right",
+          "color": "#1f2e1d"
+        },
+        {
+          "id": "lcd_sign_a",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 49,
+          "y": 100,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_a[lcd_s] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_sign_f",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 44,
+          "y": 107,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_f[lcd_s] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_sign_b",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 69,
+          "y": 107,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_b[lcd_s] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_sign_g",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 49,
+          "y": 127,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_g[lcd_s] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_sign_e",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 44,
+          "y": 134,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_e[lcd_s] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_sign_c",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 69,
+          "y": 134,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_c[lcd_s] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_sign_d",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 49,
+          "y": 154,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_d[lcd_s] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d4_a",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 101,
+          "y": 100,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_a[lcd_4] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d4_f",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 96,
+          "y": 107,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_f[lcd_4] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d4_b",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 121,
+          "y": 107,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_b[lcd_4] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d4_g",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 101,
+          "y": 127,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_g[lcd_4] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d4_e",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 96,
+          "y": 134,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_e[lcd_4] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d4_c",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 121,
+          "y": 134,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_c[lcd_4] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d4_d",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 101,
+          "y": 154,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_d[lcd_4] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d3_a",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 153,
+          "y": 100,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_a[lcd_3] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d3_f",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 148,
+          "y": 107,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_f[lcd_3] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d3_b",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 173,
+          "y": 107,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_b[lcd_3] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d3_g",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 153,
+          "y": 127,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_g[lcd_3] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d3_e",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 148,
+          "y": 134,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_e[lcd_3] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d3_c",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 173,
+          "y": 134,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_c[lcd_3] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d3_d",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 153,
+          "y": 154,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_d[lcd_3] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d2_a",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 205,
+          "y": 100,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_a[lcd_2] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d2_f",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 200,
+          "y": 107,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_f[lcd_2] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d2_b",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 225,
+          "y": 107,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_b[lcd_2] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d2_g",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 205,
+          "y": 127,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_g[lcd_2] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d2_e",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 200,
+          "y": 134,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_e[lcd_2] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d2_c",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 225,
+          "y": 134,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_c[lcd_2] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d2_d",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 205,
+          "y": 154,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_d[lcd_2] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d1_a",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 257,
+          "y": 100,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_a[lcd_1] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d1_f",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 252,
+          "y": 107,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_f[lcd_1] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d1_b",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 277,
+          "y": 107,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_b[lcd_1] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d1_g",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 257,
+          "y": 127,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_g[lcd_1] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d1_e",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 252,
+          "y": 134,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_e[lcd_1] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d1_c",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 277,
+          "y": 134,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_c[lcd_1] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d1_d",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 257,
+          "y": 154,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_d[lcd_1] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d0_a",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 309,
+          "y": 100,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_a[lcd_0] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d0_f",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 304,
+          "y": 107,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_f[lcd_0] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d0_b",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 329,
+          "y": 107,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_b[lcd_0] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d0_g",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 309,
+          "y": 127,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_g[lcd_0] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d0_e",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 304,
+          "y": 134,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_e[lcd_0] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d0_c",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 329,
+          "y": 134,
+          "w": 5,
+          "h": 18,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_c[lcd_0] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_d0_d",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 309,
+          "y": 154,
+          "w": 20,
+          "h": 5,
+          "radius": 2,
+          "fill": {
+            "bind": "seg_d[lcd_0] == 1 ? '#111c14' : '#8ea388'",
+            "fallback": "#8ea388"
+          }
+        },
+        {
+          "id": "lcd_exact",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'EXACT: ' + fixed(result, 4) + '   |   INT8: ' + str(mod(round(result), 256))"
+          },
+          "x": 42,
+          "y": 181,
+          "w": 328,
+          "h": 16,
+          "size": 10.5,
+          "weight": 700,
+          "align": "right",
+          "color": "#1b2a19"
+        },
+        {
+          "id": "reg_a_btn",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "ra_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 60,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "active_reg == 'a' ? '#0e3a4c' : '#181f2c'"
+              },
+              "stroke": {
+                "bind": "active_reg == 'a' || $hovered ? '#38bdf8' : '#334155'"
+              },
+              "strokeWidth": 1.4
+            },
+            {
+              "id": "ra_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Reg A",
+              "x": 0,
+              "y": 8,
+              "w": 60,
+              "h": 14,
+              "size": 10.5,
+              "weight": 800,
+              "align": "center",
+              "color": {
+                "bind": "active_reg == 'a' ? '#7dd3fc' : '#94a3b8'"
+              }
+            }
+          ],
+          "x": 24,
+          "y": 226,
+          "w": 60,
+          "h": 30,
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "active_reg": "'a'"
+            }
+          }
+        },
+        {
+          "id": "reg_b_btn",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "rb_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 60,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "active_reg == 'b' ? '#3b1d4a' : '#181f2c'"
+              },
+              "stroke": {
+                "bind": "active_reg == 'b' || $hovered ? '#c084fc' : '#334155'"
+              },
+              "strokeWidth": 1.4
+            },
+            {
+              "id": "rb_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "Reg B",
+              "x": 0,
+              "y": 8,
+              "w": 60,
+              "h": 14,
+              "size": 10.5,
+              "weight": 800,
+              "align": "center",
+              "color": {
+                "bind": "active_reg == 'b' ? '#e9d5ff' : '#94a3b8'"
+              }
+            }
+          ],
+          "x": 90,
+          "y": 226,
+          "w": 60,
+          "h": 30,
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "active_reg": "'b'"
+            }
+          }
+        },
+        {
+          "id": "key_ac",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "kac_sh",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 2,
+              "w": 68,
+              "h": 30,
+              "radius": 7,
+              "fill": "#020617"
+            },
+            {
+              "id": "kac_cap",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": {
+                "bind": "$pressed ? 2 : 0",
+                "fallback": 0
+              },
+              "w": 68,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#c2410c' : ($hovered ? '#ea580c' : '#9a3412')"
+              },
+              "stroke": "#fb923c",
+              "strokeWidth": 1.3
+            },
+            {
+              "id": "kac_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "AC",
+              "x": 0,
+              "y": {
+                "bind": "8 + ($pressed ? 2 : 0)",
+                "fallback": 8
+              },
+              "w": 68,
+              "h": 14,
+              "size": 12,
+              "weight": 900,
+              "align": "center",
+              "color": "#fff7ed"
+            }
+          ],
+          "x": 160,
+          "y": 226,
+          "w": 68,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.95 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "val_a": "0",
+              "val_b": "0",
+              "active_reg": "'a'"
+            }
+          }
+        },
+        {
+          "id": "key_bs",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "kbs_sh",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 2,
+              "w": 70,
+              "h": 30,
+              "radius": 7,
+              "fill": "#020617"
+            },
+            {
+              "id": "kbs_cap",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": {
+                "bind": "$pressed ? 2 : 0",
+                "fallback": 0
+              },
+              "w": 70,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#334155' : '#263042'"
+              },
+              "stroke": {
+                "bind": "$hovered ? '#38bdf8' : '#475569'"
+              },
+              "strokeWidth": 1.2
+            },
+            {
+              "id": "kbs_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "⌫",
+              "x": 0,
+              "y": {
+                "bind": "7 + ($pressed ? 2 : 0)",
+                "fallback": 7
+              },
+              "w": 70,
+              "h": 16,
+              "size": 13,
+              "weight": 800,
+              "align": "center",
+              "color": "#f8fafc"
+            }
+          ],
+          "x": 236,
+          "y": 226,
+          "w": 70,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.95 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "val_a": "active_reg == 'a' ? (val_a >= 0 ? floor(val_a / 10) : -floor(abs(val_a) / 10)) : val_a",
+              "val_b": "active_reg == 'b' ? (val_b >= 0 ? floor(val_b / 10) : -floor(abs(val_b) / 10)) : val_b"
+            }
+          }
+        },
+        {
+          "id": "key_neg",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "kng_sh",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 2,
+              "w": 72,
+              "h": 30,
+              "radius": 7,
+              "fill": "#020617"
+            },
+            {
+              "id": "kng_cap",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": {
+                "bind": "$pressed ? 2 : 0",
+                "fallback": 0
+              },
+              "w": 72,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#334155' : '#263042'"
+              },
+              "stroke": {
+                "bind": "$hovered ? '#38bdf8' : '#475569'"
+              },
+              "strokeWidth": 1.2
+            },
+            {
+              "id": "kng_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "±",
+              "x": 0,
+              "y": {
+                "bind": "7 + ($pressed ? 2 : 0)",
+                "fallback": 7
+              },
+              "w": 72,
+              "h": 16,
+              "size": 13.5,
+              "weight": 800,
+              "align": "center",
+              "color": "#f8fafc"
+            }
+          ],
+          "x": 314,
+          "y": 226,
+          "w": 72,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.95 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "val_a": "active_reg == 'a' ? clamp(-val_a, -64, 200) : val_a",
+              "val_b": "active_reg == 'b' ? clamp(-val_b, -64, 200) : val_b"
+            }
+          }
+        },
+        {
+          "use": "custom:CasioOpKey",
+          "id": "key_op_pow",
+          "props": {
+            "label": "x^y",
+            "opVal": "pow",
+            "fill": "#1f2338",
+            "accent": "#a78bfa"
+          },
+          "x": 24,
+          "y": 266
+        },
+        {
+          "use": "custom:CasioOpKey",
+          "id": "key_op_mod",
+          "props": {
+            "label": "mod",
+            "opVal": "mod",
+            "fill": "#1f2338",
+            "accent": "#a78bfa"
+          },
+          "x": 118,
+          "y": 266
+        },
+        {
+          "use": "custom:CasioOpKey",
+          "id": "key_op_sin",
+          "props": {
+            "label": "sin°",
+            "opVal": "sin",
+            "fill": "#1f2338",
+            "accent": "#a78bfa"
+          },
+          "x": 212,
+          "y": 266
+        },
+        {
+          "use": "custom:CasioOpKey",
+          "id": "key_op_sqrt",
+          "props": {
+            "label": "√A",
+            "opVal": "sqrt",
+            "fill": "#1f2338",
+            "accent": "#a78bfa"
+          },
+          "x": 306,
+          "y": 266
+        },
+        {
+          "use": "custom:CasioDigitKey",
+          "id": "key_d_7",
+          "props": {
+            "d": 7,
+            "label": "7"
+          },
+          "x": 24,
+          "y": 310
+        },
+        {
+          "use": "custom:CasioDigitKey",
+          "id": "key_d_8",
+          "props": {
+            "d": 8,
+            "label": "8"
+          },
+          "x": 118,
+          "y": 310
+        },
+        {
+          "use": "custom:CasioDigitKey",
+          "id": "key_d_9",
+          "props": {
+            "d": 9,
+            "label": "9"
+          },
+          "x": 212,
+          "y": 310
+        },
+        {
+          "use": "custom:CasioOpKey",
+          "id": "key_op_div",
+          "props": {
+            "label": "÷",
+            "opVal": "div",
+            "fill": "#222b3e",
+            "accent": "#f59e0b"
+          },
+          "x": 306,
+          "y": 310
+        },
+        {
+          "use": "custom:CasioDigitKey",
+          "id": "key_d_4",
+          "props": {
+            "d": 4,
+            "label": "4"
+          },
+          "x": 24,
+          "y": 354
+        },
+        {
+          "use": "custom:CasioDigitKey",
+          "id": "key_d_5",
+          "props": {
+            "d": 5,
+            "label": "5"
+          },
+          "x": 118,
+          "y": 354
+        },
+        {
+          "use": "custom:CasioDigitKey",
+          "id": "key_d_6",
+          "props": {
+            "d": 6,
+            "label": "6"
+          },
+          "x": 212,
+          "y": 354
+        },
+        {
+          "use": "custom:CasioOpKey",
+          "id": "key_op_mul",
+          "props": {
+            "label": "×",
+            "opVal": "mul",
+            "fill": "#222b3e",
+            "accent": "#f59e0b"
+          },
+          "x": 306,
+          "y": 354
+        },
+        {
+          "use": "custom:CasioDigitKey",
+          "id": "key_d_1",
+          "props": {
+            "d": 1,
+            "label": "1"
+          },
+          "x": 24,
+          "y": 398
+        },
+        {
+          "use": "custom:CasioDigitKey",
+          "id": "key_d_2",
+          "props": {
+            "d": 2,
+            "label": "2"
+          },
+          "x": 118,
+          "y": 398
+        },
+        {
+          "use": "custom:CasioDigitKey",
+          "id": "key_d_3",
+          "props": {
+            "d": 3,
+            "label": "3"
+          },
+          "x": 212,
+          "y": 398
+        },
+        {
+          "use": "custom:CasioOpKey",
+          "id": "key_op_sub",
+          "props": {
+            "label": "−",
+            "opVal": "sub",
+            "fill": "#222b3e",
+            "accent": "#f59e0b"
+          },
+          "x": 306,
+          "y": 398
+        },
+        {
+          "use": "custom:CasioDigitKey",
+          "id": "key_d_0",
+          "props": {
+            "d": 0,
+            "label": "0"
+          },
+          "x": 24,
+          "y": 442
+        },
+        {
+          "use": "ui:TactileKey",
+          "id": "key_eq",
+          "props": {
+            "label": "= ANS → A (Chain!)",
+            "target": "val_a",
+            "expr": "clamp(round(result), -64, 200)",
+            "w": 176,
+            "h": 34,
+            "fill": "#0f3d2e",
+            "activeFill": "#14532d",
+            "accent": "#38bdf8",
+            "textColor": "#e2f8ee",
+            "fontSize": 12
+          },
+          "x": 118,
+          "y": 442
+        },
+        {
+          "use": "custom:CasioOpKey",
+          "id": "key_op_add",
+          "props": {
+            "label": "+",
+            "opVal": "add",
+            "fill": "#222b3e",
+            "accent": "#f59e0b"
+          },
+          "x": 306,
+          "y": 442
+        },
+        {
+          "id": "kp_lbl3",
+          "atom": "text",
+          "format": "mono",
+          "text": "INSTANT X-RAY PRESETS",
+          "x": 24,
+          "y": 488,
+          "w": 240,
+          "h": 14,
+          "size": 9.5,
+          "weight": 700,
+          "color": "#94a3b8"
+        },
+        {
+          "id": "k_1",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "k_1_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 114,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : ($hovered ? '#1c2536' : '#141b28')"
+              },
+              "stroke": {
+                "bind": "$hovered || $pressed ? '#38bdf8' : '#2d394f'"
+              },
+              "strokeWidth": 1.2
+            },
+            {
+              "id": "k_1_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "42 + 13",
+              "x": 0,
+              "y": 8,
+              "w": 114,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 24,
+          "y": 506,
+          "w": 114,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "val_a": "42",
+              "val_b": "13",
+              "op": "'add'",
+              "active_reg": "'a'"
+            }
+          }
+        },
+        {
+          "id": "k_2",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "k_2_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 114,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : ($hovered ? '#1c2536' : '#141b28')"
+              },
+              "stroke": {
+                "bind": "$hovered || $pressed ? '#38bdf8' : '#2d394f'"
+              },
+              "strokeWidth": 1.2
+            },
+            {
+              "id": "k_2_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "255 Carry! ▶",
+              "x": 0,
+              "y": 8,
+              "w": 114,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 148,
+          "y": 506,
+          "w": 114,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "val_a": "199",
+              "val_b": "88",
+              "op": "'add'",
+              "active_reg": "'a'"
+            },
+            "action": "play"
+          }
+        },
+        {
+          "id": "k_3",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "k_3_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 116,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : ($hovered ? '#1c2536' : '#141b28')"
+              },
+              "stroke": {
+                "bind": "$hovered || $pressed ? '#38bdf8' : '#2d394f'"
+              },
+              "strokeWidth": 1.2
+            },
+            {
+              "id": "k_3_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "12 × 12",
+              "x": 0,
+              "y": 8,
+              "w": 116,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 272,
+          "y": 506,
+          "w": 116,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "val_a": "12",
+              "val_b": "12",
+              "op": "'mul'",
+              "active_reg": "'a'"
+            }
+          }
+        },
+        {
+          "id": "k_4",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "k_4_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 114,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : ($hovered ? '#1c2536' : '#141b28')"
+              },
+              "stroke": {
+                "bind": "$hovered || $pressed ? '#38bdf8' : '#2d394f'"
+              },
+              "strokeWidth": 1.2
+            },
+            {
+              "id": "k_4_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "2^8 = 256",
+              "x": 0,
+              "y": 8,
+              "w": 114,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 24,
+          "y": 544,
+          "w": 114,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "val_a": "2",
+              "val_b": "8",
+              "op": "'pow'",
+              "active_reg": "'a'"
+            }
+          }
+        },
+        {
+          "id": "k_5",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "k_5_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 114,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : ($hovered ? '#1c2536' : '#141b28')"
+              },
+              "stroke": {
+                "bind": "$hovered || $pressed ? '#38bdf8' : '#2d394f'"
+              },
+              "strokeWidth": 1.2
+            },
+            {
+              "id": "k_5_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "sin(90°)",
+              "x": 0,
+              "y": 8,
+              "w": 114,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 148,
+          "y": 544,
+          "w": 114,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "val_a": "90",
+              "val_b": "0",
+              "op": "'sin'",
+              "active_reg": "'a'"
+            }
+          }
+        },
+        {
+          "id": "k_6",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "k_6_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 116,
+              "h": 30,
+              "radius": 7,
+              "fill": {
+                "bind": "$pressed ? '#1e293b' : ($hovered ? '#1c2536' : '#141b28')"
+              },
+              "stroke": {
+                "bind": "$hovered || $pressed ? '#38bdf8' : '#2d394f'"
+              },
+              "strokeWidth": 1.2
+            },
+            {
+              "id": "k_6_t",
+              "atom": "text",
+              "format": "mono",
+              "text": "√144",
+              "x": 0,
+              "y": 8,
+              "w": 116,
+              "h": 14,
+              "size": 10.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#e2e8f0"
+            }
+          ],
+          "x": 272,
+          "y": 544,
+          "w": 116,
+          "h": 30,
+          "scale": {
+            "bind": "$pressed ? 0.96 : 1",
+            "fallback": 1
+          },
+          "interact": {
+            "cursor": "pointer",
+            "onClick": {
+              "val_a": "144",
+              "val_b": "0",
+              "op": "'sqrt'",
+              "active_reg": "'a'"
+            }
+          }
+        },
+        {
+          "id": "kp_foot",
+          "atom": "text",
+          "format": "mono",
+          "text": "Tap any Canvas2D keycap directly — zero DOM buttons!",
+          "x": 24,
+          "y": 586,
+          "w": 364,
+          "h": 16,
+          "size": 10,
+          "weight": 600,
+          "align": "center",
+          "color": "#fbbf24"
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "w": 412,
+      "h": 616
+    },
+    {
+      "id": "alu_xray",
+      "atom": "stack",
+      "layout": "overlay",
+      "children": [
+        {
+          "id": "xr_shell",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 536,
+          "h": 616,
+          "radius": 18,
+          "fill": "#0c111a",
+          "stroke": "#1e293b",
+          "strokeWidth": 2
+        },
+        {
+          "id": "xr_hdr",
+          "atom": "text",
+          "format": "mono",
+          "text": "SILICON X-RAY  //  8-BIT RIPPLE-CARRY FULL ADDER (A + B)",
+          "x": 20,
+          "y": 16,
+          "w": 496,
+          "h": 18,
+          "size": 11.5,
+          "weight": 800,
+          "color": "#38bdf8"
+        },
+        {
+          "id": "fa_b_7",
+          "atom": "text",
+          "format": "mono",
+          "text": "b7",
+          "x": 22,
+          "y": 44,
+          "w": 50,
+          "h": 14,
+          "size": 10,
+          "weight": 700,
+          "align": "center",
+          "color": "#64748b"
+        },
+        {
+          "id": "fa_a_7",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 24,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "a_bits[7] == 1 ? '#1e3a5f' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "a_bits[7] == 1 ? '#38bdf8' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_at_7",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(a_bits[7])"
+          },
+          "x": 24,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "a_bits[7] == 1 ? '#7dd3fc' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_bp_7",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 49,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "b_bits[7] == 1 ? '#3b1d4a' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "b_bits[7] == 1 ? '#c084fc' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_bt_7",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(b_bits[7])"
+          },
+          "x": 49,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "b_bits[7] == 1 ? '#e9d5ff' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_gate_7",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 24,
+          "y": 96,
+          "w": 47,
+          "h": 44,
+          "radius": 7,
+          "fill": {
+            "bind": "ripple_bit == 7 ? '#29200e' : ripple_bit >= 7 ? '#0f2922' : '#131924'",
+            "fallback": "#131924"
+          },
+          "stroke": {
+            "bind": "ripple_bit == 7 ? '#fbbf24' : ripple_bit >= 7 ? '#34d399' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_lbl_7",
+          "atom": "text",
+          "format": "mono",
+          "text": "FA7",
+          "x": 24,
+          "y": 103,
+          "w": 47,
+          "h": 14,
+          "size": 10,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "ripple_bit == 7 ? '#fde047' : ripple_bit >= 7 ? '#6ee7b7' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cin_7",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'c=' + str(carry_bits[7])"
+          },
+          "x": 24,
+          "y": 120,
+          "w": 47,
+          "h": 14,
+          "size": 9.5,
+          "weight": 600,
+          "align": "center",
+          "color": {
+            "bind": "carry_bits[7] == 1 ? '#fbbf24' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_s_7",
+          "atom": "shape",
+          "kind": "circle",
+          "x": 35,
+          "y": 152,
+          "w": 24,
+          "h": 24,
+          "r": 12,
+          "fill": {
+            "bind": "(ripple_bit >= 7 && sum_bits[7] == 1) ? '#22c55e' : '#141a24'",
+            "fallback": "#141a24"
+          },
+          "stroke": {
+            "bind": "(ripple_bit >= 7 && sum_bits[7] == 1) ? '#bbf7d0' : '#334155'",
+            "fallback": "#334155"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_st_7",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "ripple_bit >= 7 ? str(sum_bits[7]) : '·'"
+          },
+          "x": 35,
+          "y": 158,
+          "w": 24,
+          "h": 14,
+          "size": 11,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "(ripple_bit >= 7 && sum_bits[7] == 1) ? '#052e16' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_b_6",
+          "atom": "text",
+          "format": "mono",
+          "text": "b6",
+          "x": 84,
+          "y": 44,
+          "w": 50,
+          "h": 14,
+          "size": 10,
+          "weight": 700,
+          "align": "center",
+          "color": "#64748b"
+        },
+        {
+          "id": "fa_a_6",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 86,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "a_bits[6] == 1 ? '#1e3a5f' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "a_bits[6] == 1 ? '#38bdf8' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_at_6",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(a_bits[6])"
+          },
+          "x": 86,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "a_bits[6] == 1 ? '#7dd3fc' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_bp_6",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 111,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "b_bits[6] == 1 ? '#3b1d4a' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "b_bits[6] == 1 ? '#c084fc' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_bt_6",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(b_bits[6])"
+          },
+          "x": 111,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "b_bits[6] == 1 ? '#e9d5ff' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_gate_6",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 86,
+          "y": 96,
+          "w": 47,
+          "h": 44,
+          "radius": 7,
+          "fill": {
+            "bind": "ripple_bit == 6 ? '#29200e' : ripple_bit >= 6 ? '#0f2922' : '#131924'",
+            "fallback": "#131924"
+          },
+          "stroke": {
+            "bind": "ripple_bit == 6 ? '#fbbf24' : ripple_bit >= 6 ? '#34d399' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_lbl_6",
+          "atom": "text",
+          "format": "mono",
+          "text": "FA6",
+          "x": 86,
+          "y": 103,
+          "w": 47,
+          "h": 14,
+          "size": 10,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "ripple_bit == 6 ? '#fde047' : ripple_bit >= 6 ? '#6ee7b7' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cin_6",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'c=' + str(carry_bits[6])"
+          },
+          "x": 86,
+          "y": 120,
+          "w": 47,
+          "h": 14,
+          "size": 9.5,
+          "weight": 600,
+          "align": "center",
+          "color": {
+            "bind": "carry_bits[6] == 1 ? '#fbbf24' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cw_6",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 72,
+          "y": 115,
+          "w": 14,
+          "h": 4,
+          "radius": 2,
+          "fill": {
+            "bind": "(ripple_bit >= 6 && carry_bits[7] == 1) ? '#f59e0b' : '#1f2937'",
+            "fallback": "#1f2937"
+          }
+        },
+        {
+          "id": "fa_s_6",
+          "atom": "shape",
+          "kind": "circle",
+          "x": 97,
+          "y": 152,
+          "w": 24,
+          "h": 24,
+          "r": 12,
+          "fill": {
+            "bind": "(ripple_bit >= 6 && sum_bits[6] == 1) ? '#22c55e' : '#141a24'",
+            "fallback": "#141a24"
+          },
+          "stroke": {
+            "bind": "(ripple_bit >= 6 && sum_bits[6] == 1) ? '#bbf7d0' : '#334155'",
+            "fallback": "#334155"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_st_6",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "ripple_bit >= 6 ? str(sum_bits[6]) : '·'"
+          },
+          "x": 97,
+          "y": 158,
+          "w": 24,
+          "h": 14,
+          "size": 11,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "(ripple_bit >= 6 && sum_bits[6] == 1) ? '#052e16' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_b_5",
+          "atom": "text",
+          "format": "mono",
+          "text": "b5",
+          "x": 146,
+          "y": 44,
+          "w": 50,
+          "h": 14,
+          "size": 10,
+          "weight": 700,
+          "align": "center",
+          "color": "#64748b"
+        },
+        {
+          "id": "fa_a_5",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 148,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "a_bits[5] == 1 ? '#1e3a5f' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "a_bits[5] == 1 ? '#38bdf8' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_at_5",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(a_bits[5])"
+          },
+          "x": 148,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "a_bits[5] == 1 ? '#7dd3fc' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_bp_5",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 173,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "b_bits[5] == 1 ? '#3b1d4a' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "b_bits[5] == 1 ? '#c084fc' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_bt_5",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(b_bits[5])"
+          },
+          "x": 173,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "b_bits[5] == 1 ? '#e9d5ff' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_gate_5",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 148,
+          "y": 96,
+          "w": 47,
+          "h": 44,
+          "radius": 7,
+          "fill": {
+            "bind": "ripple_bit == 5 ? '#29200e' : ripple_bit >= 5 ? '#0f2922' : '#131924'",
+            "fallback": "#131924"
+          },
+          "stroke": {
+            "bind": "ripple_bit == 5 ? '#fbbf24' : ripple_bit >= 5 ? '#34d399' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_lbl_5",
+          "atom": "text",
+          "format": "mono",
+          "text": "FA5",
+          "x": 148,
+          "y": 103,
+          "w": 47,
+          "h": 14,
+          "size": 10,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "ripple_bit == 5 ? '#fde047' : ripple_bit >= 5 ? '#6ee7b7' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cin_5",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'c=' + str(carry_bits[5])"
+          },
+          "x": 148,
+          "y": 120,
+          "w": 47,
+          "h": 14,
+          "size": 9.5,
+          "weight": 600,
+          "align": "center",
+          "color": {
+            "bind": "carry_bits[5] == 1 ? '#fbbf24' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cw_5",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 134,
+          "y": 115,
+          "w": 14,
+          "h": 4,
+          "radius": 2,
+          "fill": {
+            "bind": "(ripple_bit >= 5 && carry_bits[6] == 1) ? '#f59e0b' : '#1f2937'",
+            "fallback": "#1f2937"
+          }
+        },
+        {
+          "id": "fa_s_5",
+          "atom": "shape",
+          "kind": "circle",
+          "x": 159,
+          "y": 152,
+          "w": 24,
+          "h": 24,
+          "r": 12,
+          "fill": {
+            "bind": "(ripple_bit >= 5 && sum_bits[5] == 1) ? '#22c55e' : '#141a24'",
+            "fallback": "#141a24"
+          },
+          "stroke": {
+            "bind": "(ripple_bit >= 5 && sum_bits[5] == 1) ? '#bbf7d0' : '#334155'",
+            "fallback": "#334155"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_st_5",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "ripple_bit >= 5 ? str(sum_bits[5]) : '·'"
+          },
+          "x": 159,
+          "y": 158,
+          "w": 24,
+          "h": 14,
+          "size": 11,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "(ripple_bit >= 5 && sum_bits[5] == 1) ? '#052e16' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_b_4",
+          "atom": "text",
+          "format": "mono",
+          "text": "b4",
+          "x": 208,
+          "y": 44,
+          "w": 50,
+          "h": 14,
+          "size": 10,
+          "weight": 700,
+          "align": "center",
+          "color": "#64748b"
+        },
+        {
+          "id": "fa_a_4",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 210,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "a_bits[4] == 1 ? '#1e3a5f' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "a_bits[4] == 1 ? '#38bdf8' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_at_4",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(a_bits[4])"
+          },
+          "x": 210,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "a_bits[4] == 1 ? '#7dd3fc' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_bp_4",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 235,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "b_bits[4] == 1 ? '#3b1d4a' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "b_bits[4] == 1 ? '#c084fc' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_bt_4",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(b_bits[4])"
+          },
+          "x": 235,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "b_bits[4] == 1 ? '#e9d5ff' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_gate_4",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 210,
+          "y": 96,
+          "w": 47,
+          "h": 44,
+          "radius": 7,
+          "fill": {
+            "bind": "ripple_bit == 4 ? '#29200e' : ripple_bit >= 4 ? '#0f2922' : '#131924'",
+            "fallback": "#131924"
+          },
+          "stroke": {
+            "bind": "ripple_bit == 4 ? '#fbbf24' : ripple_bit >= 4 ? '#34d399' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_lbl_4",
+          "atom": "text",
+          "format": "mono",
+          "text": "FA4",
+          "x": 210,
+          "y": 103,
+          "w": 47,
+          "h": 14,
+          "size": 10,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "ripple_bit == 4 ? '#fde047' : ripple_bit >= 4 ? '#6ee7b7' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cin_4",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'c=' + str(carry_bits[4])"
+          },
+          "x": 210,
+          "y": 120,
+          "w": 47,
+          "h": 14,
+          "size": 9.5,
+          "weight": 600,
+          "align": "center",
+          "color": {
+            "bind": "carry_bits[4] == 1 ? '#fbbf24' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cw_4",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 196,
+          "y": 115,
+          "w": 14,
+          "h": 4,
+          "radius": 2,
+          "fill": {
+            "bind": "(ripple_bit >= 4 && carry_bits[5] == 1) ? '#f59e0b' : '#1f2937'",
+            "fallback": "#1f2937"
+          }
+        },
+        {
+          "id": "fa_s_4",
+          "atom": "shape",
+          "kind": "circle",
+          "x": 221,
+          "y": 152,
+          "w": 24,
+          "h": 24,
+          "r": 12,
+          "fill": {
+            "bind": "(ripple_bit >= 4 && sum_bits[4] == 1) ? '#22c55e' : '#141a24'",
+            "fallback": "#141a24"
+          },
+          "stroke": {
+            "bind": "(ripple_bit >= 4 && sum_bits[4] == 1) ? '#bbf7d0' : '#334155'",
+            "fallback": "#334155"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_st_4",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "ripple_bit >= 4 ? str(sum_bits[4]) : '·'"
+          },
+          "x": 221,
+          "y": 158,
+          "w": 24,
+          "h": 14,
+          "size": 11,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "(ripple_bit >= 4 && sum_bits[4] == 1) ? '#052e16' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_b_3",
+          "atom": "text",
+          "format": "mono",
+          "text": "b3",
+          "x": 270,
+          "y": 44,
+          "w": 50,
+          "h": 14,
+          "size": 10,
+          "weight": 700,
+          "align": "center",
+          "color": "#64748b"
+        },
+        {
+          "id": "fa_a_3",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 272,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "a_bits[3] == 1 ? '#1e3a5f' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "a_bits[3] == 1 ? '#38bdf8' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_at_3",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(a_bits[3])"
+          },
+          "x": 272,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "a_bits[3] == 1 ? '#7dd3fc' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_bp_3",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 297,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "b_bits[3] == 1 ? '#3b1d4a' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "b_bits[3] == 1 ? '#c084fc' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_bt_3",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(b_bits[3])"
+          },
+          "x": 297,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "b_bits[3] == 1 ? '#e9d5ff' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_gate_3",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 272,
+          "y": 96,
+          "w": 47,
+          "h": 44,
+          "radius": 7,
+          "fill": {
+            "bind": "ripple_bit == 3 ? '#29200e' : ripple_bit >= 3 ? '#0f2922' : '#131924'",
+            "fallback": "#131924"
+          },
+          "stroke": {
+            "bind": "ripple_bit == 3 ? '#fbbf24' : ripple_bit >= 3 ? '#34d399' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_lbl_3",
+          "atom": "text",
+          "format": "mono",
+          "text": "FA3",
+          "x": 272,
+          "y": 103,
+          "w": 47,
+          "h": 14,
+          "size": 10,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "ripple_bit == 3 ? '#fde047' : ripple_bit >= 3 ? '#6ee7b7' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cin_3",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'c=' + str(carry_bits[3])"
+          },
+          "x": 272,
+          "y": 120,
+          "w": 47,
+          "h": 14,
+          "size": 9.5,
+          "weight": 600,
+          "align": "center",
+          "color": {
+            "bind": "carry_bits[3] == 1 ? '#fbbf24' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cw_3",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 258,
+          "y": 115,
+          "w": 14,
+          "h": 4,
+          "radius": 2,
+          "fill": {
+            "bind": "(ripple_bit >= 3 && carry_bits[4] == 1) ? '#f59e0b' : '#1f2937'",
+            "fallback": "#1f2937"
+          }
+        },
+        {
+          "id": "fa_s_3",
+          "atom": "shape",
+          "kind": "circle",
+          "x": 283,
+          "y": 152,
+          "w": 24,
+          "h": 24,
+          "r": 12,
+          "fill": {
+            "bind": "(ripple_bit >= 3 && sum_bits[3] == 1) ? '#22c55e' : '#141a24'",
+            "fallback": "#141a24"
+          },
+          "stroke": {
+            "bind": "(ripple_bit >= 3 && sum_bits[3] == 1) ? '#bbf7d0' : '#334155'",
+            "fallback": "#334155"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_st_3",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "ripple_bit >= 3 ? str(sum_bits[3]) : '·'"
+          },
+          "x": 283,
+          "y": 158,
+          "w": 24,
+          "h": 14,
+          "size": 11,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "(ripple_bit >= 3 && sum_bits[3] == 1) ? '#052e16' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_b_2",
+          "atom": "text",
+          "format": "mono",
+          "text": "b2",
+          "x": 332,
+          "y": 44,
+          "w": 50,
+          "h": 14,
+          "size": 10,
+          "weight": 700,
+          "align": "center",
+          "color": "#64748b"
+        },
+        {
+          "id": "fa_a_2",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 334,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "a_bits[2] == 1 ? '#1e3a5f' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "a_bits[2] == 1 ? '#38bdf8' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_at_2",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(a_bits[2])"
+          },
+          "x": 334,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "a_bits[2] == 1 ? '#7dd3fc' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_bp_2",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 359,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "b_bits[2] == 1 ? '#3b1d4a' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "b_bits[2] == 1 ? '#c084fc' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_bt_2",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(b_bits[2])"
+          },
+          "x": 359,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "b_bits[2] == 1 ? '#e9d5ff' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_gate_2",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 334,
+          "y": 96,
+          "w": 47,
+          "h": 44,
+          "radius": 7,
+          "fill": {
+            "bind": "ripple_bit == 2 ? '#29200e' : ripple_bit >= 2 ? '#0f2922' : '#131924'",
+            "fallback": "#131924"
+          },
+          "stroke": {
+            "bind": "ripple_bit == 2 ? '#fbbf24' : ripple_bit >= 2 ? '#34d399' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_lbl_2",
+          "atom": "text",
+          "format": "mono",
+          "text": "FA2",
+          "x": 334,
+          "y": 103,
+          "w": 47,
+          "h": 14,
+          "size": 10,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "ripple_bit == 2 ? '#fde047' : ripple_bit >= 2 ? '#6ee7b7' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cin_2",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'c=' + str(carry_bits[2])"
+          },
+          "x": 334,
+          "y": 120,
+          "w": 47,
+          "h": 14,
+          "size": 9.5,
+          "weight": 600,
+          "align": "center",
+          "color": {
+            "bind": "carry_bits[2] == 1 ? '#fbbf24' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cw_2",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 320,
+          "y": 115,
+          "w": 14,
+          "h": 4,
+          "radius": 2,
+          "fill": {
+            "bind": "(ripple_bit >= 2 && carry_bits[3] == 1) ? '#f59e0b' : '#1f2937'",
+            "fallback": "#1f2937"
+          }
+        },
+        {
+          "id": "fa_s_2",
+          "atom": "shape",
+          "kind": "circle",
+          "x": 345,
+          "y": 152,
+          "w": 24,
+          "h": 24,
+          "r": 12,
+          "fill": {
+            "bind": "(ripple_bit >= 2 && sum_bits[2] == 1) ? '#22c55e' : '#141a24'",
+            "fallback": "#141a24"
+          },
+          "stroke": {
+            "bind": "(ripple_bit >= 2 && sum_bits[2] == 1) ? '#bbf7d0' : '#334155'",
+            "fallback": "#334155"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_st_2",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "ripple_bit >= 2 ? str(sum_bits[2]) : '·'"
+          },
+          "x": 345,
+          "y": 158,
+          "w": 24,
+          "h": 14,
+          "size": 11,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "(ripple_bit >= 2 && sum_bits[2] == 1) ? '#052e16' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_b_1",
+          "atom": "text",
+          "format": "mono",
+          "text": "b1",
+          "x": 394,
+          "y": 44,
+          "w": 50,
+          "h": 14,
+          "size": 10,
+          "weight": 700,
+          "align": "center",
+          "color": "#64748b"
+        },
+        {
+          "id": "fa_a_1",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 396,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "a_bits[1] == 1 ? '#1e3a5f' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "a_bits[1] == 1 ? '#38bdf8' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_at_1",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(a_bits[1])"
+          },
+          "x": 396,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "a_bits[1] == 1 ? '#7dd3fc' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_bp_1",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 421,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "b_bits[1] == 1 ? '#3b1d4a' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "b_bits[1] == 1 ? '#c084fc' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_bt_1",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(b_bits[1])"
+          },
+          "x": 421,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "b_bits[1] == 1 ? '#e9d5ff' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_gate_1",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 396,
+          "y": 96,
+          "w": 47,
+          "h": 44,
+          "radius": 7,
+          "fill": {
+            "bind": "ripple_bit == 1 ? '#29200e' : ripple_bit >= 1 ? '#0f2922' : '#131924'",
+            "fallback": "#131924"
+          },
+          "stroke": {
+            "bind": "ripple_bit == 1 ? '#fbbf24' : ripple_bit >= 1 ? '#34d399' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_lbl_1",
+          "atom": "text",
+          "format": "mono",
+          "text": "FA1",
+          "x": 396,
+          "y": 103,
+          "w": 47,
+          "h": 14,
+          "size": 10,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "ripple_bit == 1 ? '#fde047' : ripple_bit >= 1 ? '#6ee7b7' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cin_1",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'c=' + str(carry_bits[1])"
+          },
+          "x": 396,
+          "y": 120,
+          "w": 47,
+          "h": 14,
+          "size": 9.5,
+          "weight": 600,
+          "align": "center",
+          "color": {
+            "bind": "carry_bits[1] == 1 ? '#fbbf24' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cw_1",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 382,
+          "y": 115,
+          "w": 14,
+          "h": 4,
+          "radius": 2,
+          "fill": {
+            "bind": "(ripple_bit >= 1 && carry_bits[2] == 1) ? '#f59e0b' : '#1f2937'",
+            "fallback": "#1f2937"
+          }
+        },
+        {
+          "id": "fa_s_1",
+          "atom": "shape",
+          "kind": "circle",
+          "x": 407,
+          "y": 152,
+          "w": 24,
+          "h": 24,
+          "r": 12,
+          "fill": {
+            "bind": "(ripple_bit >= 1 && sum_bits[1] == 1) ? '#22c55e' : '#141a24'",
+            "fallback": "#141a24"
+          },
+          "stroke": {
+            "bind": "(ripple_bit >= 1 && sum_bits[1] == 1) ? '#bbf7d0' : '#334155'",
+            "fallback": "#334155"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_st_1",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "ripple_bit >= 1 ? str(sum_bits[1]) : '·'"
+          },
+          "x": 407,
+          "y": 158,
+          "w": 24,
+          "h": 14,
+          "size": 11,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "(ripple_bit >= 1 && sum_bits[1] == 1) ? '#052e16' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_b_0",
+          "atom": "text",
+          "format": "mono",
+          "text": "b0",
+          "x": 456,
+          "y": 44,
+          "w": 50,
+          "h": 14,
+          "size": 10,
+          "weight": 700,
+          "align": "center",
+          "color": "#64748b"
+        },
+        {
+          "id": "fa_a_0",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 458,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "a_bits[0] == 1 ? '#1e3a5f' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "a_bits[0] == 1 ? '#38bdf8' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_at_0",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(a_bits[0])"
+          },
+          "x": 458,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "a_bits[0] == 1 ? '#7dd3fc' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_bp_0",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 483,
+          "y": 62,
+          "w": 22,
+          "h": 22,
+          "radius": 5,
+          "fill": {
+            "bind": "b_bits[0] == 1 ? '#3b1d4a' : '#111621'",
+            "fallback": "#111621"
+          },
+          "stroke": {
+            "bind": "b_bits[0] == 1 ? '#c084fc' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.1
+        },
+        {
+          "id": "fa_bt_0",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "str(b_bits[0])"
+          },
+          "x": 483,
+          "y": 67,
+          "w": 22,
+          "h": 14,
+          "size": 11,
+          "weight": 700,
+          "align": "center",
+          "color": {
+            "bind": "b_bits[0] == 1 ? '#e9d5ff' : '#475569'",
+            "fallback": "#475569"
+          }
+        },
+        {
+          "id": "fa_gate_0",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 458,
+          "y": 96,
+          "w": 47,
+          "h": 44,
+          "radius": 7,
+          "fill": {
+            "bind": "ripple_bit == 0 ? '#29200e' : ripple_bit >= 0 ? '#0f2922' : '#131924'",
+            "fallback": "#131924"
+          },
+          "stroke": {
+            "bind": "ripple_bit == 0 ? '#fbbf24' : ripple_bit >= 0 ? '#34d399' : '#263042'",
+            "fallback": "#263042"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_lbl_0",
+          "atom": "text",
+          "format": "mono",
+          "text": "FA0",
+          "x": 458,
+          "y": 103,
+          "w": 47,
+          "h": 14,
+          "size": 10,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "ripple_bit == 0 ? '#fde047' : ripple_bit >= 0 ? '#6ee7b7' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cin_0",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'c=' + str(carry_bits[0])"
+          },
+          "x": 458,
+          "y": 120,
+          "w": 47,
+          "h": 14,
+          "size": 9.5,
+          "weight": 600,
+          "align": "center",
+          "color": {
+            "bind": "carry_bits[0] == 1 ? '#fbbf24' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "fa_cw_0",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 444,
+          "y": 115,
+          "w": 14,
+          "h": 4,
+          "radius": 2,
+          "fill": {
+            "bind": "(ripple_bit >= 0 && carry_bits[1] == 1) ? '#f59e0b' : '#1f2937'",
+            "fallback": "#1f2937"
+          }
+        },
+        {
+          "id": "fa_s_0",
+          "atom": "shape",
+          "kind": "circle",
+          "x": 469,
+          "y": 152,
+          "w": 24,
+          "h": 24,
+          "r": 12,
+          "fill": {
+            "bind": "(ripple_bit >= 0 && sum_bits[0] == 1) ? '#22c55e' : '#141a24'",
+            "fallback": "#141a24"
+          },
+          "stroke": {
+            "bind": "(ripple_bit >= 0 && sum_bits[0] == 1) ? '#bbf7d0' : '#334155'",
+            "fallback": "#334155"
+          },
+          "strokeWidth": 1.4
+        },
+        {
+          "id": "fa_st_0",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "ripple_bit >= 0 ? str(sum_bits[0]) : '·'"
+          },
+          "x": 469,
+          "y": 158,
+          "w": 24,
+          "h": 14,
+          "size": 11,
+          "weight": 800,
+          "align": "center",
+          "color": {
+            "bind": "(ripple_bit >= 0 && sum_bits[0] == 1) ? '#052e16' : '#64748b'",
+            "fallback": "#64748b"
+          }
+        },
+        {
+          "id": "xr_ov_bar",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 20,
+          "y": 192,
+          "w": 496,
+          "h": 54,
+          "radius": 10,
+          "fill": "#111827",
+          "stroke": "#1f2937",
+          "strokeWidth": 1.2
+        },
+        {
+          "id": "xr_ab",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'A8 = ' + str(a_u8) + '   +   B8 = ' + str(b_u8) + '   =   ' + str(a_u8 + b_u8) + '  (8-bit: ' + str(mod(a_u8 + b_u8, 256)) + ')'"
+          },
+          "x": 34,
+          "y": 202,
+          "w": 468,
+          "h": 16,
+          "size": 11.5,
+          "weight": 700,
+          "color": "#e2e8f0"
+        },
+        {
+          "id": "xr_carry",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'Carry-Out C8 = ' + str(carry_bits[8]) + (carry_bits[8] == 1 ? '  [8-BIT OVERFLOW!]' : '  [Fits in 8 bits]') + '   ·   Step Bit = b' + str(ripple_bit)"
+          },
+          "x": 34,
+          "y": 222,
+          "w": 468,
+          "h": 16,
+          "size": 10.5,
+          "weight": 700,
+          "color": {
+            "bind": "carry_bits[8] == 1 ? '#fbbf24' : '#34d399'",
+            "fallback": "#34d399"
+          }
+        },
+        {
+          "id": "tex_card",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 20,
+          "y": 266,
+          "w": 496,
+          "h": 126,
+          "radius": 12,
+          "fill": "#111827",
+          "stroke": "#273449",
+          "strokeWidth": 1.2
+        },
+        {
+          "id": "tex_hdr",
+          "atom": "text",
+          "format": "mono",
+          "text": "LIVE SYMBOLIC & BOOLEAN EVALUATION",
+          "x": 34,
+          "y": 278,
+          "w": 468,
+          "h": 14,
+          "size": 10,
+          "weight": 700,
+          "color": "#a78bfa"
+        },
+        {
+          "id": "tex_eq",
+          "atom": "text",
+          "format": "tex",
+          "text": {
+            "bind": "live_tex",
+            "fallback": "42 + 13 = 55"
+          },
+          "x": 34,
+          "y": 302,
+          "w": 468,
+          "h": 36,
+          "size": 18
+        },
+        {
+          "id": "tex_fa",
+          "atom": "text",
+          "format": "tex",
+          "text": "S_i = A_i \\oplus B_i \\oplus C_i, \\quad C_{i+1} = (A_i \\land B_i) \\lor (C_i \\land (A_i \\oplus B_i))",
+          "x": 34,
+          "y": 350,
+          "w": 468,
+          "h": 28,
+          "size": 12
+        },
+        {
+          "id": "tel_card",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 20,
+          "y": 412,
+          "w": 496,
+          "h": 184,
+          "radius": 12,
+          "fill": "#0f1623",
+          "stroke": "#1e293b",
+          "strokeWidth": 1.2
+        },
+        {
+          "id": "tel_hdr",
+          "atom": "text",
+          "format": "mono",
+          "text": "ACTIVE FULL ADDER STAGE INSPECTOR",
+          "x": 34,
+          "y": 426,
+          "w": 468,
+          "h": 14,
+          "size": 10,
+          "weight": 700,
+          "color": "#fbbf24"
+        },
+        {
+          "id": "tel_l1",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'Active Bit b' + str(ripple_bit) + ':  A=' + str(a_bits[ripple_bit]) + ',  B=' + str(b_bits[ripple_bit]) + ',  Cin=' + str(carry_bits[ripple_bit])"
+          },
+          "x": 34,
+          "y": 452,
+          "w": 468,
+          "h": 20,
+          "size": 12.5,
+          "weight": 700,
+          "color": "#7dd3fc"
+        },
+        {
+          "id": "tel_l2",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'Sum Bit  S' + str(ripple_bit) + ' = (A + B + Cin) mod 2 = ' + str(sum_bits[ripple_bit])"
+          },
+          "x": 34,
+          "y": 482,
+          "w": 468,
+          "h": 18,
+          "size": 12,
+          "weight": 700,
+          "color": "#34d399"
+        },
+        {
+          "id": "tel_l3",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'Carry Out C' + str(ripple_bit + 1) + ' = floor((A + B + Cin) / 2) = ' + str(carry_bits[ripple_bit + 1])"
+          },
+          "x": 34,
+          "y": 510,
+          "w": 468,
+          "h": 18,
+          "size": 12,
+          "weight": 700,
+          "color": "#fbbf24"
+        },
+        {
+          "id": "tel_l4",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "'Carry chain latency: propagates right -> left across ' + str(ripple_bit + 1) + ' full-adder stages.'"
+          },
+          "x": 34,
+          "y": 548,
+          "w": 468,
+          "h": 16,
+          "size": 10.5,
+          "weight": 600,
+          "color": "#94a3b8"
+        }
+      ],
+      "x": 436,
+      "y": 0,
+      "w": 536,
+      "h": 616
+    }
+  ],
+  "plots": [
+    {
+      "id": "calc_graph",
+      "title": "Live Function Graph f(x) with Active Cursor (A, result)",
+      "stage": "ripple",
+      "style": "math",
+      "x": {
+        "label": "x (Operand A)",
+        "from": -60,
+        "to": 180,
+        "count": 120
+      },
+      "y": {
+        "label": "f(x)"
+      },
+      "series": [
+        {
+          "name": "f(x)",
+          "expr": "op == 'add' ? (x + val_b) : op == 'sub' ? (x - val_b) : op == 'mul' ? (x * val_b) : op == 'div' ? (val_b == 0 ? 0 : x / val_b) : op == 'pow' ? clamp(x ^ clamp(val_b, 0, 3), -5000, 5000) : op == 'mod' ? (val_b == 0 ? 0 : mod(x, abs(val_b))) : op == 'sin' ? sin(x * pi / 180) : sqrt(abs(x))",
+          "color": "blue",
+          "role": "main"
+        }
+      ],
+      "markers": [
+        {
+          "id": "cur_pt",
+          "x": "val_a",
+          "y": "result",
+          "label": "(A, res)",
+          "color": "amber",
+          "guides": true
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "stage": "ripple",
+      "title": "Ripple Full Adder b0 (2^0 = 1)",
+      "explain": "Bit b0: A[0]={{a_bits[0]}} + B[0]={{b_bits[0]}} + Cin={{carry_bits[0]}} → Sum S0={{sum_bits[0]}}, Carry-Out C1={{carry_bits[1]}}.",
+      "watch": "Watch Full Adder FA0 light up amber and propagate its carry bit leftward to FA1.",
+      "do": [
+        {
+          "let": {
+            "ripple_bit": 0
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "ripple",
+      "title": "Ripple Full Adder b1 (2^1 = 2)",
+      "explain": "Bit b1: A[1]={{a_bits[1]}} + B[1]={{b_bits[1]}} + Cin={{carry_bits[1]}} → Sum S1={{sum_bits[1]}}, Carry-Out C2={{carry_bits[2]}}.",
+      "watch": "Watch Full Adder FA1 light up amber and propagate its carry bit leftward to FA2.",
+      "do": [
+        {
+          "let": {
+            "ripple_bit": 1
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "ripple",
+      "title": "Ripple Full Adder b2 (2^2 = 4)",
+      "explain": "Bit b2: A[2]={{a_bits[2]}} + B[2]={{b_bits[2]}} + Cin={{carry_bits[2]}} → Sum S2={{sum_bits[2]}}, Carry-Out C3={{carry_bits[3]}}.",
+      "watch": "Watch Full Adder FA2 light up amber and propagate its carry bit leftward to FA3.",
+      "do": [
+        {
+          "let": {
+            "ripple_bit": 2
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "ripple",
+      "title": "Ripple Full Adder b3 (2^3 = 8)",
+      "explain": "Bit b3: A[3]={{a_bits[3]}} + B[3]={{b_bits[3]}} + Cin={{carry_bits[3]}} → Sum S3={{sum_bits[3]}}, Carry-Out C4={{carry_bits[4]}}.",
+      "watch": "Watch Full Adder FA3 light up amber and propagate its carry bit leftward to FA4.",
+      "do": [
+        {
+          "let": {
+            "ripple_bit": 3
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "ripple",
+      "title": "Ripple Full Adder b4 (2^4 = 16)",
+      "explain": "Bit b4: A[4]={{a_bits[4]}} + B[4]={{b_bits[4]}} + Cin={{carry_bits[4]}} → Sum S4={{sum_bits[4]}}, Carry-Out C5={{carry_bits[5]}}.",
+      "watch": "Watch Full Adder FA4 light up amber and propagate its carry bit leftward to FA5.",
+      "do": [
+        {
+          "let": {
+            "ripple_bit": 4
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "ripple",
+      "title": "Ripple Full Adder b5 (2^5 = 32)",
+      "explain": "Bit b5: A[5]={{a_bits[5]}} + B[5]={{b_bits[5]}} + Cin={{carry_bits[5]}} → Sum S5={{sum_bits[5]}}, Carry-Out C6={{carry_bits[6]}}.",
+      "watch": "Watch Full Adder FA5 light up amber and propagate its carry bit leftward to FA6.",
+      "do": [
+        {
+          "let": {
+            "ripple_bit": 5
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "ripple",
+      "title": "Ripple Full Adder b6 (2^6 = 64)",
+      "explain": "Bit b6: A[6]={{a_bits[6]}} + B[6]={{b_bits[6]}} + Cin={{carry_bits[6]}} → Sum S6={{sum_bits[6]}}, Carry-Out C7={{carry_bits[7]}}.",
+      "watch": "Watch Full Adder FA6 light up amber and propagate its carry bit leftward to FA7.",
+      "do": [
+        {
+          "let": {
+            "ripple_bit": 6
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "ripple",
+      "title": "Ripple Full Adder b7 (2^7 = 128)",
+      "explain": "Bit b7: A[7]={{a_bits[7]}} + B[7]={{b_bits[7]}} + Cin={{carry_bits[7]}} → Sum S7={{sum_bits[7]}}, Carry-Out C8={{carry_bits[8]}}.",
+      "watch": "Watch Full Adder FA7 light up amber and propagate its carry bit leftward to FA7.",
+      "do": [
+        {
+          "let": {
+            "ripple_bit": 7
+          },
+          "tween": "snap"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "classic",
+      "title": "42 + 13 = 55",
+      "description": "Clean binary addition with a single carry ripple across bits b1 → b2.",
+      "params": {
+        "val_a": 42,
+        "val_b": 13,
+        "op": "add"
+      }
+    },
+    {
+      "id": "cascade",
+      "title": "Worst-Case Carry Cascade (199 + 88)",
+      "description": "Carry domino ripples from LSB to MSB and triggers 8-bit overflow (C8 = 1)!",
+      "params": {
+        "val_a": 199,
+        "val_b": 88,
+        "op": "add"
+      }
+    },
+    {
+      "id": "trig",
+      "title": "Trigonometry: sin(90°)",
+      "description": "Switches to sine mode and plots the full sine wave with cursor at 90°.",
+      "params": {
+        "val_a": 90,
+        "val_b": 0,
+        "op": "sin"
+      }
+    },
+    {
+      "id": "mul_sq",
+      "title": "12 × 12 = 144",
+      "description": "Multiplies 12 by 12 and displays 144 on the true 7-segment olive LCD.",
+      "params": {
+        "val_a": 12,
+        "val_b": 12,
+        "op": "mul"
+      }
+    }
+  ]
+}

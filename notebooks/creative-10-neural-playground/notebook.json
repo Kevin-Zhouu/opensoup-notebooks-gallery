@@ -1,0 +1,1335 @@
+{
+  "version": 1,
+  "title": "NEURAL PLAYGROUND: 20×20 Decision-Boundary MLP & Live Backprop",
+  "subtitle": "400-Cell Live Heatmap · Real 2→3→1 Backpropagation · 2D Draggable Weight & Probe Handles",
+  "summary": "Watch a real 2→3→1 Multi-Layer Perceptron train via exact analytical backpropagation on XOR and Concentric Circles—rendering a live 20×20 (400-cell) probability heatmap, scaling synapse weights, and exposing 2D draggable Test Probe and Weight Vector handles.",
+  "topic": "2D Neural Network Decision-Boundary Playground",
+  "trust": "computed",
+  "theme": {
+    "preset": "midnight",
+    "gridStyle": "none"
+  },
+  "params": [
+    {
+      "id": "dataset",
+      "label": "Dataset",
+      "type": "choice",
+      "default": "circle",
+      "options": [
+        "xor",
+        "circle",
+        "linear"
+      ],
+      "optionLabels": {
+        "xor": "XOR",
+        "circle": "Circle",
+        "linear": "Linear"
+      }
+    },
+    {
+      "id": "lr",
+      "label": "Learning Rate η",
+      "type": "number",
+      "default": 1.4,
+      "min": 0.1,
+      "max": 2.4,
+      "step": 0.1
+    },
+    {
+      "id": "enable_h3",
+      "label": "3rd Neuron (h3)",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "id": "probe_x",
+      "label": "Probe x1",
+      "type": "number",
+      "default": 0.1,
+      "min": -1.4,
+      "max": 1.4,
+      "step": 0.05
+    },
+    {
+      "id": "probe_y",
+      "label": "Probe x2",
+      "type": "number",
+      "default": 0.1,
+      "min": -1.4,
+      "max": 1.4,
+      "step": 0.05
+    },
+    {
+      "id": "w1_dx",
+      "label": "ΔW1 x",
+      "type": "number",
+      "default": 0,
+      "min": -3,
+      "max": 3,
+      "step": 0.1
+    },
+    {
+      "id": "w1_dy",
+      "label": "ΔW1 y",
+      "type": "number",
+      "default": 0,
+      "min": -3,
+      "max": 3,
+      "step": 0.1
+    },
+    {
+      "id": "b1_shift",
+      "label": "Δb1 Bias",
+      "type": "number",
+      "default": 0,
+      "min": -3,
+      "max": 3,
+      "step": 0.2
+    }
+  ],
+  "stages": [
+    {
+      "id": "init",
+      "title": "Random Initialization"
+    },
+    {
+      "id": "train",
+      "title": "Backprop Gradient Descent"
+    }
+  ],
+  "state": {
+    "ds": "dataset == 'xor' ? [[-0.95,-0.95,1],[-0.55,-0.85,1],[-0.85,-0.5,1],[0.95,0.95,1],[0.55,0.85,1],[0.85,0.5,1],[-0.95,0.95,0],[-0.55,0.85,0],[-0.85,0.5,0],[0.95,-0.95,0],[0.55,-0.85,0],[0.85,-0.5,0]] : dataset == 'circle' ? [[0,0,1],[0.35,0.2,1],[-0.35,0.2,1],[0.2,-0.35,1],[-0.2,-0.35,1],[1.15,0,0],[0.72,0.9,0],[-0.26,1.12,0],[-1.04,0.5,0],[-1.04,-0.5,0],[-0.26,-1.12,0],[0.72,-0.9,0]] : [[-1,0.9,1],[-0.6,1.1,1],[-1.1,0.2,1],[-0.3,0.7,1],[0.2,1,1],[-0.8,0.5,1],[1,-0.9,0],[0.6,-1.1,0],[1.1,-0.2,0],[0.3,-0.7,0],[-0.2,-1,0],[0.8,-0.5,0]]",
+    "W": [
+      1.4,
+      1.1,
+      -0.5,
+      -1.3,
+      1.2,
+      -0.5,
+      0.1,
+      -1.5,
+      -0.5,
+      1.1,
+      1.1,
+      1.1,
+      -0.3
+    ],
+    "cache": "seq(i, 0, 11, [0, 0, 0, 0])",
+    "sub": 0,
+    "epoch": 0,
+    "loss_hist": [
+      0.72
+    ],
+    "hm_coords": "seq(i, 0, 399, [-1.425 + mod(i, 20) * 0.15, 1.425 - floor(i / 20) * 0.15])",
+    "hm_pal": [
+      "#1d4ed8",
+      "#2563eb",
+      "#3b82f6",
+      "#93c5fd",
+      "#e2e8f0",
+      "#fdba74",
+      "#fb923c",
+      "#f97316",
+      "#ea580c"
+    ]
+  },
+  "derived": {
+    "ew": "[W[0] + w1_dx, W[1] + w1_dy, W[2] + b1_shift, W[3], W[4], W[5], W[6], W[7], W[8], W[9], W[10], enable_h3 ? W[11] : 0, W[12]]",
+    "p_h1": "tanh(ew[0] * probe_x + ew[1] * probe_y + ew[2])",
+    "p_h2": "tanh(ew[3] * probe_x + ew[4] * probe_y + ew[5])",
+    "p_h3": "enable_h3 ? tanh(ew[6] * probe_x + ew[7] * probe_y + ew[8]) : 0",
+    "p_out": "sigmoid(ew[9] * p_h1 + ew[10] * p_h2 + ew[11] * p_h3 + ew[12])",
+    "ds_probs": "seq(i, 0, 11, sigmoid(ew[9] * tanh(ew[0] * (ds[i][0]) + ew[1] * (ds[i][1]) + ew[2]) + ew[10] * tanh(ew[3] * (ds[i][0]) + ew[4] * (ds[i][1]) + ew[5]) + (enable_h3 ? ew[11] * tanh(ew[6] * (ds[i][0]) + ew[7] * (ds[i][1]) + ew[8]) : 0) + ew[12]))",
+    "loss": "sigma(i, 0, 11, -(ds[i][2] * ln(clamp(ds_probs[i], 0.001, 0.999)) + (1 - ds[i][2]) * ln(clamp(1 - ds_probs[i], 0.001, 0.999)))) / 12",
+    "acc": "sigma(i, 0, 11, ((ds_probs[i] >= 0.5 ? 1 : 0) == ds[i][2]) ? 1 : 0) / 12",
+    "loss_pts": "len(loss_hist) < 2 ? [[0, 6], [296, 6]] : seq(k, 0, len(loss_hist) - 1, [k * 296 / max(1, len(loss_hist) - 1), clamp(60 - loss_hist[k] * 68, 4, 60)])"
+  },
+  "atoms": [
+    {
+      "id": "neural_playground",
+      "atom": "stack",
+      "layout": "overlay",
+      "children": [
+        {
+          "id": "np_bg",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 1002,
+          "h": 598,
+          "radius": 16,
+          "fill": "#070a11",
+          "stroke": "#1e293b",
+          "strokeWidth": 2
+        },
+        {
+          "id": "np_hdr",
+          "atom": "text",
+          "format": "mono",
+          "text": "NEURAL PLAYGROUND  //  20x20 (400-CELL) LIVE MLP BACKPROPAGATION ENGINE",
+          "x": 24,
+          "y": 14,
+          "w": 620,
+          "h": 20,
+          "size": 12.5,
+          "weight": 800,
+          "color": "#f8fafc"
+        },
+        {
+          "id": "np_stat",
+          "atom": "text",
+          "format": "mono",
+          "text": {
+            "bind": "upper(dataset) + '  ·  HIDDEN=' + (enable_h3 ? '3 NEURONS' : '2 NEURONS') + '  ·  ACC ' + str(round(acc * 100)) + '%'"
+          },
+          "x": 630,
+          "y": 16,
+          "w": 348,
+          "h": 18,
+          "size": 11.5,
+          "weight": 800,
+          "align": "right",
+          "color": {
+            "bind": "acc >= 0.99 ? \"#34d399\" : \"#fbbf24\"",
+            "fallback": "#34d399"
+          }
+        },
+        {
+          "id": "heatmap_stage",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "heatmap_400",
+              "atom": "repeat",
+              "each": "hm_coords",
+              "key": "idx",
+              "template": {
+                "id": "hm_cell",
+                "atom": "shape",
+                "kind": "rect",
+                "w": 19,
+                "h": 19,
+                "fill": {
+                  "bind": "hm_pal[clamp(round(sigmoid(ew[9] * tanh(ew[0] * (item[0]) + ew[1] * (item[1]) + ew[2]) + ew[10] * tanh(ew[3] * (item[0]) + ew[4] * (item[1]) + ew[5]) + (enable_h3 ? ew[11] * tanh(ew[6] * (item[0]) + ew[7] * (item[1]) + ew[8]) : 0) + ew[12]) * 8), 0, 8)]",
+                  "fallback": "#1e293b"
+                }
+              },
+              "x": 0,
+              "y": 0,
+              "layout": "grid",
+              "cols": 20,
+              "gap": 0,
+              "maxItems": 400
+            },
+            {
+              "id": "train_pts",
+              "atom": "repeat",
+              "each": "ds",
+              "key": "idx",
+              "template": {
+                "id": "pt_dot",
+                "atom": "shape",
+                "kind": "circle",
+                "x": {
+                  "bind": "(item[0] + 1.5) * 126.67 - 7",
+                  "fallback": 180
+                },
+                "y": {
+                  "bind": "(1.5 - item[1]) * 126.67 - 7",
+                  "fallback": 180
+                },
+                "w": 14,
+                "h": 14,
+                "r": 7,
+                "fill": {
+                  "bind": "item[2] == 1 ? '#f97316' : '#2563eb'",
+                  "fallback": "#2563eb"
+                },
+                "stroke": "#ffffff",
+                "strokeWidth": 2.2
+              },
+              "x": 0,
+              "y": 0,
+              "w": 380,
+              "h": 380,
+              "layout": "free",
+              "maxItems": 12
+            },
+            {
+              "id": "probe_dot_r",
+              "atom": "repeat",
+              "each": "[0]",
+              "key": "idx",
+              "template": {
+                "id": "probe_dot",
+                "atom": "shape",
+                "kind": "circle",
+                "x": {
+                  "bind": "(probe_x + 1.5) * 126.67 - 9",
+                  "fallback": 180
+                },
+                "y": {
+                  "bind": "(1.5 - probe_y) * 126.67 - 9",
+                  "fallback": 180
+                },
+                "w": 18,
+                "h": 18,
+                "r": 9,
+                "fill": "transparent",
+                "stroke": "#fde047",
+                "strokeWidth": 2.6
+              },
+              "x": 0,
+              "y": 0,
+              "w": 380,
+              "h": 380,
+              "layout": "free",
+              "maxItems": 1
+            },
+            {
+              "id": "hm_border",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 380,
+              "h": 380,
+              "radius": 8,
+              "fill": "transparent",
+              "stroke": "#334155",
+              "strokeWidth": 2
+            }
+          ],
+          "x": 24,
+          "y": 48,
+          "w": 380,
+          "h": 380
+        },
+        {
+          "id": "hm_cap",
+          "atom": "text",
+          "format": "mono",
+          "text": "20x20 LIVE PROBABILITY HEATMAP  (BLUE = 0 · WHITE = 0.5 · ORANGE = 1)",
+          "x": 24,
+          "y": 432,
+          "w": 380,
+          "h": 14,
+          "size": 9.2,
+          "weight": 700,
+          "align": "center",
+          "color": "#94a3b8"
+        },
+        {
+          "id": "mlp_net",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "net_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 324,
+              "h": 256,
+              "radius": 12,
+              "fill": "#0b101b",
+              "stroke": "#1e293b",
+              "strokeWidth": 1.4
+            },
+            {
+              "id": "net_hdr",
+              "atom": "text",
+              "format": "mono",
+              "text": "LIVE 2 -> 3 -> 1 MLP  (ORANGE = +W  ·  BLUE = -W)",
+              "x": 14,
+              "y": 10,
+              "w": 296,
+              "h": 14,
+              "size": 9.5,
+              "weight": 800,
+              "color": "#94a3b8"
+            },
+            {
+              "id": "s_x1_h1",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 324,
+              "h": 256,
+              "points": [
+                [
+                  52,
+                  92
+                ],
+                [
+                  164,
+                  68
+                ]
+              ],
+              "stroke": {
+                "bind": "(ew[0]) >= 0 ? '#f97316' : '#38bdf8'",
+                "fallback": "#38bdf8"
+              },
+              "strokeWidth": {
+                "bind": "clamp(abs(ew[0]) * 1.45, 0.8, 6.0)",
+                "fallback": 2
+              },
+              "opacity": 0.88
+            },
+            {
+              "id": "s_x2_h1",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 324,
+              "h": 256,
+              "points": [
+                [
+                  52,
+                  176
+                ],
+                [
+                  164,
+                  68
+                ]
+              ],
+              "stroke": {
+                "bind": "(ew[1]) >= 0 ? '#f97316' : '#38bdf8'",
+                "fallback": "#38bdf8"
+              },
+              "strokeWidth": {
+                "bind": "clamp(abs(ew[1]) * 1.45, 0.8, 6.0)",
+                "fallback": 2
+              },
+              "opacity": 0.88
+            },
+            {
+              "id": "s_x1_h2",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 324,
+              "h": 256,
+              "points": [
+                [
+                  52,
+                  92
+                ],
+                [
+                  164,
+                  136
+                ]
+              ],
+              "stroke": {
+                "bind": "(ew[3]) >= 0 ? '#f97316' : '#38bdf8'",
+                "fallback": "#38bdf8"
+              },
+              "strokeWidth": {
+                "bind": "clamp(abs(ew[3]) * 1.45, 0.8, 6.0)",
+                "fallback": 2
+              },
+              "opacity": 0.88
+            },
+            {
+              "id": "s_x2_h2",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 324,
+              "h": 256,
+              "points": [
+                [
+                  52,
+                  176
+                ],
+                [
+                  164,
+                  136
+                ]
+              ],
+              "stroke": {
+                "bind": "(ew[4]) >= 0 ? '#f97316' : '#38bdf8'",
+                "fallback": "#38bdf8"
+              },
+              "strokeWidth": {
+                "bind": "clamp(abs(ew[4]) * 1.45, 0.8, 6.0)",
+                "fallback": 2
+              },
+              "opacity": 0.88
+            },
+            {
+              "id": "s_x1_h3",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 324,
+              "h": 256,
+              "points": [
+                [
+                  52,
+                  92
+                ],
+                [
+                  164,
+                  204
+                ]
+              ],
+              "stroke": {
+                "bind": "(ew[6]) >= 0 ? '#f97316' : '#38bdf8'",
+                "fallback": "#38bdf8"
+              },
+              "strokeWidth": {
+                "bind": "clamp(abs(ew[6]) * 1.45, 0.8, 6.0)",
+                "fallback": 2
+              },
+              "opacity": {
+                "bind": "(enable_h3) ? 0.9 : 0.12",
+                "fallback": 0.9
+              }
+            },
+            {
+              "id": "s_x2_h3",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 324,
+              "h": 256,
+              "points": [
+                [
+                  52,
+                  176
+                ],
+                [
+                  164,
+                  204
+                ]
+              ],
+              "stroke": {
+                "bind": "(ew[7]) >= 0 ? '#f97316' : '#38bdf8'",
+                "fallback": "#38bdf8"
+              },
+              "strokeWidth": {
+                "bind": "clamp(abs(ew[7]) * 1.45, 0.8, 6.0)",
+                "fallback": 2
+              },
+              "opacity": {
+                "bind": "(enable_h3) ? 0.9 : 0.12",
+                "fallback": 0.9
+              }
+            },
+            {
+              "id": "s_h1_o",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 324,
+              "h": 256,
+              "points": [
+                [
+                  164,
+                  68
+                ],
+                [
+                  272,
+                  136
+                ]
+              ],
+              "stroke": {
+                "bind": "(ew[9]) >= 0 ? '#f97316' : '#38bdf8'",
+                "fallback": "#38bdf8"
+              },
+              "strokeWidth": {
+                "bind": "clamp(abs(ew[9]) * 1.45, 0.8, 6.0)",
+                "fallback": 2
+              },
+              "opacity": 0.88
+            },
+            {
+              "id": "s_h2_o",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 324,
+              "h": 256,
+              "points": [
+                [
+                  164,
+                  136
+                ],
+                [
+                  272,
+                  136
+                ]
+              ],
+              "stroke": {
+                "bind": "(ew[10]) >= 0 ? '#f97316' : '#38bdf8'",
+                "fallback": "#38bdf8"
+              },
+              "strokeWidth": {
+                "bind": "clamp(abs(ew[10]) * 1.45, 0.8, 6.0)",
+                "fallback": 2
+              },
+              "opacity": 0.88
+            },
+            {
+              "id": "s_h3_o",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 324,
+              "h": 256,
+              "points": [
+                [
+                  164,
+                  204
+                ],
+                [
+                  272,
+                  136
+                ]
+              ],
+              "stroke": {
+                "bind": "(ew[11]) >= 0 ? '#f97316' : '#38bdf8'",
+                "fallback": "#38bdf8"
+              },
+              "strokeWidth": {
+                "bind": "clamp(abs(ew[11]) * 1.45, 0.8, 6.0)",
+                "fallback": 2
+              },
+              "opacity": {
+                "bind": "(enable_h3) ? 0.9 : 0.12",
+                "fallback": 0.9
+              }
+            },
+            {
+              "id": "n_x1",
+              "atom": "shape",
+              "kind": "circle",
+              "x": 30,
+              "y": 70,
+              "w": 44,
+              "h": 44,
+              "r": 22,
+              "fill": "#111827",
+              "stroke": "#fde047",
+              "strokeWidth": 2
+            },
+            {
+              "id": "n_x1_l",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'x1\n' + fixed(probe_x, 1)"
+              },
+              "x": 26,
+              "y": 80,
+              "w": 52,
+              "h": 26,
+              "size": 9.5,
+              "weight": 800,
+              "align": "center",
+              "color": "#fef08a"
+            },
+            {
+              "id": "n_x2",
+              "atom": "shape",
+              "kind": "circle",
+              "x": 30,
+              "y": 154,
+              "w": 44,
+              "h": 44,
+              "r": 22,
+              "fill": "#111827",
+              "stroke": "#fde047",
+              "strokeWidth": 2
+            },
+            {
+              "id": "n_x2_l",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'x2\n' + fixed(probe_y, 1)"
+              },
+              "x": 26,
+              "y": 164,
+              "w": 52,
+              "h": 26,
+              "size": 9.5,
+              "weight": 800,
+              "align": "center",
+              "color": "#fef08a"
+            },
+            {
+              "id": "n_h1",
+              "atom": "shape",
+              "kind": "circle",
+              "x": 142,
+              "y": 46,
+              "w": 44,
+              "h": 44,
+              "r": 22,
+              "fill": {
+                "bind": "p_h1 >= 0 ? \"#9a3412\" : \"#1e3a8a\"",
+                "fallback": "#111827"
+              },
+              "stroke": "#fbbf24",
+              "strokeWidth": 2.2
+            },
+            {
+              "id": "n_h1_l",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'h1\n' + fixed(p_h1, 2)"
+              },
+              "x": 138,
+              "y": 56,
+              "w": 52,
+              "h": 26,
+              "size": 9.5,
+              "weight": 800,
+              "align": "center",
+              "color": "#f8fafc"
+            },
+            {
+              "id": "n_h2",
+              "atom": "shape",
+              "kind": "circle",
+              "x": 142,
+              "y": 114,
+              "w": 44,
+              "h": 44,
+              "r": 22,
+              "fill": {
+                "bind": "p_h2 >= 0 ? \"#9a3412\" : \"#1e3a8a\"",
+                "fallback": "#111827"
+              },
+              "stroke": "#cbd5e1",
+              "strokeWidth": 2
+            },
+            {
+              "id": "n_h2_l",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'h2\n' + fixed(p_h2, 2)"
+              },
+              "x": 138,
+              "y": 124,
+              "w": 52,
+              "h": 26,
+              "size": 9.5,
+              "weight": 800,
+              "align": "center",
+              "color": "#f8fafc"
+            },
+            {
+              "id": "n_h3",
+              "atom": "shape",
+              "kind": "circle",
+              "x": 142,
+              "y": 182,
+              "w": 44,
+              "h": 44,
+              "r": 22,
+              "fill": {
+                "bind": "enable_h3 ? (p_h3 >= 0 ? \"#9a3412\" : \"#1e3a8a\") : \"#0f172a\"",
+                "fallback": "#111827"
+              },
+              "stroke": {
+                "bind": "enable_h3 ? \"#34d399\" : \"#334155\"",
+                "fallback": "#34d399"
+              },
+              "strokeWidth": 2,
+              "opacity": {
+                "bind": "enable_h3 ? 1 : 0.4",
+                "fallback": 1
+              }
+            },
+            {
+              "id": "n_h3_l",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "enable_h3 ? ('h3\n' + fixed(p_h3, 2)) : 'h3\nOFF'"
+              },
+              "x": 138,
+              "y": 192,
+              "w": 52,
+              "h": 26,
+              "size": 9.5,
+              "weight": 800,
+              "align": "center",
+              "color": "#f8fafc"
+            },
+            {
+              "id": "n_out",
+              "atom": "shape",
+              "kind": "circle",
+              "x": 248,
+              "y": 112,
+              "w": 48,
+              "h": 48,
+              "r": 24,
+              "fill": {
+                "bind": "p_out >= 0.5 ? \"#ea580c\" : \"#2563eb\"",
+                "fallback": "#2563eb"
+              },
+              "stroke": "#ffffff",
+              "strokeWidth": 2.2
+            },
+            {
+              "id": "n_out_l",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'P(1)\n' + fixed(p_out, 2)"
+              },
+              "x": 244,
+              "y": 124,
+              "w": 56,
+              "h": 26,
+              "size": 10,
+              "weight": 900,
+              "align": "center",
+              "color": "#ffffff"
+            },
+            {
+              "id": "net_foot",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'W1 = (' + fixed(ew[0], 2) + ', ' + fixed(ew[1], 2) + ')  b1=' + fixed(ew[2], 2)"
+              },
+              "x": 14,
+              "y": 234,
+              "w": 296,
+              "h": 14,
+              "size": 9.5,
+              "weight": 700,
+              "align": "center",
+              "color": "#fbbf24"
+            }
+          ],
+          "x": 422,
+          "y": 48,
+          "w": 324,
+          "h": 256
+        },
+        {
+          "id": "loss_panel",
+          "atom": "stack",
+          "layout": "overlay",
+          "children": [
+            {
+              "id": "lp_bg",
+              "atom": "shape",
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 324,
+              "h": 116,
+              "radius": 12,
+              "fill": "#0b101b",
+              "stroke": "#1e293b",
+              "strokeWidth": 1.4
+            },
+            {
+              "id": "lp_hdr",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "'EPOCH ' + str(epoch) + '  ·  LOSS ' + fixed(loss, 3) + '  ·  ACC ' + str(round(acc * 100)) + '%'"
+              },
+              "x": 14,
+              "y": 10,
+              "w": 296,
+              "h": 16,
+              "size": 11,
+              "weight": 800,
+              "color": {
+                "bind": "acc >= 0.99 ? \"#34d399\" : acc >= 0.8 ? \"#fbbf24\" : \"#f87171\"",
+                "fallback": "#34d399"
+              }
+            },
+            {
+              "id": "loss_spark",
+              "atom": "shape",
+              "kind": "line",
+              "x": 14,
+              "y": 34,
+              "w": 296,
+              "h": 66,
+              "points": {
+                "bind": "loss_pts"
+              },
+              "stroke": "#38bdf8",
+              "strokeWidth": 2.4
+            },
+            {
+              "id": "lp_note",
+              "atom": "text",
+              "format": "mono",
+              "text": {
+                "bind": "acc >= 0.99 ? 'CONVERGED: 100% SEPARATED!' : (enable_h3 ? 'TRAINING BACKPROP...' : 'ONLY 2 HYPERPLANES: TRY TURNING H3 ON!')"
+              },
+              "x": 14,
+              "y": 96,
+              "w": 296,
+              "h": 14,
+              "size": 9.5,
+              "weight": 700,
+              "color": "#94a3b8"
+            }
+          ],
+          "x": 422,
+          "y": 316,
+          "w": 324,
+          "h": 116
+        },
+        {
+          "id": "probe_pad",
+          "atom": "space",
+          "coord": "cartesian",
+          "domainX": [
+            -1.4,
+            1.4
+          ],
+          "domainY": [
+            -1.4,
+            1.4
+          ],
+          "children": [
+            {
+              "id": "probe_cross_h",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 220,
+              "h": 184,
+              "points": [
+                [
+                  -1.4,
+                  0
+                ],
+                [
+                  1.4,
+                  0
+                ]
+              ],
+              "stroke": "#1e293b",
+              "strokeWidth": 1
+            },
+            {
+              "id": "probe_cross_v",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 220,
+              "h": 184,
+              "points": [
+                [
+                  0,
+                  -1.4
+                ],
+                [
+                  0,
+                  1.4
+                ]
+              ],
+              "stroke": "#1e293b",
+              "strokeWidth": 1
+            },
+            {
+              "id": "h_probe",
+              "atom": "control",
+              "kind": "handle",
+              "bindX": "probe_x",
+              "bindY": "probe_y",
+              "label": "PROBE (x1,x2)",
+              "constraint": "bounds"
+            }
+          ],
+          "x": 758,
+          "y": 48,
+          "w": 220,
+          "h": 184,
+          "showGrid": true,
+          "showAxes": false,
+          "gridStep": 0.7,
+          "bg": "#090f19",
+          "border": "#334155",
+          "radius": 10
+        },
+        {
+          "id": "pp_cap",
+          "atom": "text",
+          "format": "mono",
+          "text": "DRAG TEST PROBE (x1, x2)",
+          "x": 758,
+          "y": 234,
+          "w": 220,
+          "h": 12,
+          "size": 9,
+          "weight": 700,
+          "align": "center",
+          "color": "#fde047"
+        },
+        {
+          "id": "weight_pad",
+          "atom": "space",
+          "coord": "cartesian",
+          "domainX": [
+            -3,
+            3
+          ],
+          "domainY": [
+            -3,
+            3
+          ],
+          "children": [
+            {
+              "id": "w_vec_line",
+              "atom": "shape",
+              "kind": "line",
+              "x": 0,
+              "y": 0,
+              "w": 220,
+              "h": 184,
+              "points": {
+                "bind": "[[0, 0], [w1_dx, w1_dy]]"
+              },
+              "stroke": "#f97316",
+              "strokeWidth": 2.6
+            },
+            {
+              "id": "h_w1",
+              "atom": "control",
+              "kind": "handle",
+              "bindX": "w1_dx",
+              "bindY": "w1_dy",
+              "label": "DRAG ΔW1",
+              "constraint": "bounds"
+            }
+          ],
+          "x": 758,
+          "y": 248,
+          "w": 220,
+          "h": 184,
+          "showGrid": true,
+          "showAxes": true,
+          "gridStep": 1.5,
+          "bg": "#0d0b16",
+          "border": "#7c2d12",
+          "radius": 10
+        },
+        {
+          "id": "wp_cap",
+          "atom": "text",
+          "format": "mono",
+          "text": "DRAG ΔW1 TO BEND BOUNDARY LIVE",
+          "x": 758,
+          "y": 434,
+          "w": 220,
+          "h": 12,
+          "size": 9,
+          "weight": 700,
+          "align": "center",
+          "color": "#fb923c"
+        },
+        {
+          "id": "np_ctl",
+          "atom": "shape",
+          "kind": "rect",
+          "x": 24,
+          "y": 454,
+          "w": 954,
+          "h": 126,
+          "radius": 12,
+          "fill": "#111827",
+          "stroke": "#1f2937",
+          "strokeWidth": 1.2
+        },
+        {
+          "id": "np_ctl_h",
+          "atom": "text",
+          "format": "mono",
+          "text": "DATASET · ARCHITECTURE · LEARNING RATE · BIAS PERTURBATION",
+          "x": 40,
+          "y": 464,
+          "w": 580,
+          "h": 14,
+          "size": 10,
+          "weight": 700,
+          "color": "#94a3b8"
+        },
+        {
+          "id": "c_ds",
+          "atom": "control",
+          "kind": "choice",
+          "x": 40,
+          "y": 484,
+          "w": 230,
+          "h": 30,
+          "param": "dataset",
+          "options": [
+            "xor",
+            "circle",
+            "linear"
+          ]
+        },
+        {
+          "id": "c_lr",
+          "atom": "control",
+          "kind": "slider",
+          "x": 284,
+          "y": 484,
+          "w": 214,
+          "h": 30,
+          "param": "lr",
+          "label": "LR η",
+          "min": 0.1,
+          "max": 2.4,
+          "step": 0.1
+        },
+        {
+          "id": "c_b1",
+          "atom": "control",
+          "kind": "slider",
+          "x": 510,
+          "y": 484,
+          "w": 220,
+          "h": 30,
+          "param": "b1_shift",
+          "label": "Δb1",
+          "min": -3,
+          "max": 3,
+          "step": 0.2
+        },
+        {
+          "id": "c_h3",
+          "atom": "control",
+          "kind": "toggle",
+          "x": 744,
+          "y": 485,
+          "w": 218,
+          "h": 28,
+          "param": "enable_h3",
+          "label": "3rd Hidden Neuron (h3)"
+        },
+        {
+          "id": "b_xor",
+          "atom": "control",
+          "kind": "button",
+          "x": 40,
+          "y": 528,
+          "w": 216,
+          "h": 32,
+          "label": "Train XOR (100% Nonlinear)",
+          "onClick": {
+            "dataset": "xor",
+            "lr": 1.4,
+            "enable_h3": true,
+            "w1_dx": 0,
+            "w1_dy": 0,
+            "b1_shift": 0
+          }
+        },
+        {
+          "id": "b_cir3",
+          "atom": "control",
+          "kind": "button",
+          "x": 268,
+          "y": 528,
+          "w": 224,
+          "h": 32,
+          "label": "Concentric Circle (3 Neurons)",
+          "onClick": {
+            "dataset": "circle",
+            "lr": 1.4,
+            "enable_h3": true,
+            "w1_dx": 0,
+            "w1_dy": 0,
+            "b1_shift": 0
+          }
+        },
+        {
+          "id": "b_cir2",
+          "atom": "control",
+          "kind": "button",
+          "x": 504,
+          "y": 528,
+          "w": 230,
+          "h": 32,
+          "label": "Circle w/ Only 2 Neurons (Fail!)",
+          "onClick": {
+            "dataset": "circle",
+            "lr": 1.4,
+            "enable_h3": false,
+            "w1_dx": 0,
+            "w1_dy": 0,
+            "b1_shift": 0
+          }
+        },
+        {
+          "id": "b_lin",
+          "atom": "control",
+          "kind": "button",
+          "x": 746,
+          "y": 528,
+          "w": 216,
+          "h": 32,
+          "label": "Diagonal Linear Cut",
+          "onClick": {
+            "dataset": "linear",
+            "lr": 0.9,
+            "enable_h3": true,
+            "w1_dx": 0,
+            "w1_dy": 0,
+            "b1_shift": 0
+          }
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "w": 1002,
+      "h": 598
+    }
+  ],
+  "steps": [
+    {
+      "stage": "init",
+      "title": "Epoch 0: Untrained Weights (Loss {{fixed(loss, 2)}})",
+      "explain": "Initial weights draw arbitrary linear cuts across the {{dataset}} plane before any gradient updates.",
+      "watch": "Press Play to watch 60 epochs of real backpropagation bend the 400-cell decision boundary around the data!",
+      "do": [
+        {
+          "let": {
+            "ds": "dataset == 'xor' ? [[-0.95,-0.95,1],[-0.55,-0.85,1],[-0.85,-0.5,1],[0.95,0.95,1],[0.55,0.85,1],[0.85,0.5,1],[-0.95,0.95,0],[-0.55,0.85,0],[-0.85,0.5,0],[0.95,-0.95,0],[0.55,-0.85,0],[0.85,-0.5,0]] : dataset == 'circle' ? [[0,0,1],[0.35,0.2,1],[-0.35,0.2,1],[0.2,-0.35,1],[-0.2,-0.35,1],[1.15,0,0],[0.72,0.9,0],[-0.26,1.12,0],[-1.04,0.5,0],[-1.04,-0.5,0],[-0.26,-1.12,0],[0.72,-0.9,0]] : [[-1,0.9,1],[-0.6,1.1,1],[-1.1,0.2,1],[-0.3,0.7,1],[0.2,1,1],[-0.8,0.5,1],[1,-0.9,0],[0.6,-1.1,0],[1.1,-0.2,0],[0.3,-0.7,0],[-0.2,-1,0],[0.8,-0.5,0]]",
+            "W": [
+              1.4,
+              1.1,
+              -0.5,
+              -1.3,
+              1.2,
+              -0.5,
+              0.1,
+              -1.5,
+              -0.5,
+              1.1,
+              1.1,
+              1.1,
+              -0.3
+            ],
+            "epoch": 0,
+            "loss_hist": [
+              0.72
+            ]
+          },
+          "tween": "snap"
+        }
+      ]
+    },
+    {
+      "stage": "train",
+      "title": "Epoch {{epoch}}: Loss {{fixed(loss, 3)}} · Acc {{round(acc * 100)}}%",
+      "explain": "Ran 5 full-batch backprop epochs (η={{lr}}): BCE loss={{fixed(loss, 3)}}, accuracy={{round(acc * 100)}}%.",
+      "watch": "Watch the white 0.5 boundary curve tightly around the orange cluster while synapse lines thicken!",
+      "repeat": 12,
+      "loop": "mlp_train",
+      "do": [
+        {
+          "let": {
+            "sub": 0
+          },
+          "tween": "snap"
+        },
+        {
+          "let": {
+            "sub": "sub + 1",
+            "cache": "seq(i, 0, 11, [tanh(W[0]*ds[i][0] + W[1]*ds[i][1] + W[2]), tanh(W[3]*ds[i][0] + W[4]*ds[i][1] + W[5]), enable_h3 ? tanh(W[6]*ds[i][0] + W[7]*ds[i][1] + W[8]) : 0, sigmoid(W[9]*tanh(W[0]*ds[i][0]+W[1]*ds[i][1]+W[2]) + W[10]*tanh(W[3]*ds[i][0]+W[4]*ds[i][1]+W[5]) + (enable_h3 ? W[11]*tanh(W[6]*ds[i][0]+W[7]*ds[i][1]+W[8]) : 0) + W[12]) - ds[i][2]])",
+            "W": "[W[0] - lr * sigma(i, 0, 11, cache[i][3] * W[9] * (1 - cache[i][0]^2) * ds[i][0]) / 12, W[1] - lr * sigma(i, 0, 11, cache[i][3] * W[9] * (1 - cache[i][0]^2) * ds[i][1]) / 12, W[2] - lr * sigma(i, 0, 11, cache[i][3] * W[9] * (1 - cache[i][0]^2)) / 12, W[3] - lr * sigma(i, 0, 11, cache[i][3] * W[10] * (1 - cache[i][1]^2) * ds[i][0]) / 12, W[4] - lr * sigma(i, 0, 11, cache[i][3] * W[10] * (1 - cache[i][1]^2) * ds[i][1]) / 12, W[5] - lr * sigma(i, 0, 11, cache[i][3] * W[10] * (1 - cache[i][1]^2)) / 12, enable_h3 ? (W[6] - lr * sigma(i, 0, 11, cache[i][3] * W[11] * (1 - cache[i][2]^2) * ds[i][0]) / 12) : W[6], enable_h3 ? (W[7] - lr * sigma(i, 0, 11, cache[i][3] * W[11] * (1 - cache[i][2]^2) * ds[i][1]) / 12) : W[7], enable_h3 ? (W[8] - lr * sigma(i, 0, 11, cache[i][3] * W[11] * (1 - cache[i][2]^2)) / 12) : W[8], W[9] - lr * sigma(i, 0, 11, cache[i][3] * cache[i][0]) / 12, W[10] - lr * sigma(i, 0, 11, cache[i][3] * cache[i][1]) / 12, enable_h3 ? (W[11] - lr * sigma(i, 0, 11, cache[i][3] * cache[i][2]) / 12) : 0, W[12] - lr * sigma(i, 0, 11, cache[i][3]) / 12]"
+          },
+          "while": "sub < 5",
+          "tween": "snap"
+        },
+        {
+          "let": {
+            "epoch": "epoch + 5",
+            "loss_hist": "append(loss_hist, loss)"
+          },
+          "tween": "snap"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "circle_3",
+      "title": "Concentric Circle (3 Neurons → 100%)",
+      "description": "Three hidden tanh hyperplanes combine to enclose the inner orange ring with 100% accuracy.",
+      "params": {
+        "dataset": "circle",
+        "lr": 1.4,
+        "enable_h3": true,
+        "w1_dx": 0,
+        "w1_dy": 0,
+        "b1_shift": 0
+      }
+    },
+    {
+      "id": "circle_2_fail",
+      "title": "Concentric Circle w/ Only 2 Neurons (Fails!)",
+      "description": "Turns off Hidden Neuron h3: two straight cuts can form a strip or wedge, but can NEVER close a bounded 2D circle!",
+      "params": {
+        "dataset": "circle",
+        "lr": 1.4,
+        "enable_h3": false,
+        "w1_dx": 0,
+        "w1_dy": 0,
+        "b1_shift": 0
+      }
+    },
+    {
+      "id": "xor",
+      "title": "Classic XOR Nonlinearity (100%)",
+      "description": "Solves the famous Minsky-Papert XOR problem by carving diagonal decision boundaries.",
+      "params": {
+        "dataset": "xor",
+        "lr": 1.4,
+        "enable_h3": true,
+        "w1_dx": 0,
+        "w1_dy": 0,
+        "b1_shift": 0
+      }
+    },
+    {
+      "id": "linear",
+      "title": "Linearly Separable Diagonal",
+      "description": "Converges rapidly to a crisp straight hyperplane separating the two classes.",
+      "params": {
+        "dataset": "linear",
+        "lr": 0.9,
+        "enable_h3": true,
+        "w1_dx": 0,
+        "w1_dy": 0,
+        "b1_shift": 0
+      }
+    }
+  ],
+  "markdown": "# NEURAL PLAYGROUND: Live 20×20 MLP & Backpropagation\n\nA genuine **2 → 3 → 1 neural network** running **60 epochs of exact analytical backpropagation** inside OpenSoup—rendering a live **400-cell probability heatmap** and real-time synapse weights.\n\n## The Geometric \"Aha!\" Moment\n1. **Concentric Circle (3 Neurons vs 2 Neurons):** Click **Circle w/ Only 2 Neurons (Fail!)** and then **Concentric Circle (3 Neurons)**. You can only enclose a 2D interior region with **≥ 3 linear hyperplanes** (a triangle!). Flipping **3rd Hidden Neuron (h3)** ON literally snaps the 3rd wall shut and jumps accuracy to **100%**!\n2. **Drag `DRAG ΔW1` (bottom-right purple pad):** Manually rotate and stretch Hidden Neuron 1's weight vector—watch the 400-cell decision boundary warp and the live loss/accuracy react instantaneously!\n3. **Drag `PROBE (x1,x2)` (top-right pad):** Sweep the yellow crosshair across the heatmap to watch all 3 hidden `tanh` activations and the output probability `P(1)` fire live across the network graph.\n"
+}

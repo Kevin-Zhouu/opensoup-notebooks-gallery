@@ -1,0 +1,1341 @@
+{
+  "version": 1,
+  "title": "Signed-URL upload & malware scan (Refined)",
+  "subtitle": "Refined horizontal nodes · 32px icons on matte glass · Alex Xu plane split & numbered flow",
+  "summary": "First-principles atomic refinement of the OpenSoup node design inspired by Alex Xu's playbooks: keeps the sleek horizontal architectural card and neutral matte glass icon well, scales icons proportionally from 22px to 32px, removes 1-node zone chrome and duplicate badges, separates Control Plane from Data Plane, and enforces honest failure isolation.",
+  "topic": "Signed-URL upload & malware scan",
+  "trust": "simulated",
+  "packs": ["systems"],
+  "state": {
+    "infected": 0,
+    "phase": 0,
+    "u_post": 0,
+    "u_url": 0,
+    "u_put": 0,
+    "u_scan": 0,
+    "u_pub": 0,
+    "has_url": 0,
+    "in_bucket": 0,
+    "verdict": 0,
+    "in_cdn": 0,
+    "blocked": 0
+  },
+  "derived": {
+    "file_name": "infected == 1 ? 'evil.jpg' : 'beach.jpg'",
+    "file_accent": "infected == 1 ? '#f85149' : '#38bdf8'",
+    "file_pill_bg": "infected == 1 ? '#f85149' : '#0ea5e9'",
+    "file_pill_ink": "infected == 1 ? '#ffffff' : '#06131c'",
+    "app_lit": "phase == 1 || phase == 2 || phase == 3",
+    "api_lit": "phase == 1 || phase == 2",
+    "bucket_lit": "phase == 3 || phase == 4",
+    "scanner_lit": "phase == 4 || (phase == 5 && (blocked == 1 || in_cdn == 0))",
+    "cdn_lit": "phase == 5 && infected == 0",
+    "scanner_accent": "verdict == -1 ? '#f85149' : verdict == 1 ? '#3fb950' : '#ffa657'",
+    "bucket_accent": "verdict == -1 ? '#f85149' : in_bucket == 1 ? '#e3b341' : '#2dd4bf'",
+    "cdn_accent": "in_cdn == 1 ? '#3fb950' : '#38bdf8'",
+    "pub_edge_color": "blocked == 1 ? '#f85149' : verdict == 1 ? '#3fb950' : '#ffa657'",
+    "put_edge_color": "phase >= 3 ? (infected == 1 ? '#f85149' : '#7dd3fc') : '#9fb0c4'"
+  },
+  "stages": [
+    { "id": "slot", "title": "Sign URL" },
+    { "id": "upload", "title": "Direct upload" },
+    { "id": "scan", "title": "Scan & publish" }
+  ],
+  "scenarios": [
+    {
+      "id": "clean",
+      "title": "Clean photo",
+      "description": "Signed URL lets beach.jpg bypass Upload API into Quarantine, pass sandbox scan, and publish to Public CDN."
+    },
+    {
+      "id": "infected",
+      "title": "Malware blocked",
+      "description": "evil.jpg lands safely in private Quarantine, fails the sandbox scan, rebounds off the red shield, and leaves Public CDN untouched.",
+      "steps": [
+        {
+          "stage": "slot",
+          "title": "Request upload slot",
+          "watch": "Phone asks Upload API for a temporary slot. API never sees file bytes.",
+          "do": [
+            { "let": { "infected": 1, "phase": 1, "u_post": 0, "u_url": 0, "u_put": 0, "u_scan": 0, "u_pub": 0, "has_url": 0, "in_bucket": 0, "verdict": 0, "in_cdn": 0, "blocked": 0 }, "mode": "snap" },
+            { "let": { "u_post": 0.999 }, "mode": "sweep" },
+            { "choreo": { "target": "api", "effect": "pulse" } }
+          ]
+        },
+        {
+          "stage": "slot",
+          "title": "Return 5-min signed URL",
+          "watch": "API mints a short-lived upload key scoped only to private Quarantine.",
+          "do": [
+            { "let": { "phase": 2, "u_url": 0 }, "mode": "snap" },
+            { "let": { "u_url": 0.999 }, "mode": "sweep" },
+            [
+              { "let": { "has_url": 1 }, "mode": "snap" },
+              { "choreo": { "target": "app", "effect": "pulse" } }
+            ]
+          ]
+        },
+        {
+          "stage": "upload",
+          "title": "Upload bad file to Quarantine",
+          "watch": "evil.jpg bypasses Upload API completely and locks inside private Quarantine.",
+          "do": [
+            { "let": { "phase": 3, "u_put": 0 }, "mode": "snap" },
+            { "let": { "u_put": 0.999 }, "mode": "sweep" },
+            [
+              { "let": { "in_bucket": 1 }, "mode": "snap" },
+              { "choreo": { "target": "bucket", "effect": "pulse" } }
+            ]
+          ]
+        },
+        {
+          "stage": "scan",
+          "title": "Sandbox flags malware",
+          "watch": "Isolated Virus scanner inspects evil.jpg and trips an INFECTED verdict.",
+          "do": [
+            { "let": { "phase": 4, "u_scan": 0 }, "mode": "snap" },
+            { "let": { "u_scan": 0.999 }, "mode": "sweep" },
+            [
+              { "let": { "verdict": -1 }, "mode": "snap" },
+              { "choreo": { "target": "scanner", "effect": "shake" } }
+            ]
+          ]
+        },
+        {
+          "stage": "scan",
+          "title": "Block promotion — CDN untouched",
+          "watch": "Red shield repels evil.jpg before crossing to edge. Public CDN stays dim, empty, and safe.",
+          "do": [
+            { "let": { "phase": 5, "u_pub": 0, "blocked": 1, "in_cdn": 0 }, "mode": "snap" },
+            { "let": { "u_pub": 0.999 }, "mode": "sweep" },
+            { "choreo": { "target": "scanner", "effect": "shake" } }
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "stage": "slot",
+      "title": "Request upload slot",
+      "watch": "Phone sends tiny JSON metadata to Upload API on the control plane.",
+      "do": [
+        { "let": { "infected": 0, "phase": 1, "u_post": 0, "u_url": 0, "u_put": 0, "u_scan": 0, "u_pub": 0, "has_url": 0, "in_bucket": 0, "verdict": 0, "in_cdn": 0, "blocked": 0 }, "mode": "snap" },
+        { "let": { "u_post": 0.999 }, "mode": "sweep" },
+        { "choreo": { "target": "api", "effect": "pulse" } }
+      ]
+    },
+    {
+      "stage": "slot",
+      "title": "Return 5-min signed URL",
+      "watch": "Upload API hands back a time-limited key so the phone can write directly to storage.",
+      "do": [
+        { "let": { "phase": 2, "u_url": 0 }, "mode": "snap" },
+        { "let": { "u_url": 0.999 }, "mode": "sweep" },
+        [
+          { "let": { "has_url": 1 }, "mode": "snap" },
+          { "choreo": { "target": "app", "effect": "pulse" } }
+        ]
+      ]
+    },
+    {
+      "stage": "upload",
+      "title": "Direct upload to Quarantine",
+      "watch": "4 MB beach.jpg bypasses Upload API entirely (0 MB on API) and locks in private Quarantine.",
+      "do": [
+        { "let": { "phase": 3, "u_put": 0 }, "mode": "snap" },
+        { "let": { "u_put": 0.999 }, "mode": "sweep" },
+        [
+          { "let": { "in_bucket": 1 }, "mode": "snap" },
+          { "choreo": { "target": "bucket", "effect": "pulse" } }
+        ]
+      ]
+    },
+    {
+      "stage": "scan",
+      "title": "Scan inside isolated sandbox",
+      "watch": "Quarantine triggers an async scan job; Virus scanner inspects bytes and clears beach.jpg.",
+      "do": [
+        { "let": { "phase": 4, "u_scan": 0 }, "mode": "snap" },
+        { "let": { "u_scan": 0.999 }, "mode": "sweep" },
+        [
+          { "let": { "verdict": 1 }, "mode": "snap" },
+          { "choreo": { "target": "scanner", "effect": "pulse" } }
+        ]
+      ]
+    },
+    {
+      "stage": "scan",
+      "title": "Release clean photo to CDN",
+      "watch": "Clean verdict promotes beach.jpg out of the airlock into Public CDN edge cache.",
+      "do": [
+        { "let": { "phase": 5, "u_pub": 0 }, "mode": "snap" },
+        { "let": { "u_pub": 0.999 }, "mode": "sweep" },
+        [
+          { "let": { "in_cdn": 1 }, "mode": "snap" },
+          { "choreo": { "target": "cdn", "effect": "pulse" } }
+        ]
+      ]
+    }
+  ],
+  "atoms": [
+    {
+      "id": "lbl_control_plane",
+      "atom": "text",
+      "format": "plain",
+      "x": 378,
+      "y": 6,
+      "w": 260,
+      "text": "CONTROL PLANE  ·  Auth & signed URL",
+      "size": 10.5,
+      "weight": 600,
+      "color": { "bind": "phase == 0 || phase == 1 || phase == 2 ? '#8b9eb2' : '#5b6a7c'" }
+    },
+    {
+      "id": "plane_divider",
+      "atom": "shape",
+      "kind": "line",
+      "x": 344,
+      "y": 144,
+      "w": 276,
+      "h": 2,
+      "points": [[0, 1], [276, 1]],
+      "stroke": "rgba(148, 163, 184, 0.22)",
+      "strokeWidth": 1,
+      "dash": [4, 5]
+    },
+    {
+      "id": "lbl_data_plane",
+      "atom": "text",
+      "format": "plain",
+      "x": 378,
+      "y": 154,
+      "w": 260,
+      "text": "DATA PLANE  ·  4 MB bypasses API",
+      "size": 10.5,
+      "weight": 600,
+      "color": { "bind": "phase == 0 || phase >= 3 ? '#8b9eb2' : '#5b6a7c'" }
+    },
+    {
+      "id": "app",
+      "atom": "stack",
+      "layout": "col",
+      "x": 18,
+      "y": 112,
+      "w": 224,
+      "h": 92,
+      "pad": [11, 12, 10, 12],
+      "gap": 8,
+      "bg": "#13171E",
+      "border": { "bind": "app_lit ? '#58a6ff' : 'rgba(88, 166, 255, 0.42)'" },
+      "borderWidth": 1.15,
+      "radius": 11,
+      "active": { "bind": "app_lit" },
+      "accentColor": "#58a6ff",
+      "opacity": { "bind": "phase == 0 || app_lit ? 1 : 0.84" },
+      "origin": { "pkg": "core-flow", "component": "Box", "id": "app" },
+      "meaning": "iOS client requesting a short-lived upload slot and streaming 4 MB directly to Quarantine",
+      "children": [
+        {
+          "id": "app_head",
+          "atom": "stack",
+          "layout": "row",
+          "w": 200,
+          "h": 44,
+          "gap": 11,
+          "align": "center",
+          "children": [
+            {
+              "id": "app_icon_tile",
+              "atom": "stack",
+              "layout": "col",
+              "w": 44,
+              "h": 44,
+              "pad": 6,
+              "align": "center",
+              "justify": "center",
+              "bg": "rgba(255, 255, 255, 0.055)",
+              "border": { "bind": "app_lit ? 'rgba(88, 166, 255, 0.42)' : 'rgba(255, 255, 255, 0.11)'" },
+              "borderWidth": 1,
+              "radius": 10,
+              "children": [
+                {
+                  "id": "app_icon",
+                  "atom": "sprite",
+                  "src": "skill:systems/client",
+                  "w": 32,
+                  "h": 32,
+                  "size": 32,
+                  "color": "#58a6ff",
+                  "motion": "none"
+                }
+              ]
+            },
+            {
+              "id": "app_titles",
+              "atom": "stack",
+              "layout": "col",
+              "w": 145,
+              "gap": 2,
+              "children": [
+                {
+                  "id": "app_title",
+                  "atom": "text",
+                  "format": "plain",
+                  "w": 145,
+                  "text": "Photo app",
+                  "size": 13.5,
+                  "weight": 700,
+                  "color": "#f0f6fc"
+                },
+                {
+                  "id": "app_role",
+                  "atom": "text",
+                  "format": "plain",
+                  "w": 145,
+                  "text": "Requests upload slot",
+                  "size": 11,
+                  "weight": 450,
+                  "color": "#8b949e"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "app_chips",
+          "atom": "stack",
+          "layout": "row",
+          "w": 200,
+          "h": 19,
+          "gap": 6,
+          "align": "center",
+          "children": [
+            {
+              "id": "app_tag_ios",
+              "atom": "stack",
+              "layout": "row",
+              "w": 36,
+              "h": 19,
+              "pad": [0, 6],
+              "align": "center",
+              "justify": "center",
+              "bg": "rgba(255, 255, 255, 0.045)",
+              "border": "rgba(255, 255, 255, 0.11)",
+              "borderWidth": 1,
+              "radius": 4,
+              "children": [
+                {
+                  "id": "app_tag_ios_txt",
+                  "atom": "text",
+                  "format": "mono",
+                  "w": 24,
+                  "text": "iOS",
+                  "size": 9.5,
+                  "weight": 500,
+                  "color": "#8b949e",
+                  "align": "center"
+                }
+              ]
+            },
+            {
+              "id": "app_live_chip",
+              "atom": "stack",
+              "layout": "row",
+              "w": 106,
+              "h": 19,
+              "pad": [0, 7],
+              "align": "center",
+              "justify": "center",
+              "visible": { "bind": "has_url == 1 || phase >= 3" },
+              "bg": { "bind": "phase == 2 ? 'rgba(227, 179, 65, 0.15)' : 'rgba(255, 255, 255, 0.04)'" },
+              "border": { "bind": "phase == 2 ? 'rgba(227, 179, 65, 0.52)' : 'rgba(255, 255, 255, 0.11)'" },
+              "borderWidth": 1,
+              "radius": 4,
+              "children": [
+                {
+                  "id": "app_chip_txt",
+                  "atom": "text",
+                  "format": "mono",
+                  "w": 92,
+                  "text": { "bind": "phase >= 3 ? 'sent 4 MB' : 'Signed URL · 5m'" },
+                  "size": 9.5,
+                  "weight": 600,
+                  "color": { "bind": "phase == 2 ? '#e3b341' : '#9ca3af'" },
+                  "align": "center"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "atom": "stack",
+      "layout": "col",
+      "x": 378,
+      "y": 30,
+      "w": 224,
+      "h": 92,
+      "pad": [11, 12, 10, 12],
+      "gap": 8,
+      "bg": "#13171E",
+      "border": { "bind": "api_lit ? '#2ee59d' : 'rgba(46, 229, 157, 0.42)'" },
+      "borderWidth": 1.15,
+      "radius": 11,
+      "active": { "bind": "api_lit" },
+      "accentColor": "#2ee59d",
+      "badge": {
+        "text": "TTL 5M",
+        "color": "#2ee59d",
+        "active": { "bind": "api_lit" }
+      },
+      "opacity": { "bind": "phase == 0 || api_lit ? 1 : 0.68" },
+      "origin": { "pkg": "core-flow", "component": "Box", "id": "api" },
+      "meaning": "Control-plane API that authorizes the client and signs a 5-minute upload URL without touching file bytes",
+      "children": [
+        {
+          "id": "api_head",
+          "atom": "stack",
+          "layout": "row",
+          "w": 200,
+          "h": 44,
+          "gap": 11,
+          "align": "center",
+          "children": [
+            {
+              "id": "api_icon_tile",
+              "atom": "stack",
+              "layout": "col",
+              "w": 44,
+              "h": 44,
+              "pad": 6,
+              "align": "center",
+              "justify": "center",
+              "bg": "rgba(255, 255, 255, 0.055)",
+              "border": { "bind": "api_lit ? 'rgba(46, 229, 157, 0.42)' : 'rgba(255, 255, 255, 0.11)'" },
+              "borderWidth": 1,
+              "radius": 10,
+              "children": [
+                {
+                  "id": "api_icon",
+                  "atom": "sprite",
+                  "src": "skill:systems/api",
+                  "w": 32,
+                  "h": 32,
+                  "size": 32,
+                  "color": "#2ee59d",
+                  "motion": "none"
+                }
+              ]
+            },
+            {
+              "id": "api_titles",
+              "atom": "stack",
+              "layout": "col",
+              "w": 145,
+              "gap": 2,
+              "children": [
+                {
+                  "id": "api_title",
+                  "atom": "text",
+                  "format": "plain",
+                  "w": 145,
+                  "text": "Upload API",
+                  "size": 13.5,
+                  "weight": 700,
+                  "color": "#f0f6fc"
+                },
+                {
+                  "id": "api_role",
+                  "atom": "text",
+                  "format": "plain",
+                  "w": 145,
+                  "text": "Issues signed URLs",
+                  "size": 11,
+                  "weight": 450,
+                  "color": "#8b949e"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "api_chips",
+          "atom": "stack",
+          "layout": "row",
+          "w": 200,
+          "h": 19,
+          "gap": 6,
+          "align": "center",
+          "children": [
+            {
+              "id": "api_tag_rest",
+              "atom": "stack",
+              "layout": "row",
+              "w": 40,
+              "h": 19,
+              "pad": [0, 6],
+              "align": "center",
+              "justify": "center",
+              "bg": "rgba(255, 255, 255, 0.045)",
+              "border": "rgba(255, 255, 255, 0.11)",
+              "borderWidth": 1,
+              "radius": 4,
+              "children": [
+                {
+                  "id": "api_tag_rest_txt",
+                  "atom": "text",
+                  "format": "mono",
+                  "w": 28,
+                  "text": "REST",
+                  "size": 9.5,
+                  "weight": 500,
+                  "color": "#8b949e",
+                  "align": "center"
+                }
+              ]
+            },
+            {
+              "id": "api_live_chip",
+              "atom": "stack",
+              "layout": "row",
+              "w": 106,
+              "h": 19,
+              "pad": [0, 7],
+              "align": "center",
+              "justify": "center",
+              "bg": { "bind": "api_lit ? 'rgba(46, 229, 157, 0.14)' : 'rgba(255, 255, 255, 0.045)'" },
+              "border": { "bind": "api_lit ? 'rgba(46, 229, 157, 0.46)' : 'rgba(255, 255, 255, 0.11)'" },
+              "borderWidth": 1,
+              "radius": 4,
+              "children": [
+                {
+                  "id": "api_chip_txt",
+                  "atom": "text",
+                  "format": "mono",
+                  "w": 92,
+                  "text": { "bind": "phase >= 3 ? 'Bypassed · 0 MB' : api_lit ? 'Minting 5m URL' : 'TTL 5m'" },
+                  "size": 9.5,
+                  "weight": 600,
+                  "color": { "bind": "api_lit ? '#2ee59d' : '#9ca3af'" },
+                  "align": "center"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bucket",
+      "atom": "stack",
+      "layout": "col",
+      "x": 378,
+      "y": 180,
+      "w": 224,
+      "h": 92,
+      "pad": [11, 12, 10, 12],
+      "gap": 8,
+      "bg": "#13171E",
+      "border": { "bind": "bucket_lit ? bucket_accent : 'rgba(45, 212, 191, 0.42)'" },
+      "borderWidth": 1.15,
+      "radius": 11,
+      "active": { "bind": "bucket_lit" },
+      "accentColor": "#2dd4bf",
+      "badge": {
+        "text": { "bind": "verdict == -1 ? 'ISOLATED' : 'QUARANTINED'" },
+        "color": "#e3b341",
+        "active": { "bind": "in_bucket == 1" }
+      },
+      "opacity": { "bind": "phase == 0 || bucket_lit ? 1 : phase > 3 ? 0.86 : 0.42" },
+      "origin": { "pkg": "core-flow", "component": "Box", "id": "bucket" },
+      "meaning": "Private object storage holding unscanned bytes away from public URLs",
+      "children": [
+        {
+          "id": "bucket_head",
+          "atom": "stack",
+          "layout": "row",
+          "w": 200,
+          "h": 44,
+          "gap": 11,
+          "align": "center",
+          "children": [
+            {
+              "id": "bucket_icon_tile",
+              "atom": "stack",
+              "layout": "col",
+              "w": 44,
+              "h": 44,
+              "pad": 6,
+              "align": "center",
+              "justify": "center",
+              "bg": "rgba(255, 255, 255, 0.055)",
+              "border": { "bind": "bucket_lit ? 'rgba(45, 212, 191, 0.42)' : 'rgba(255, 255, 255, 0.11)'" },
+              "borderWidth": 1,
+              "radius": 10,
+              "children": [
+                {
+                  "id": "bucket_icon",
+                  "atom": "sprite",
+                  "src": "skill:systems/storage",
+                  "w": 32,
+                  "h": 32,
+                  "size": 32,
+                  "color": "#2dd4bf",
+                  "motion": "none"
+                }
+              ]
+            },
+            {
+              "id": "bucket_titles",
+              "atom": "stack",
+              "layout": "col",
+              "w": 145,
+              "gap": 2,
+              "children": [
+                {
+                  "id": "bucket_title",
+                  "atom": "text",
+                  "format": "plain",
+                  "w": 145,
+                  "text": "Quarantine",
+                  "size": 13.5,
+                  "weight": 700,
+                  "color": "#f0f6fc"
+                },
+                {
+                  "id": "bucket_role",
+                  "atom": "text",
+                  "format": "plain",
+                  "w": 145,
+                  "text": "Private unscanned bytes",
+                  "size": 11,
+                  "weight": 450,
+                  "color": "#8b949e"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bucket_chips",
+          "atom": "stack",
+          "layout": "row",
+          "w": 200,
+          "h": 19,
+          "gap": 6,
+          "align": "center",
+          "children": [
+            {
+              "id": "bucket_tag_priv",
+              "atom": "stack",
+              "layout": "row",
+              "w": 54,
+              "h": 19,
+              "pad": [0, 6],
+              "align": "center",
+              "justify": "center",
+              "bg": "rgba(255, 255, 255, 0.045)",
+              "border": "rgba(255, 255, 255, 0.11)",
+              "borderWidth": 1,
+              "radius": 4,
+              "children": [
+                {
+                  "id": "bucket_tag_priv_txt",
+                  "atom": "text",
+                  "format": "mono",
+                  "w": 42,
+                  "text": "private",
+                  "size": 9.5,
+                  "weight": 500,
+                  "color": "#8b949e",
+                  "align": "center"
+                }
+              ]
+            },
+            {
+              "id": "bucket_live_chip",
+              "atom": "stack",
+              "layout": "row",
+              "w": 92,
+              "h": 19,
+              "pad": [0, 7],
+              "align": "center",
+              "justify": "center",
+              "visible": { "bind": "in_bucket == 1" },
+              "bg": { "bind": "infected == 1 ? 'rgba(248, 81, 73, 0.18)' : 'rgba(14, 165, 233, 0.18)'" },
+              "border": { "bind": "file_accent" },
+              "borderWidth": 1,
+              "radius": 9.5,
+              "children": [
+                {
+                  "id": "bucket_chip_txt",
+                  "atom": "text",
+                  "format": "mono",
+                  "w": 78,
+                  "text": { "bind": "'● ' + file_name" },
+                  "size": 9.5,
+                  "weight": 600,
+                  "color": { "bind": "file_accent" },
+                  "align": "center"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safety_zone",
+      "atom": "zone",
+      "x": 714,
+      "y": 138,
+      "label": "Safety",
+      "subtitle": "Trust boundary",
+      "tone": "#ffa657",
+      "boundary": true,
+      "pad": [8, 14, 12, 14],
+      "layout": "col",
+      "opacity": { "bind": "phase == 0 || phase >= 4 ? 1 : 0.48" },
+      "children": [
+        {
+          "id": "scanner",
+          "atom": "stack",
+          "layout": "col",
+          "w": 224,
+          "h": 92,
+          "pad": [11, 12, 10, 12],
+          "gap": 8,
+          "bg": "#13171E",
+          "border": { "bind": "scanner_lit || verdict != 0 ? scanner_accent : 'rgba(255, 166, 87, 0.42)'" },
+          "borderWidth": 1.15,
+          "radius": 11,
+          "active": { "bind": "scanner_lit" },
+          "accentColor": "#ffa657",
+          "badge": {
+            "text": "CLEAN",
+            "color": "#3fb950",
+            "active": { "bind": "verdict == 1" }
+          },
+          "opacity": { "bind": "phase == 0 || phase >= 4 ? 1 : 0.44" },
+          "origin": { "pkg": "core-flow", "component": "Box", "id": "scanner" },
+          "meaning": "Isolated sandbox that inspects every upload before allowing promotion to public edge",
+          "children": [
+            {
+              "id": "scanner_head",
+              "atom": "stack",
+              "layout": "row",
+              "w": 200,
+              "h": 44,
+              "gap": 11,
+              "align": "center",
+              "children": [
+                {
+                  "id": "scanner_icon_tile",
+                  "atom": "stack",
+                  "layout": "col",
+                  "w": 44,
+                  "h": 44,
+                  "pad": 6,
+                  "align": "center",
+                  "justify": "center",
+                  "bg": "rgba(255, 255, 255, 0.055)",
+                  "border": { "bind": "verdict == -1 ? 'rgba(248, 81, 73, 0.52)' : verdict == 1 ? 'rgba(63, 185, 80, 0.46)' : scanner_lit ? 'rgba(255, 166, 87, 0.42)' : 'rgba(255, 255, 255, 0.11)'" },
+                  "borderWidth": 1,
+                  "radius": 10,
+                  "children": [
+                    {
+                      "id": "scanner_icon",
+                      "atom": "sprite",
+                      "src": "skill:systems/security",
+                      "w": 32,
+                      "h": 32,
+                      "size": 32,
+                      "color": { "bind": "scanner_accent" },
+                      "motion": "none"
+                    }
+                  ]
+                },
+                {
+                  "id": "scanner_titles",
+                  "atom": "stack",
+                  "layout": "col",
+                  "w": 145,
+                  "gap": 2,
+                  "children": [
+                    {
+                      "id": "scanner_title",
+                      "atom": "text",
+                      "format": "plain",
+                      "w": 145,
+                      "text": "Virus scanner",
+                      "size": 13.5,
+                      "weight": 700,
+                      "color": "#f0f6fc"
+                    },
+                    {
+                      "id": "scanner_role",
+                      "atom": "text",
+                      "format": "plain",
+                      "w": 145,
+                      "text": "Verdict per upload",
+                      "size": 11,
+                      "weight": 450,
+                      "color": "#8b949e"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "scanner_chips",
+              "atom": "stack",
+              "layout": "row",
+              "w": 200,
+              "h": 19,
+              "gap": 6,
+              "align": "center",
+              "children": [
+                {
+                  "id": "scanner_tag_sb",
+                  "atom": "stack",
+                  "layout": "row",
+                  "w": 56,
+                  "h": 19,
+                  "pad": [0, 6],
+                  "align": "center",
+                  "justify": "center",
+                  "bg": "rgba(255, 255, 255, 0.045)",
+                  "border": "rgba(255, 255, 255, 0.11)",
+                  "borderWidth": 1,
+                  "radius": 4,
+                  "children": [
+                    {
+                      "id": "scanner_tag_sb_txt",
+                      "atom": "text",
+                      "format": "mono",
+                      "w": 44,
+                      "text": "sandbox",
+                      "size": 9.5,
+                      "weight": 500,
+                      "color": "#8b949e",
+                      "align": "center"
+                    }
+                  ]
+                },
+                {
+                  "id": "scanner_live_chip",
+                  "atom": "stack",
+                  "layout": "row",
+                  "w": 92,
+                  "h": 19,
+                  "pad": [0, 7],
+                  "align": "center",
+                  "justify": "center",
+                  "visible": { "bind": "phase >= 4 || verdict != 0" },
+                  "bg": { "bind": "verdict == -1 ? 'rgba(248, 81, 73, 0.20)' : verdict == 1 ? 'rgba(63, 185, 80, 0.16)' : 'rgba(255, 166, 87, 0.14)'" },
+                  "border": { "bind": "verdict == -1 ? '#f85149' : verdict == 1 ? '#3fb950' : 'rgba(255, 166, 87, 0.45)'" },
+                  "borderWidth": 1,
+                  "radius": 4,
+                  "children": [
+                    {
+                      "id": "scanner_chip_txt",
+                      "atom": "text",
+                      "format": "mono",
+                      "w": 78,
+                      "text": { "bind": "verdict == -1 ? '✕ INFECTED' : verdict == 1 ? '✓ clean' : 'scanning…'" },
+                      "size": 9.5,
+                      "weight": 600,
+                      "color": { "bind": "verdict == -1 ? '#ff7b72' : verdict == 1 ? '#3fb950' : '#ffa657'" },
+                      "align": "center"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "badge_scanner_infected",
+      "atom": "stack",
+      "layout": "row",
+      "x": 882,
+      "y": 172,
+      "w": 62,
+      "h": 16,
+      "pad": [0, 6],
+      "align": "center",
+      "justify": "center",
+      "bg": "#0f141b",
+      "border": "#f85149",
+      "borderWidth": 1.2,
+      "radius": 8,
+      "visible": { "bind": "verdict == -1" },
+      "children": [
+        {
+          "id": "badge_scanner_infected_txt",
+          "atom": "text",
+          "format": "mono",
+          "w": 50,
+          "text": "INFECTED",
+          "size": 9,
+          "weight": 700,
+          "color": "#f85149",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "cdn",
+      "atom": "stack",
+      "layout": "col",
+      "x": 728,
+      "y": 374,
+      "w": 224,
+      "h": 92,
+      "pad": [11, 12, 10, 12],
+      "gap": 8,
+      "bg": "#13171E",
+      "border": { "bind": "cdn_lit ? cdn_accent : 'rgba(56, 189, 248, 0.40)'" },
+      "borderWidth": 1.15,
+      "radius": 11,
+      "active": { "bind": "cdn_lit" },
+      "accentColor": "#38bdf8",
+      "badge": {
+        "text": "LIVE",
+        "color": "#3fb950",
+        "active": { "bind": "in_cdn == 1" }
+      },
+      "opacity": { "bind": "phase == 0 ? 1 : cdn_lit ? 1 : blocked == 1 ? 0.34 : 0.40" },
+      "origin": { "pkg": "core-flow", "component": "Box", "id": "cdn" },
+      "meaning": "Public edge cache serving only verified clean photos; untouched when malware is blocked",
+      "children": [
+        {
+          "id": "cdn_head",
+          "atom": "stack",
+          "layout": "row",
+          "w": 200,
+          "h": 44,
+          "gap": 11,
+          "align": "center",
+          "children": [
+            {
+              "id": "cdn_icon_tile",
+              "atom": "stack",
+              "layout": "col",
+              "w": 44,
+              "h": 44,
+              "pad": 6,
+              "align": "center",
+              "justify": "center",
+              "bg": "rgba(255, 255, 255, 0.055)",
+              "border": { "bind": "cdn_lit ? 'rgba(56, 189, 248, 0.44)' : 'rgba(255, 255, 255, 0.11)'" },
+              "borderWidth": 1,
+              "radius": 10,
+              "children": [
+                {
+                  "id": "cdn_icon",
+                  "atom": "sprite",
+                  "src": "skill:systems/cdn",
+                  "w": 32,
+                  "h": 32,
+                  "size": 32,
+                  "color": "#38bdf8",
+                  "motion": "none"
+                }
+              ]
+            },
+            {
+              "id": "cdn_titles",
+              "atom": "stack",
+              "layout": "col",
+              "w": 145,
+              "gap": 2,
+              "children": [
+                {
+                  "id": "cdn_title",
+                  "atom": "text",
+                  "format": "plain",
+                  "w": 145,
+                  "text": "Public CDN",
+                  "size": 13.5,
+                  "weight": 700,
+                  "color": "#f0f6fc"
+                },
+                {
+                  "id": "cdn_role",
+                  "atom": "text",
+                  "format": "plain",
+                  "w": 145,
+                  "text": "Serves approved photos",
+                  "size": 11,
+                  "weight": 450,
+                  "color": "#8b949e"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cdn_chips",
+          "atom": "stack",
+          "layout": "row",
+          "w": 200,
+          "h": 19,
+          "gap": 6,
+          "align": "center",
+          "children": [
+            {
+              "id": "cdn_tag_cached",
+              "atom": "stack",
+              "layout": "row",
+              "w": 50,
+              "h": 19,
+              "pad": [0, 6],
+              "align": "center",
+              "justify": "center",
+              "bg": "rgba(255, 255, 255, 0.045)",
+              "border": "rgba(255, 255, 255, 0.11)",
+              "borderWidth": 1,
+              "radius": 4,
+              "children": [
+                {
+                  "id": "cdn_tag_cached_txt",
+                  "atom": "text",
+                  "format": "mono",
+                  "w": 38,
+                  "text": "cached",
+                  "size": 9.5,
+                  "weight": 500,
+                  "color": "#8b949e",
+                  "align": "center"
+                }
+              ]
+            },
+            {
+              "id": "cdn_live_chip",
+              "atom": "stack",
+              "layout": "row",
+              "w": 106,
+              "h": 19,
+              "pad": [0, 7],
+              "align": "center",
+              "justify": "center",
+              "visible": { "bind": "in_cdn == 1 || blocked == 1" },
+              "bg": { "bind": "in_cdn == 1 ? 'rgba(14, 165, 233, 0.18)' : 'rgba(255, 255, 255, 0.04)'" },
+              "border": { "bind": "in_cdn == 1 ? '#38bdf8' : 'rgba(255, 255, 255, 0.10)'" },
+              "borderWidth": 1,
+              "radius": 9.5,
+              "children": [
+                {
+                  "id": "cdn_chip_txt",
+                  "atom": "text",
+                  "format": "mono",
+                  "w": 92,
+                  "text": { "bind": "in_cdn == 1 ? '● beach.jpg' : '0 files · safe'" },
+                  "size": 9.5,
+                  "weight": 600,
+                  "color": { "bind": "in_cdn == 1 ? '#38bdf8' : '#8b949e'" },
+                  "align": "center"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e_post",
+      "atom": "connector",
+      "fromPoint": [130, 112],
+      "toPoint": [378, 60],
+      "route": "curve",
+      "color": "#58a6ff",
+      "width": { "bind": "phase == 1 ? 2.4 : 1.6" },
+      "label": "1 · POST /uploads",
+      "active": { "bind": "phase == 1" },
+      "flowActive": { "bind": "phase == 1" },
+      "glyph": "lock",
+      "opacity": { "bind": "phase == 0 ? 0.80 : phase == 1 ? 1 : 0.50" }
+    },
+    {
+      "id": "e_url",
+      "atom": "connector",
+      "fromPoint": [378, 102],
+      "toPoint": [242, 134],
+      "route": "curve",
+      "dashed": true,
+      "color": "#e3b341",
+      "width": { "bind": "phase == 2 ? 2.4 : 1.5" },
+      "label": "2 · Signed URL",
+      "active": { "bind": "phase == 2" },
+      "flowActive": { "bind": "phase == 2" },
+      "glyph": "key",
+      "opacity": { "bind": "phase == 0 ? 0.74 : phase == 2 ? 1 : phase > 2 ? 0.50 : 0.24" }
+    },
+    {
+      "id": "e_put",
+      "atom": "connector",
+      "fromPoint": [242, 184],
+      "toPoint": [378, 222],
+      "route": "curve",
+      "color": { "bind": "put_edge_color" },
+      "width": { "bind": "phase == 3 ? 2.8 : 1.9" },
+      "label": "3 · PUT 4MB",
+      "active": { "bind": "phase == 3" },
+      "flowActive": { "bind": "phase == 3" },
+      "glyph": "data",
+      "opacity": { "bind": "phase == 0 ? 0.82 : phase == 3 ? 1 : phase > 3 ? 0.68 : 0.26" }
+    },
+    {
+      "id": "e_scan",
+      "atom": "connector",
+      "from": "bucket",
+      "to": "scanner",
+      "fromSide": "right",
+      "toSide": "left",
+      "route": "straight",
+      "color": "#ff7b72",
+      "width": { "bind": "phase == 4 ? 2.4 : 1.7" },
+      "label": "4 · scan job",
+      "active": { "bind": "phase == 4" },
+      "flowActive": { "bind": "phase == 4" },
+      "glyph": "mail",
+      "opacity": { "bind": "phase == 0 ? 0.80 : phase == 4 ? 1 : phase > 4 ? 0.68 : 0.26" }
+    },
+    {
+      "id": "e_pub",
+      "atom": "connector",
+      "from": "scanner",
+      "to": "cdn",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "route": "straight",
+      "dashed": true,
+      "color": { "bind": "pub_edge_color" },
+      "width": { "bind": "phase == 5 ? 2.4 : 1.6" },
+      "label": "5 · publish",
+      "active": { "bind": "phase == 5" },
+      "flowActive": { "bind": "phase == 5 && blocked == 0" },
+      "glyph": "check",
+      "shield": {
+        "at": 0.48,
+        "label": "BLOCKED",
+        "color": "#f85149",
+        "active": { "bind": "blocked == 1" }
+      },
+      "opacity": { "bind": "phase == 0 ? 0.80 : phase == 5 ? 1 : 0.26" }
+    },
+    {
+      "id": "tr_post",
+      "atom": "traveler",
+      "along": "e_post",
+      "u": { "bind": "u_post" },
+      "visible": { "bind": "phase == 1 && u_post > 0.02 && u_post < 0.98" },
+      "payload": {
+        "id": "tr_post_pill",
+        "atom": "stack",
+        "layout": "row",
+        "w": 84,
+        "h": 22,
+        "pad": [0, 8],
+        "align": "center",
+        "justify": "center",
+        "bg": "#0f1e33",
+        "border": "#58a6ff",
+        "borderWidth": 1.3,
+        "radius": 11,
+        "children": [
+          {
+            "id": "tr_post_txt",
+            "atom": "text",
+            "format": "mono",
+            "w": 68,
+            "text": "POST slot",
+            "size": 10,
+            "weight": 700,
+            "color": "#93c5fd",
+            "align": "center"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tr_url",
+      "atom": "traveler",
+      "along": "e_url",
+      "u": { "bind": "u_url" },
+      "visible": { "bind": "phase == 2 && u_url > 0.02 && u_url < 0.98" },
+      "payload": {
+        "id": "tr_url_pill",
+        "atom": "stack",
+        "layout": "row",
+        "w": 88,
+        "h": 22,
+        "pad": [0, 8],
+        "align": "center",
+        "justify": "center",
+        "bg": "#261d0b",
+        "border": "#e3b341",
+        "borderWidth": 1.3,
+        "radius": 11,
+        "children": [
+          {
+            "id": "tr_url_txt",
+            "atom": "text",
+            "format": "mono",
+            "w": 72,
+            "text": "5m URL key",
+            "size": 10,
+            "weight": 700,
+            "color": "#f5cc6a",
+            "align": "center"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tr_put",
+      "atom": "traveler",
+      "along": "e_put",
+      "u": { "bind": "u_put" },
+      "visible": { "bind": "phase == 3 && u_put > 0.02 && u_put < 0.98" },
+      "payload": {
+        "id": "tr_put_pill",
+        "atom": "stack",
+        "layout": "row",
+        "w": 92,
+        "h": 24,
+        "pad": [0, 8],
+        "align": "center",
+        "justify": "center",
+        "bg": { "bind": "file_pill_bg" },
+        "border": "#0e1111",
+        "borderWidth": 1.5,
+        "radius": 12,
+        "children": [
+          {
+            "id": "tr_put_txt",
+            "atom": "text",
+            "format": "mono",
+            "w": 76,
+            "text": { "bind": "'● ' + file_name" },
+            "size": 10.5,
+            "weight": 700,
+            "color": { "bind": "file_pill_ink" },
+            "align": "center"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tr_scan",
+      "atom": "traveler",
+      "along": "e_scan",
+      "u": { "bind": "u_scan" },
+      "visible": { "bind": "phase == 4 && u_scan > 0.02 && u_scan < 0.98" },
+      "payload": {
+        "id": "tr_scan_pill",
+        "atom": "stack",
+        "layout": "row",
+        "w": 92,
+        "h": 24,
+        "pad": [0, 8],
+        "align": "center",
+        "justify": "center",
+        "bg": { "bind": "file_pill_bg" },
+        "border": "#0e1111",
+        "borderWidth": 1.5,
+        "radius": 12,
+        "children": [
+          {
+            "id": "tr_scan_txt",
+            "atom": "text",
+            "format": "mono",
+            "w": 76,
+            "text": { "bind": "'● ' + file_name" },
+            "size": 10.5,
+            "weight": 700,
+            "color": { "bind": "file_pill_ink" },
+            "align": "center"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tr_pub_clean",
+      "atom": "traveler",
+      "along": "e_pub",
+      "u": { "bind": "u_pub" },
+      "visible": { "bind": "infected == 0 && phase == 5 && u_pub > 0.02 && u_pub < 0.98" },
+      "payload": {
+        "id": "tr_pub_clean_pill",
+        "atom": "stack",
+        "layout": "row",
+        "w": 92,
+        "h": 24,
+        "pad": [0, 8],
+        "align": "center",
+        "justify": "center",
+        "bg": "#0ea5e9",
+        "border": "#0e1111",
+        "borderWidth": 1.5,
+        "radius": 12,
+        "children": [
+          {
+            "id": "tr_pub_clean_txt",
+            "atom": "text",
+            "format": "mono",
+            "w": 76,
+            "text": "● beach.jpg",
+            "size": 10.5,
+            "weight": 700,
+            "color": "#06131c",
+            "align": "center"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tr_pub_blocked",
+      "atom": "traveler",
+      "along": "e_pub",
+      "u": { "bind": "u_pub" },
+      "stopAt": 0.30,
+      "bounce": true,
+      "squash": true,
+      "visible": { "bind": "infected == 1 && phase == 5 && u_pub > 0.02 && u_pub < 0.96" },
+      "payload": {
+        "id": "tr_pub_blocked_pill",
+        "atom": "stack",
+        "layout": "row",
+        "w": 88,
+        "h": 24,
+        "pad": [0, 8],
+        "align": "center",
+        "justify": "center",
+        "bg": "#f85149",
+        "border": "#0e1111",
+        "borderWidth": 1.5,
+        "radius": 12,
+        "children": [
+          {
+            "id": "tr_pub_blocked_txt",
+            "atom": "text",
+            "format": "mono",
+            "w": 72,
+            "text": "● evil.jpg",
+            "size": 10.5,
+            "weight": 700,
+            "color": "#ffffff",
+            "align": "center"
+          }
+        ]
+      }
+    }
+  ]
+}
