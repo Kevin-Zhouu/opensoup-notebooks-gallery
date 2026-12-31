@@ -1,19 +1,22 @@
-# Heuristic Learning Lab: Beating a CNN with 14 Lines of Code
+# Heuristic Learning Lab: How Code Beats a CNN
 
-> *"No neural nets. No gradient descent. Just code. My bet is that the first AGI will be a neural net: and it'll write the first one that isn't."*: Jiayi Weng (`@Trinkle23897`), *Beating Neural Nets with Code* (2026)
+> *"No neural nets. No gradient descent. Just code. My bet is that the first AGI will be a neural net: and it'll write the first one that isn't."* : Jiayi Weng (`@Trinkle23897`), *Beating Neural Nets with Code* (2026)
 
-Instead of nudging **1,210 opaque floating-point weights** backward for 160 Adam epochs, **Heuristic Learning** optimizes in **discrete code space**: a programmer or coding agent inspects real failures, writes explicit geometric/spectral rules, and solves a single closed-form linear equation: **zero backpropagation, zero vanishing gradients, 100% readable logic**.
+This lab builds intuition for **Heuristic Learning** through two linked canvases:
+
+- **[Frame 1 · How It Works](frame:infer)**: See how a short, readable Python function classifies handwritten digits with zero backpropagation, switch features off, push boundary perturbations, and compare live against a trained CNN.
+- **[Frame 2 · How It Learns](frame:evolve)**: Watch an AI agent discover that exact algorithm from scratch by observing real MNIST errors, proposing hypotheses, editing code, fitting weights, evaluating mistakes, and reverting bad ideas.
 
 ---
 
-## 1. Play Live: Draw a Digit & Watch the 14-Line X-Ray
+## 1. How It Works: Draw, Trace & Break the Rules
 
-Draw on the `16×16` pad below (or on the big canvas pad to the left). Try drawing an `8` and erasing **just one pixel** from its top loop: watch the amber cavity flood-escape in real time!
+Draw directly on the `16×16` pad on the canvas (or below). Try drawing an `8` and breaking its top loop, switching `edge_angles(X)` off, or toggling **Shift +2px**, **+ Noise**, or **Thin / Gap** to probe where explicit rules hold up and where they break.
 
 ```lab
 {
   "mode": "heuristicLab",
-  "title": "Draw & Inspect 14-Line Heuristic",
+  "title": "Live 16x16 Input & Prediction",
   "sections": [
     {
       "type": "row",
@@ -70,8 +73,8 @@ Draw on the `16×16` pad below (or on the big canvas pad to the left). Try drawi
             {
               "type": "actions",
               "items": [
-                { "label": "Heal Ablated Rules", "kind": "dispatch", "target": "healRules", "tone": "accent", "when": "bridge:hasAblations" },
-                { "label": "Open Feature Playground →", "kind": "dispatch", "target": "openFrame", "payload": { "frame": "infer" } }
+                { "label": "Restore All Features", "kind": "dispatch", "target": "healRules", "tone": "accent", "when": "bridge:hasAblations" },
+                { "label": "But who discovered these rules? →", "kind": "dispatch", "target": "openFrame", "payload": { "frame": "evolve" } }
               ]
             }
           ]
@@ -107,35 +110,31 @@ Draw on the `16×16` pad below (or on the big canvas pad to the left). Try drawi
 
 ---
 
-## 2. How 14 Lines Replace a 28,872-Link CNN
+## 2. How It Learns: The Closed-Loop AI Agent Workbench
 
-Every stage of a Convolutional Neural Network exists to slowly rediscover basic math from random noise. Click any block below to focus its live visual X-ray on the canvas:
+In neural networks, learning means nudging thousands of weights down a gradient. In **Heuristic Learning**, learning happens in **code space**: an AI agent acts like a researcher running rapid experiments on real failure clusters.
 
 ```diagram
-title: 14-Line Heuristic Pipeline (Zero Backprop)
+title: Closed-Loop Algorithm Discovery
 direction: down
 pinned: false
 nodes:
-  - id: pad   | 16×16 Pixel Pad          | sub: Raw brushstrokes               | tone: muted | focus: stage:input
-  - id: topo  | L03–04: Flood-Fill Holes | sub: Replaces Conv2 loop detectors  | tone: amber | focus: stage:topology
-  - id: hog   | L05–07: 4×4 Edge Compass | sub: Replaces Conv1 (160 epochs!)   | tone: pine  | focus: stage:hog
-  - id: spec  | L08–09: 5×5 Spectral DCT | sub: Global shape waves (Cranmer)   | tone: muted | focus: stage:spectral
-  - id: norm  | L10–11: Fisher √-Norm    | sub: Replaces ReLU + BatchNorm      | tone: muted | focus: stage:code
-  - id: ridge | L12–14: 1-Shot Ridge ±1px| sub: Exact linear solve + shift vote| tone: pine  | focus: stage:output
+  - id: obs  | 1. Observe Errors      | sub: Zoom into MNIST failure clusters (e.g. 6 -> 0) | tone: muted | focus: stage:agent
+  - id: hyp  | 2. Hypothesize Rule    | sub: Propose explicit visual feature in Python       | tone: muted | focus: stage:agent
+  - id: edit | 3. Edit Code           | sub: Patch heuristic_digit.py (+diff)                | tone: pine  | focus: stage:code
+  - id: run  | 4. Fit Weights & Eval  | sub: 1-shot closed-form Ridge on 3,500 MNIST digits  | tone: pine  | focus: stage:env
+  - id: dec  | 5. Accept or Revert    | sub: Keep gains (v0 -> v5); roll back regressions    | tone: amber | focus: stage:tree
 edges:
-  - pad -> topo -> hog -> spec -> norm -> ridge
+  - obs -> hyp -> edit -> run -> dec
+  - dec -> obs
 ```
 
----
-
-## 3. Evolve the Code From Scratch (0 Backprop, 0% Forgetting)
-
-Press **`▶ Evolve Code`** (or drag the Generation Scrubber) to watch the codebase grow from **Gen 0 (2 lines · ~36%)** to **Gen 5 (14 lines · 97.5%)**: overtaking the pretrained **94.8% CNN** in just 5 discrete code patches!
+Switch to **[Frame 2 · How It Learns](frame:evolve)** and control the discovery loop directly below:
 
 ```lab
 {
   "mode": "heuristicLab",
-  "title": "Discrete Code Evolution Timeline",
+  "title": "AI Agent Discovery Loop Controls",
   "sections": [
     {
       "type": "status",
@@ -149,7 +148,7 @@ Press **`▶ Evolve Code`** (or drag the Generation Scrubber) to watch the codeb
     {
       "type": "output",
       "output": {
-        "label": "CODE GENERATION SCRUBBER (G0 → G5)",
+        "label": "CODE VERSION SCRUBBER (v0 → v5)",
         "expr": "bridge:activeGeneration",
         "kind": "timeline",
         "min": 0,
@@ -157,7 +156,7 @@ Press **`▶ Evolve Code`** (or drag the Generation Scrubber) to watch the codeb
         "step": 1,
         "subtitleExpr": "bridge:genSubtitle",
         "onChangeDispatch": "setGeneration",
-        "milestones": ["G0 · 2L (36%)", "G2 · +HOG (96%)", "G5 · 14L (97.5%)"]
+        "milestones": ["v0 · 2L (36%)", "v2 · +Edges (96%)", "v5 · 14L (97.3%)"]
       }
     },
     {
@@ -168,9 +167,11 @@ Press **`▶ Evolve Code`** (or drag the Generation Scrubber) to watch the codeb
         {
           "type": "actions",
           "items": [
-            { "label": "▶ Evolve Code", "activeLabel": "⏸ Pause", "activeExpr": "bridge:evolving", "kind": "dispatch", "target": "toggleEvolve", "tone": "accent", "solid": true },
-            { "label": "Next Gen →", "kind": "dispatch", "target": "stepGen", "payload": { "delta": 1 } },
-            { "label": "Reset G0", "kind": "dispatch", "target": "resetEvolve" }
+            { "label": "▸ Play loop", "activeLabel": "❚❚ Pause", "activeExpr": "bridge:evolving", "kind": "dispatch", "target": "toggleAgentPlay", "tone": "accent", "solid": true },
+            { "label": "← Prev", "kind": "dispatch", "target": "stepAgentPrev" },
+            { "label": "Step →", "kind": "dispatch", "target": "stepAgentNext" },
+            { "label": "↺ Rewind v0", "kind": "dispatch", "target": "rewindAgent" },
+            { "label": "Test in Frame 1 →", "kind": "dispatch", "target": "testAgentInFrame1" }
           ]
         }
       ]
@@ -179,20 +180,14 @@ Press **`▶ Evolve Code`** (or drag the Generation Scrubber) to watch the codeb
 }
 ```
 
-> [!TIP] Two Linked Frames, One Shared Live Engine
-> - **[Frame 1 · How It Learns](frame:evolve)** lets you step through code versions (`v0 → v5`), inspect real MNIST mistakes flipping from wrong to right, and **teach custom handwriting in ~4 ms** via rank-1 linear updates with **0% catastrophic forgetting**.
-> - **[Frame 2 · Feature Playground](frame:infer)** lets you draw digits, watch the step-by-step execution cascade, switch any feature off, trace `heuristic_digit(X, W)` line by line, and compare directly against the **live Trained CNN** right below the code.
-
 ---
 
-## 4. Break It & Race the Pretrained CNN
-
-Click any experiment below to test where Heuristic Learning shines: and where neural nets still fight back:
+## 3. Experiments: Failure Modes, Ablations & CNN Showdown
 
 ```lab
 {
   "mode": "heuristicLab",
-  "title": "Interactive Experiments & CNN Showdown",
+  "title": "Guided Experiments",
   "sections": [
     {
       "type": "status",
@@ -207,63 +202,55 @@ Click any experiment below to test where Heuristic Learning shines: and where ne
       "items": [
         {
           "id": "evolve-watch",
-          "title": "Watch 14 Lines Overtake a CNN (G0 → G5)",
-          "subtitle": "Start at 2-line Gen 0 (~36%) and watch each code diff cure real failure replays up to 97.5%.",
-          "badge": "▶ Evolve",
-          "activeBadge": "⏸ Pause",
+          "title": "Watch the AI Agent Discover v0 to v5",
+          "subtitle": "Open Frame 2 and auto-play all 8 rounds, including real failed experiments that get reverted.",
+          "badge": "▸ Play loop",
+          "activeBadge": "❚❚ Pause",
           "activeExpr": "bridge:scenarioActive.evolveWatch",
-          "action": { "label": "▶ Evolve", "kind": "dispatch", "target": "runScenario", "payload": { "id": "evolve-watch" } }
+          "action": { "label": "▸ Play loop", "kind": "dispatch", "target": "runScenario", "payload": { "id": "evolve-watch" } }
         },
         {
           "id": "ablate-hog",
-          "title": "Ablate the Edge Compass (Kill HOG)",
-          "subtitle": "Turn off lines 5–7 (the 3-line Conv1 replacement) and watch confidence & accuracy collapse.",
-          "badge": "▶ Ablate",
-          "activeBadge": "Restore HOG",
+          "title": "Switch Off Edge Angles",
+          "subtitle": "Turn off edge_angles(X) on Frame 1 and watch confidence and class scores shift immediately.",
+          "badge": "▸ Ablate",
+          "activeBadge": "Restore",
           "activeExpr": "bridge:scenarioActive.ablateHog",
-          "action": { "label": "▶ Ablate", "kind": "dispatch", "target": "runScenario", "payload": { "id": "ablate-hog" } }
+          "action": { "label": "▸ Ablate", "kind": "dispatch", "target": "runScenario", "payload": { "id": "ablate-hog" } }
         },
         {
           "id": "holes-break",
-          "title": "Topology-Only Mode (Loops Alone!)",
-          "subtitle": "Keep only flood-fill holes & ink mass on an 8: then erase 1 pixel of the loop wall on the pad!",
-          "badge": "▶ Try X-Ray",
+          "title": "Loops-Only X-Ray Test",
+          "subtitle": "Keep only count_loops(X) on an 8, then erase 1 pixel of the top loop wall to watch the cavity vanish.",
+          "badge": "▸ Try X-Ray",
           "activeExpr": "bridge:scenarioActive.holesBreak",
-          "action": { "label": "▶ Try X-Ray", "kind": "dispatch", "target": "runScenario", "payload": { "id": "holes-break" } }
-        },
-        {
-          "id": "teach-zero-forget",
-          "title": "Teach Custom Handwriting (4 ms · 0% Forgetting)",
-          "subtitle": "Open Teach digit on Frame 1, draw an unusual 4, and click + Patch & Refit via rank-1 Ridge.",
-          "badge": "▶ Teach",
-          "activeExpr": "bridge:scenarioActive.teachZeroForget",
-          "action": { "label": "▶ Teach", "kind": "dispatch", "target": "runScenario", "payload": { "id": "teach-zero-forget" } }
+          "action": { "label": "▸ Try X-Ray", "kind": "dispatch", "target": "runScenario", "payload": { "id": "holes-break" } }
         },
         {
           "id": "disagreement-hunt",
-          "title": "⚡ Real MNIST Disagreement Finder (HL vs. CNN)",
-          "subtitle": "Jump directly to real validation digits where the 14-line Heuristic and Trained CNN disagree!",
+          "title": "Find Where Heuristic & CNN Disagree",
+          "subtitle": "Load real held-out MNIST digits where the 14-line heuristic model and 1,210-weight CNN predict differently.",
           "badge": "⚡ Next Case",
           "activeExpr": "bridge:scenarioActive.disagreementHunt",
           "action": { "label": "⚡ Next Case", "kind": "dispatch", "target": "runScenario", "payload": { "id": "disagreement-hunt" } }
         },
         {
           "id": "shift-stress",
-          "title": "Stress Test: Shift +2px Off-Center",
-          "subtitle": "Slide a digit 2 pixels off-center and watch Shift Consensus race CNN MaxPooling live.",
-          "badge": "▶ Shift",
-          "activeBadge": "Reset Clean",
+          "title": "Boundary Test: Shift +2px Off-Center",
+          "subtitle": "Slide the digit 2 pixels off-center and watch +-1px shift consensus race CNN pooling live.",
+          "badge": "▸ Shift",
+          "activeBadge": "Clean",
           "activeExpr": "bridge:scenarioActive.shiftStress",
-          "action": { "label": "▶ Shift", "kind": "dispatch", "target": "runScenario", "payload": { "id": "shift-stress" } }
+          "action": { "label": "▸ Shift", "kind": "dispatch", "target": "runScenario", "payload": { "id": "shift-stress" } }
         },
         {
           "id": "noise-stress",
-          "title": "Stress Test: Inject Pixel Noise",
-          "subtitle": "Add pixel static to see how crisp gradient heuristics vs. smooth learned CNN kernels handle noise.",
-          "badge": "▶ Add Noise",
-          "activeBadge": "Reset Clean",
+          "title": "Boundary Test: Inject Pixel Noise",
+          "subtitle": "Add salt-and-pepper noise to compare crisp explicit edge rules against smooth learned CNN kernels.",
+          "badge": "▸ Add Noise",
+          "activeBadge": "Clean",
           "activeExpr": "bridge:scenarioActive.noiseStress",
-          "action": { "label": "▶ Add Noise", "kind": "dispatch", "target": "runScenario", "payload": { "id": "noise-stress" } }
+          "action": { "label": "▸ Add Noise", "kind": "dispatch", "target": "runScenario", "payload": { "id": "noise-stress" } }
         }
       ]
     }
@@ -273,15 +260,15 @@ Click any experiment below to test where Heuristic Learning shines: and where ne
 
 ---
 
-## 5. First Principles: Why One Equation Replaces 160 Epochs
+## 4. Scientific Honesty: Code Search vs. Linear Weight Fit
 
-Once explicit code maps an image $X \in \mathbb{R}^{16 \times 16}$ into a power-normalized geometric/spectral descriptor $\phi(X) \in \mathbb{R}^{277}$ using **Fisher signed square-root normalization**:
+Two distinct mechanisms work together in this lab:
+
+1. **Code Search (Outer Loop)**: Shown in Frame 2 as a recorded 8-round agent search trace (`R0` to `R7`), including two failed ideas (`pixel_var` and `binarize`) that hurt accuracy and are automatically reverted.
+2. **Closed-Form Weight Fit (Inner Loop)**: Executed **live in your browser** on 3,500 real MNIST training digits and scored on 400 held-out validation digits. Once explicit code maps an image $X \in \mathbb{R}^{16 \times 16}$ into a signed square-root normalized vector:
 
 $$\phi(X) = \frac{\operatorname{sign}(f(X))\sqrt{|f(X)|}}{\|\operatorname{sign}(f(X))\sqrt{|f(X)|}\|_2}$$
 
-the digit classes become almost linearly separable! So instead of rolling slowly down a 1,210-dimensional non-convex loss valley via Adam backpropagation, we solve for the **globally optimal** classifier weights $W^*$ in **one closed-form Cholesky linear solve**:
+the optimal linear weights $W^*$ are solved analytically in milliseconds with zero gradient descent:
 
 $$W^* = \left(\Phi^\top \Phi + \lambda I\right)^{-1} \Phi^\top Y$$
-
-- **Why continual patching never forgets:** Adding your custom drawn digit $(x_{\text{new}}, y^*)$ simply updates the Gram matrix $A \leftarrow A + w\,\phi\phi^\top$ and target projection $B \leftarrow B + w\,\phi y^{*\top}$ in **~4 ms** while keeping all 3,500 historical MNIST digits intact in $A$.
-- **Why this matters (Jiayi Weng's thesis):** Historically, hand-crafted heuristics hit a human engineering ceiling: writing and maintaining rules for ImageNet or robotics took years. Modern coding agents shatter that ceiling: they read failure logs, invent classical/mathematical pipelines (Fisher vectors, DCT harmonics, HOG compasses, ridge solvers, multi-shift consensus), and guard every improvement with regression suites: leaving behind tiny, fast, inspectable code that needs **no neural network at runtime**.

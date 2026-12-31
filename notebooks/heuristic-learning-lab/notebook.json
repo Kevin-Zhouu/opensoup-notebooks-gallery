@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "title": "Heuristic Learning Lab: Beating a CNN with 14 Lines of Code",
-  "subtitle": "Watch 14 readable lines of code evolve from 36% to 97.3% accuracy with zero backprop, then test each feature and compare live against a trained CNN",
-  "summary": "Step through versions v0 to v5 on Frame 1 to watch 14 readable lines of code overtake a trained CNN with zero backpropagation and 0% forgetting. Switch to Frame 2 to draw digits, switch features off, trace heuristic_digit(X, W) line by line, and compare directly against a real 1,210-weight trained CNN below the code.",
-  "topic": "Heuristic Learning vs. Convolutional Neural Networks: discrete code evolution, hand-written geometric features, direct linear weights, and live MNIST evaluation",
+  "title": "Heuristic Learning Lab: How Code Beats a CNN",
+  "subtitle": "See how a short, readable Python function classifies handwritten digits with zero backprop, then watch an AI agent discover it from scratch through mistakes, hypotheses, code edits, and rollbacks",
+  "summary": "Frame 1 (How It Works) lets you draw on a 16x16 grid, inspect every visual feature, step through heuristic_digit(X, W) line by line, switch features off, push boundary perturbations, and compare live against a trained CNN. Frame 2 (How It Learns) opens a 3-column AI Agent discovery lab where you watch an agent observe real MNIST errors, hypothesize features, edit code, fit weights, evaluate mistakes flipping red to green, revert regressions, and send any version back to Frame 1.",
+  "topic": "Heuristic Learning vs. Convolutional Neural Networks: interpretable visual rules, closed-form linear weights, and closed-loop AI agent algorithm discovery",
   "trust": "computed",
   "inspection": true,
-  "defaultFrame": "evolve",
+  "defaultFrame": "infer",
   "theme": {
     "defaultMode": "dark"
   },
@@ -19,92 +19,29 @@
     {
       "title": "Learning Beyond Gradients (Jiayi Weng / Trinkle23897, May 2026)",
       "url": "https://trinkle23897.github.io/learning-beyond-gradients/",
-      "note": "Foundational essay on Heuristic Learning: improving explicit code through mistake inspection and regression tests to avoid catastrophic forgetting."
+      "note": "Foundational essay on Heuristic Learning: improving explicit code through mistake inspection, hypothesis testing, and regression rollback."
     },
     {
       "title": "The MNIST Database of Handwritten Digits (LeCun, Cortes & Burges)",
       "url": "https://storage.googleapis.com/cvdf-datasets/mnist/",
-      "note": "3,500 real training digits + 400 held-out test digits packed in OpenSoup Data Pack v1 (OSDS), shared identically with the trained CNN."
+      "note": "3,500 real training digits + 400 held-out validation digits packed in OpenSoup Data Pack v1 (OSDS), shared identically with the trained CNN."
     }
   ],
   "frameLinks": [
     {
       "type": "drills_into",
-      "from": "evolve",
-      "to": "infer",
-      "label": "inspect features & compare vs. CNN"
+      "from": "infer",
+      "to": "evolve",
+      "label": "But who discovered these rules?"
     }
   ],
   "frames": [
     {
-      "id": "evolve",
-      "title": "1 · How It Learns",
-      "tag": "No Backprop",
-      "stages": [
-        { "id": "evolve", "title": "Improving Code Step by Step Without Backprop" }
-      ],
-      "heuristicLab": {
-        "id": "heuristic-lab-evolve",
-        "sharedId": "heuristic-mnist-v1",
-        "role": "evolve",
-        "initialSampleClass": 6,
-        "initialGeneration": 5,
-        "dataPacks": {
-          "dataset": {
-            "format": "opensoup-datapack-v1",
-            "kind": "dataset",
-            "url": "/models/mnist-16x16-q4.osds",
-            "sha256": "f81579a73fba52a864872fe76328fcdbcec0744732cbf4dce6b54b15f095acba",
-            "totalBytes": 503320
-          },
-          "cnnWeights": {
-            "format": "opensoup-datapack-v1",
-            "kind": "tensors",
-            "url": "/models/cnn-mnist-v1.osdp",
-            "sha256": "d966b57652e6c5b3b4876f1ab90db6bfda39bfd185daf5c8f360180a8a7194df",
-            "totalBytes": 5744
-          }
-        }
-      },
-      "steps": [
-        {
-          "stage": "evolve",
-          "title": "1. Start Simple (v0, 2 Lines): ~36% Accuracy",
-          "caption": "Instead of random weights, Heuristic Learning starts with 2 simple lines of code and inspects real mistakes.",
-          "do": [{ "hlFocus": "stage:code" }]
-        },
-        {
-          "stage": "evolve",
-          "title": "2. Search Over Code Versions (Not Gradient Descent)",
-          "caption": "Click any version v0 to v5 to see accepted code improvements climb accuracy while weaker ideas are discarded.",
-          "do": [{ "hlFocus": "stage:tree" }]
-        },
-        {
-          "stage": "evolve",
-          "title": "3. Watch Real Mistakes Flip From Wrong to Right",
-          "caption": "Each 2 to 3 line addition fixes a whole family of mistakes while per-digit tests confirm 0% forgetting.",
-          "do": [{ "hlFocus": "stage:replays" }]
-        },
-        {
-          "stage": "evolve",
-          "title": "4. Pass the Trained CNN in 14 Lines",
-          "caption": "Drag the Version scrubber to watch accuracy cross the 94.8% trained CNN line with zero gradient steps.",
-          "do": [{ "hlFocus": "stage:curves" }]
-        },
-        {
-          "stage": "evolve",
-          "title": "5. Teach Your Own Handwriting in 4 ms",
-          "caption": "Switch to Teach digit, draw a digit, pick its label, and refit the linear weights instantly with 0% forgetting.",
-          "do": [{ "hlFocus": "stage:input" }]
-        }
-      ]
-    },
-    {
       "id": "infer",
-      "title": "2 · Feature Playground",
-      "tag": "vs. CNN",
+      "title": "1 · How It Works",
+      "tag": "Interactive",
       "stages": [
-        { "id": "xray", "title": "14-Line Heuristic Model, Live Python Code & Trained CNN" }
+        { "id": "xray", "title": "Interpretable Visual Rules, Live Code & Trained CNN" }
       ],
       "heuristicLab": {
         "id": "heuristic-lab-infer",
@@ -132,39 +69,108 @@
       "steps": [
         {
           "stage": "xray",
-          "title": "1. Draw on the 16x16 Pad",
-          "caption": "Draw any digit (try breaking a loop on 6 or 8) and watch all four hand-written features step through your drawing in real time.",
+          "title": "1. Draw a Digit & Test Boundaries",
+          "caption": "Draw on the 16x16 grid or click Shift +2px, + Noise, or Thin / Gap to watch the model react step by step.",
           "do": [{ "hlFocus": "stage:input" }]
         },
         {
           "stage": "xray",
-          "title": "2. Step Through heuristic_digit(X, W) Line by Line",
-          "caption": "Click any code line or feature card to highlight them together, or toggle any feature switch off to test its impact.",
+          "title": "2. Trace Every Line of Python Live",
+          "caption": "Click any line in heuristic_digit(X, W) to light up its exact visual calculation above, or click a feature switch to turn it off.",
           "do": [{ "hlFocus": "stage:code" }]
         },
         {
           "stage": "xray",
-          "title": "3. Loop Detection Replaces Learned Ring Filters",
-          "caption": "Two lines count enclosed loops and vertical position, separating 0 (middle), 6 (bottom), 8 (two loops), and 9 (top).",
+          "title": "3. Count Enclosed Loops Directly",
+          "caption": "Two lines of flood-fill detect enclosed cavities and vertical position, separating 0 (middle), 6 (bottom), 8 (two loops), and 9 (top).",
           "do": [{ "hlFocus": "stage:topology" }]
         },
         {
           "stage": "xray",
-          "title": "4. Edge Angles Replace Conv1's 160 Epochs",
-          "caption": "Computing atan2(gy, gx) directly measures stroke directions on a 4x4 grid without training convolutional filters.",
+          "title": "4. Read Stroke Angles Without Conv1 Training",
+          "caption": "Explicit atan2(gy, gx) edge histograms measure stroke direction on a 4x4 grid with zero learned convolutional filters.",
           "do": [{ "hlFocus": "stage:hog" }]
         },
         {
           "stage": "xray",
-          "title": "5. One-Step Linear Weights & Score Readout",
-          "caption": "A single direct linear solve maps the normalized features straight to 0-9 class scores with zero backpropagation.",
+          "title": "5. One-Step Linear Weights Vote for 0 to 9",
+          "caption": "Positive (green) and negative (blue) weights map the normalized features directly to 0-9 class scores with zero backpropagation.",
           "do": [{ "hlFocus": "stage:evidence" }]
         },
         {
           "stage": "xray",
-          "title": "6. Compare Against the Trained CNN Directly Below",
-          "caption": "Under the code card, a real 1,210-parameter Conv1 -> Conv2 -> Dense CNN trained for 160 epochs runs on the exact same drawn pixels.",
+          "title": "6. Compare Live Against a Trained CNN",
+          "caption": "Directly below the code, a 1,210-parameter CNN trained for 160 epochs runs on the exact same 16x16 drawing.",
           "do": [{ "hlFocus": "stage:cnn" }]
+        }
+      ]
+    },
+    {
+      "id": "evolve",
+      "title": "2 · How It Learns",
+      "tag": "AI Discovery",
+      "stages": [
+        { "id": "evolve", "title": "Closed-Loop AI Agent Algorithm Discovery" }
+      ],
+      "heuristicLab": {
+        "id": "heuristic-lab-evolve",
+        "sharedId": "heuristic-mnist-v1",
+        "role": "evolve",
+        "initialSampleClass": 6,
+        "initialGeneration": 5,
+        "dataPacks": {
+          "dataset": {
+            "format": "opensoup-datapack-v1",
+            "kind": "dataset",
+            "url": "/models/mnist-16x16-q4.osds",
+            "sha256": "f81579a73fba52a864872fe76328fcdbcec0744732cbf4dce6b54b15f095acba",
+            "totalBytes": 503320
+          },
+          "cnnWeights": {
+            "format": "opensoup-datapack-v1",
+            "kind": "tensors",
+            "url": "/models/cnn-mnist-v1.osdp",
+            "sha256": "d966b57652e6c5b3b4876f1ab90db6bfda39bfd185daf5c8f360180a8a7194df",
+            "totalBytes": 5744
+          }
+        }
+      },
+      "steps": [
+        {
+          "stage": "evolve",
+          "title": "1. AI Agent Observes Mistakes & Hypothesizes",
+          "caption": "Press Play loop to watch the agent zoom into real MNIST failure clusters (such as 6 misread as 0) and propose explicit visual rules.",
+          "do": [{ "hlFocus": "stage:agent" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "2. Live Code Diff & Materializing Feature Modules",
+          "caption": "Watch heuristic_digit.py grow from 3 lines (v0) to 10 lines (v5) as each accepted edit spawns a live visual module and refits weights in milliseconds.",
+          "do": [{ "hlFocus": "stage:code" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "3. Real MNIST Evaluation & Feedback Packet",
+          "caption": "Watch real MNIST mistakes flip from red misses to green hits, check per-digit accuracy, and see the structured feedback sent back to the agent.",
+          "do": [{ "hlFocus": "stage:env" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "4. Evolution Tree With Real Failed Rollbacks",
+          "caption": "Not every idea works. Click the red pixel_var or binarize branches to inspect real regressions and automatic code reverts.",
+          "do": [{ "hlFocus": "stage:tree" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "5. Accuracy Curve & Historical Version Scrubber",
+          "caption": "Watch the heuristic accuracy curve dip on reverted experiments, recover, and pass the 94.8% trained CNN baseline with zero backprop.",
+          "do": [{ "hlFocus": "stage:curves" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "6. Experiment Log & Test Any Version in Frame 1",
+          "caption": "Click any round R0 to R7 in the log, then click Test version in Frame 1 to draw against that exact historical version yourself.",
+          "do": [{ "hlFocus": "stage:history" }]
         }
       ]
     }
