@@ -1,12 +1,15 @@
 id: heuristic-learning-lab
 status: published
-title: "Heuristic Learning Lab: Beating a CNN with 14 Lines of Code"
-tagline: No neural nets · No gradient descent · Draw digits on Frame 1 · Evolve code on Frame 2 ·
-  Race a real pretrained CNN on Frame 3
-description: Explore Jiayi Weng's Heuristic Learning paradigm directly on 3,900 real MNIST
-  handwritten digits. Draw any digit on Frame 1 to watch 14 readable lines of code X-ray loops,
-  stroke angles, and wave harmonics in 0.4ms—click any line to ablate it live. Switch to Frame 2 to
-  evolve the code from 2 lines (36%) to 14 lines (97.5%) via discrete program search and 1-shot
-  closed-form Ridge regression with 0% catastrophic forgetting. Then race your heuristic live
-  against OpenSoup's real pretrained 1,210-weight CNN on Frame 3.
-updatedAt: 2026-12-30T17:27:36.000Z
+title: Heuristic Learning Lab
+shortTitle: Heuristic Lab
+tagline: See how 14 readable lines of code beat a CNN, then watch an AI agent discover them from scratch.
+description: >-
+  Draw any digit on Frame 1 to inspect interpretable visual features, step through
+  heuristic_digit(X, W), test boundaries, and compare live against a trained CNN.
+  Open Frame 2 to watch a closed-loop AI agent observe real MNIST errors, propose
+  hypotheses, edit code, evaluate mistakes flipping red to green, and revert bad ideas.
+tags: [ai, machine-learning, interactive-lab]
+updatedAt: "2026-12-31T05:30:00.000Z"
+card:
+  image: ./card.webp
+  alt: Heuristic Learning Lab showing interpretable visual features, live Python code, trained CNN comparison, and the 3-column closed-loop AI Agent discovery workbench
