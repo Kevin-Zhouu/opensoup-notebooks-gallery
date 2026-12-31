@@ -179,10 +179,9 @@ Press **`▶ Evolve Code`** (or drag the Generation Scrubber) to watch the codeb
 }
 ```
 
-> [!TIP] Three Linked Frames, One Shared Live Engine
-> - **[Frame 1 · Live Code & X-Ray](frame:infer)** lets you draw digits, inspect holes & orientation compasses, and click any code line to ablate it.
-> - **[Frame 2 · Evolve & Train](frame:evolve)** lets you step through discrete code patches (`G0 → G5`), inspect real MNIST Failure Replays, and **teach custom drawings in ~4 ms** via rank-1 Gram-matrix Ridge updates with **0% catastrophic forgetting**.
-> - **[Frame 3 · vs. Trained CNN](frame:compare)** runs the **real pretrained `SoupConv-Live` CNN** (`/models/cnn-mnist-v1.osdp`) side-by-side on the exact same pixels!
+> [!TIP] Two Linked Frames, One Shared Live Engine
+> - **[Frame 1 · How It Learns](frame:evolve)** lets you step through code versions (`v0 → v5`), inspect real MNIST mistakes flipping from wrong to right, and **teach custom handwriting in ~4 ms** via rank-1 linear updates with **0% catastrophic forgetting**.
+> - **[Frame 2 · Feature Playground](frame:infer)** lets you draw digits, watch the step-by-step execution cascade, switch any feature off, and trace `heuristic_digit(X, W)` line by line.
 
 ---
 
@@ -235,7 +234,7 @@ Click any experiment below to test where Heuristic Learning shines: and where ne
         {
           "id": "teach-zero-forget",
           "title": "Teach Custom Handwriting (4 ms · 0% Forgetting)",
-          "subtitle": "Open Teach Drawing on Frame 2, draw an unusual 4, and click + Patch & Refit via rank-1 Ridge.",
+          "subtitle": "Open Teach digit on Frame 1, draw an unusual 4, and click + Patch & Refit via rank-1 Ridge.",
           "badge": "▶ Teach",
           "activeExpr": "bridge:scenarioActive.teachZeroForget",
           "action": { "label": "▶ Teach", "kind": "dispatch", "target": "runScenario", "payload": { "id": "teach-zero-forget" } }

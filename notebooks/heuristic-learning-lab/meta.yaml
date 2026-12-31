@@ -4,12 +4,11 @@ title: Heuristic Learning Lab
 shortTitle: Heuristic Lab
 tagline: Draw a digit and watch 14 readable lines of code beat a trained CNN without backpropagation.
 description: >-
-  Draw any handwritten digit on a live 16x16 pad and watch 14 readable lines of code
-  inspect topological loops, stroke angles, and wave harmonics in 0.4ms. Click any
-  lens or code line to ablate it live, evolve the program from 2 lines to 14 lines,
-  and race it head-to-head against a pretrained CNN.
+  Watch 14 readable lines of code evolve from 36% to 97.3% accuracy on MNIST with zero
+  backpropagation, inspect real mistakes flipping from wrong to right, teach custom
+  handwriting in 4ms with 0% forgetting, and trace heuristic_digit(X, W) line by line.
 tags: [ai, machine-learning, interactive-lab]
-updatedAt: "2026-12-31T01:34:00.000Z"
+updatedAt: "2026-12-31T02:50:00.000Z"
 card:
   image: ./card.webp
-  alt: Heuristic Learning Lab canvas showing a 16x16 digit pad with live stroke tangents, four geometric lenses with toggle switches, weighted Ridge connections, 0-9 predictions, and the native heuristic_digit(X) debugger card
+  alt: Heuristic Learning Lab Frame 1 canvas showing the 16x16 digit pad, four hand-written features, linear weights, live heuristic_digit(X, W) code debugger, code growth v0 to v5, mistake replays, and accuracy curve against a trained CNN
