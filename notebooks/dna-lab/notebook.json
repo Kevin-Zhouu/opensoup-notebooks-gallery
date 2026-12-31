@@ -6,10 +6,10 @@
   "topic": "How the machines on our DNA work, and what happens in disease when one of them fails",
   "trust": "computed",
   "theme": {
-    "defaultMode": "light",
+    "defaultMode": "dark",
     "gridStyle": "none",
     "frameBorder": "transparent",
-    "frameBg": "#f3f1eb"
+    "frameBg": "#121214"
   },
   "sources": [
     {
