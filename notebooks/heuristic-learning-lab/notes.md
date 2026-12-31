@@ -71,7 +71,7 @@ Draw on the `16×16` pad below (or on the big canvas pad to the left). Try drawi
               "type": "actions",
               "items": [
                 { "label": "Heal Ablated Rules", "kind": "dispatch", "target": "healRules", "tone": "accent", "when": "bridge:hasAblations" },
-                { "label": "Open How It Learns →", "kind": "dispatch", "target": "openFrame", "payload": { "frame": "evolve" } }
+                { "label": "Open Feature Playground →", "kind": "dispatch", "target": "openFrame", "payload": { "frame": "infer" } }
               ]
             }
           ]
@@ -180,8 +180,8 @@ Press **`▶ Evolve Code`** (or drag the Generation Scrubber) to watch the codeb
 ```
 
 > [!TIP] Two Linked Frames, One Shared Live Engine
-> - **[Frame 1 · Feature Playground](frame:infer)** lets you draw digits, watch the step-by-step execution cascade, switch any feature off, trace `heuristic_digit(X, W)` line by line, and compare directly against the **live Trained CNN** right below the code.
-> - **[Frame 2 · How It Learns](frame:evolve)** lets you step through code versions (`v0 → v5`), inspect real MNIST mistakes flipping from wrong to right, and **teach custom handwriting in ~4 ms** via rank-1 linear updates with **0% catastrophic forgetting**.
+> - **[Frame 1 · How It Learns](frame:evolve)** lets you step through code versions (`v0 → v5`), inspect real MNIST mistakes flipping from wrong to right, and **teach custom handwriting in ~4 ms** via rank-1 linear updates with **0% catastrophic forgetting**.
+> - **[Frame 2 · Feature Playground](frame:infer)** lets you draw digits, watch the step-by-step execution cascade, switch any feature off, trace `heuristic_digit(X, W)` line by line, and compare directly against the **live Trained CNN** right below the code.
 
 ---
 
@@ -234,7 +234,7 @@ Click any experiment below to test where Heuristic Learning shines: and where ne
         {
           "id": "teach-zero-forget",
           "title": "Teach Custom Handwriting (4 ms · 0% Forgetting)",
-          "subtitle": "Open Teach digit on Frame 2, draw an unusual 4, and click + Patch & Refit via rank-1 Ridge.",
+          "subtitle": "Open Teach digit on Frame 1, draw an unusual 4, and click + Patch & Refit via rank-1 Ridge.",
           "badge": "▶ Teach",
           "activeExpr": "bridge:scenarioActive.teachZeroForget",
           "action": { "label": "▶ Teach", "kind": "dispatch", "target": "runScenario", "payload": { "id": "teach-zero-forget" } }

@@ -1,0 +1,15 @@
+id: pen-spin-heuristic-lab
+status: published
+title: 3D Pen Spinning in 365 Bytes
+shortTitle: 365B Pen Spin
+tagline: Orbit a 3D Unitree Dex5-S robot hand spinning a red pen with 4 lines of Python (89.2% pass) vs. a 1 MB neural net (6.9%).
+description: >-
+  Interact with Jiayi Weng's exact 365-byte Unitree Dex5-S pen-spinning simulation in 3D:
+  drop a pen from random heights and angles, orbit the camera, nudge the spinning pen,
+  switch individual fingers off, step through the 4-line play(eye) policy, and race it
+  directly against Unitree's 1 MB neural network baseline.
+tags: [ai, robotics, interactive-lab]
+updatedAt: "2026-12-31T05:00:00.000Z"
+card:
+  image: ./card.webp
+  alt: 3D Unitree Dex5-S robotic hand spinning a vermilion-red pen on a clean white studio backdrop alongside an 8-pose gait wheel, finger toggle switches, and the 4-line play(eye) live code card

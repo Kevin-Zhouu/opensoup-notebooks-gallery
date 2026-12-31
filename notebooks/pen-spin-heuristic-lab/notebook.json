@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "title": "3D Pen Spinning in 365 Bytes: Heuristic Learning vs. Neural Net",
+  "subtitle": "Interact with Jiayi Weng’s 22-joint Unitree Dex5-S robot hand spinning a red pen with 4 lines of Python (89.2% pass rate) vs. Unitree’s 1 MB neural net (6.9%)",
+  "summary": "Drop a pen from random heights and angles onto a simulated 3D Unitree Dex5-S dexterous hand, orbit the 3D camera, flick the spinning pen, disable individual fingers, and step through the exact 4-line play(eye) controller that passes 89.2% of 1,024 drops with zero neural networks.",
+  "topic": "Heuristic Learning in Robotics: 365-byte open-loop finger gait, one-look phase locking, Unitree Dex5-S 22-DOF kinematics, and comparison against a 1 MB RL neural network",
+  "trust": "computed",
+  "inspection": true,
+  "defaultFrame": "evolve",
+  "theme": {
+    "defaultMode": "light"
+  },
+  "sources": [
+    {
+      "title": "Beating Neural Nets with Code: Catch a Pen and Spin It for a Minute (Jiayi Weng / Trinkle23897, Dec 2026)",
+      "url": "https://trinkle23897.github.io/beating-neural-nets/",
+      "note": "Exact 365-byte Python policy (unitree/365b.py) achieving 913/1,024 (89.2%) pass rate on the Unitree Dex5-S simulated hand vs. 6.9% for Unitree’s 1 MB neural network."
+    },
+    {
+      "title": "unitree/365b.py & unitree/365b-thick.py (Trinkle23897/beating-neural-nets)",
+      "url": "https://github.com/Trinkle23897/beating-neural-nets/tree/main/unitree",
+      "note": "176-character ASCII-encoded table of 8 poses x 22 radian joint targets plus a single one-look phase-lock formula."
+    },
+    {
+      "title": "Unitree Dex5-S Pen-Spinning Environment",
+      "url": "https://github.com/unitreerobotics/unitree_dex5s_pen_spin",
+      "note": "Fixed-wrist 22-DOF dexterous hand with a 230 mm x 16 mm (35 g) cylindrical pen dropped from 35 to 65 cm."
+    }
+  ],
+  "frameLinks": [
+    {
+      "type": "drills_into",
+      "from": "evolve",
+      "to": "infer",
+      "label": "test fingers & race 1 MB neural net"
+    }
+  ],
+  "frames": [
+    {
+      "id": "evolve",
+      "title": "1 · How It Learns",
+      "tag": "365 Bytes",
+      "stages": [
+        { "id": "evolve", "title": "Growing a 365-Byte Pen-Spinning Controller (v0 to v5)" }
+      ],
+      "penSpinLab": {
+        "id": "pen-spin-evolve",
+        "sharedId": "pen-spin-dex5s-v1",
+        "role": "evolve",
+        "initialGeneration": 4
+      },
+      "steps": [
+        {
+          "stage": "evolve",
+          "title": "1. Interact With the 3D Dex5-S Hand",
+          "caption": "Drag on the white studio viewport to orbit in 3D, click the red pen to nudge it, or press Drop pen for a fresh randomized release.",
+          "do": [{ "psFocus": "stage:studio" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "2. The Entire Controller Is 4 Lines (365 Bytes)",
+          "caption": "One noisy look at the falling pen sets the starting phase; 176 characters unpack into 8 poses x 22 joint angles repeated at 50 Hz.",
+          "do": [{ "psFocus": "stage:code" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "3. Watch the Code Climb From 0% to 89.2%",
+          "caption": "Click versions v0 through v5 to watch a coding agent evolve static grip -> 2-finger rock -> 8-pose gait -> 1-look phase lock.",
+          "do": [{ "psFocus": "stage:tree" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "4. Replay Real Random Drop Seeds",
+          "caption": "Click any of the 8 drop seeds (845230 to 845237) to drop that exact height and angle onto the 3D hand.",
+          "do": [{ "psFocus": "stage:replays" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "5. 365 Bytes (89.2%) vs. 1 MB Neural Net (6.9%)",
+          "caption": "Drag the version scrubber to compare against Unitree’s demo-trained 1 MB neural network line across 1,024 random drops.",
+          "do": [{ "psFocus": "stage:curves" }]
+        }
+      ]
+    },
+    {
+      "id": "infer",
+      "title": "2 · Interactive Hand Lab",
+      "tag": "vs. Neural Net",
+      "stages": [
+        { "id": "lab", "title": "Interactive 3D Dex5-S Hand, 4-Line Code & Unitree 1 MB Neural Net" }
+      ],
+      "penSpinLab": {
+        "id": "pen-spin-infer",
+        "sharedId": "pen-spin-dex5s-v1",
+        "role": "infer",
+        "initialGeneration": 4
+      },
+      "steps": [
+        {
+          "stage": "lab",
+          "title": "1. Orbit & Perturb the 3D Robot Hand",
+          "caption": "Drag anywhere on the studio to rotate around the Unitree Dex5-S hand, click Drop pen, or tap the red pen directly to test recovery.",
+          "do": [{ "psFocus": "stage:studio" }]
+        },
+        {
+          "stage": "lab",
+          "title": "2. Inspect the 8-Pose Finger Gait Wheel",
+          "caption": "Click any pose P0 to P7 on the wheel to freeze and inspect all 22 joint angles at that instant; click again to resume free spin.",
+          "do": [{ "psFocus": "stage:gait" }]
+        },
+        {
+          "stage": "lab",
+          "title": "3. Switch Off Individual Fingers",
+          "caption": "Toggle Thumb, Index, Middle, Ring, or Pinky off to see which fingers carry the cradling torque and which cause an immediate drop.",
+          "do": [{ "psFocus": "stage:fingers" }]
+        },
+        {
+          "stage": "lab",
+          "title": "4. Step Through play(eye) Line by Line",
+          "caption": "Click def play(eye) to trigger a fresh drop and watch phase lock -> ASCII table decode -> 50 Hz gait loop execute live.",
+          "do": [{ "psFocus": "stage:code" }]
+        },
+        {
+          "stage": "lab",
+          "title": "5. Compare Against Unitree’s 1 MB Neural Net Below",
+          "caption": "Directly beneath the 4-line code, Unitree’s 1 MB demo-trained neural network faces the exact same random drop seed.",
+          "do": [{ "psFocus": "stage:nn" }]
+        }
+      ]
+    }
+  ],
+  "stages": [],
+  "steps": []
+}

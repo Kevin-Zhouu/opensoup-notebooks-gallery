@@ -1,12 +1,12 @@
 {
   "version": 1,
   "title": "Heuristic Learning Lab: Beating a CNN with 14 Lines of Code",
-  "subtitle": "Draw any digit to watch 14 readable lines of code step through each feature directly above a real 1,210-weight trained CNN, then see how the code evolves with zero backprop",
-  "summary": "Draw any handwritten digit on Frame 1 to watch four hand-written features, live Python code, and a real 1,210-weight trained CNN classify the exact same pixels side by side. Switch to Frame 2 to watch the heuristic program grow from 2 lines to 14 lines with zero backpropagation and 0% forgetting.",
-  "topic": "Heuristic Learning vs. Convolutional Neural Networks: hand-written geometric features, direct linear weights, discrete code evolution, and live MNIST evaluation",
+  "subtitle": "Watch 14 readable lines of code evolve from 36% to 97.3% accuracy with zero backprop, then test each feature and compare live against a trained CNN",
+  "summary": "Step through versions v0 to v5 on Frame 1 to watch 14 readable lines of code overtake a trained CNN with zero backpropagation and 0% forgetting. Switch to Frame 2 to draw digits, switch features off, trace heuristic_digit(X, W) line by line, and compare directly against a real 1,210-weight trained CNN below the code.",
+  "topic": "Heuristic Learning vs. Convolutional Neural Networks: discrete code evolution, hand-written geometric features, direct linear weights, and live MNIST evaluation",
   "trust": "computed",
   "inspection": true,
-  "defaultFrame": "infer",
+  "defaultFrame": "evolve",
   "theme": {
     "defaultMode": "light"
   },
@@ -29,16 +29,79 @@
   ],
   "frameLinks": [
     {
-      "type": "evolves",
-      "from": "infer",
-      "to": "evolve",
-      "label": "watch the code grow (0 backprop)"
+      "type": "drills_into",
+      "from": "evolve",
+      "to": "infer",
+      "label": "inspect features & compare vs. CNN"
     }
   ],
   "frames": [
     {
+      "id": "evolve",
+      "title": "1 · How It Learns",
+      "tag": "No Backprop",
+      "stages": [
+        { "id": "evolve", "title": "Improving Code Step by Step Without Backprop" }
+      ],
+      "heuristicLab": {
+        "id": "heuristic-lab-evolve",
+        "sharedId": "heuristic-mnist-v1",
+        "role": "evolve",
+        "initialSampleClass": 6,
+        "initialGeneration": 5,
+        "dataPacks": {
+          "dataset": {
+            "format": "opensoup-datapack-v1",
+            "kind": "dataset",
+            "url": "/models/mnist-16x16-q4.osds",
+            "sha256": "f81579a73fba52a864872fe76328fcdbcec0744732cbf4dce6b54b15f095acba",
+            "totalBytes": 503320
+          },
+          "cnnWeights": {
+            "format": "opensoup-datapack-v1",
+            "kind": "tensors",
+            "url": "/models/cnn-mnist-v1.osdp",
+            "sha256": "d966b57652e6c5b3b4876f1ab90db6bfda39bfd185daf5c8f360180a8a7194df",
+            "totalBytes": 5744
+          }
+        }
+      },
+      "steps": [
+        {
+          "stage": "evolve",
+          "title": "1. Start Simple (v0, 2 Lines): ~36% Accuracy",
+          "caption": "Instead of random weights, Heuristic Learning starts with 2 simple lines of code and inspects real mistakes.",
+          "do": [{ "hlFocus": "stage:code" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "2. Search Over Code Versions (Not Gradient Descent)",
+          "caption": "Click any version v0 to v5 to see accepted code improvements climb accuracy while weaker ideas are discarded.",
+          "do": [{ "hlFocus": "stage:tree" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "3. Watch Real Mistakes Flip From Wrong to Right",
+          "caption": "Each 2 to 3 line addition fixes a whole family of mistakes while per-digit tests confirm 0% forgetting.",
+          "do": [{ "hlFocus": "stage:replays" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "4. Pass the Trained CNN in 14 Lines",
+          "caption": "Drag the Version scrubber to watch accuracy cross the 94.8% trained CNN line with zero gradient steps.",
+          "do": [{ "hlFocus": "stage:curves" }]
+        },
+        {
+          "stage": "evolve",
+          "title": "5. Teach Your Own Handwriting in 4 ms",
+          "caption": "Switch to Teach digit, draw a digit, pick its label, and refit the linear weights instantly with 0% forgetting.",
+          "do": [{ "hlFocus": "stage:input" }]
+        }
+      ]
+    },
+    {
       "id": "infer",
-      "title": "1 · Feature Playground",
+      "title": "2 · Feature Playground",
       "tag": "vs. CNN",
       "stages": [
         { "id": "xray", "title": "14-Line Heuristic Model, Live Python Code & Trained CNN" }
@@ -102,69 +165,6 @@
           "title": "6. Compare Against the Trained CNN Directly Below",
           "caption": "Under the code card, a real 1,210-parameter Conv1 -> Conv2 -> Dense CNN trained for 160 epochs runs on the exact same drawn pixels.",
           "do": [{ "hlFocus": "stage:cnn" }]
-        }
-      ]
-    },
-    {
-      "id": "evolve",
-      "title": "2 · How It Learns",
-      "tag": "No Backprop",
-      "stages": [
-        { "id": "evolve", "title": "Improving Code Step by Step Without Backprop" }
-      ],
-      "heuristicLab": {
-        "id": "heuristic-lab-evolve",
-        "sharedId": "heuristic-mnist-v1",
-        "role": "evolve",
-        "initialSampleClass": 6,
-        "initialGeneration": 5,
-        "dataPacks": {
-          "dataset": {
-            "format": "opensoup-datapack-v1",
-            "kind": "dataset",
-            "url": "/models/mnist-16x16-q4.osds",
-            "sha256": "f81579a73fba52a864872fe76328fcdbcec0744732cbf4dce6b54b15f095acba",
-            "totalBytes": 503320
-          },
-          "cnnWeights": {
-            "format": "opensoup-datapack-v1",
-            "kind": "tensors",
-            "url": "/models/cnn-mnist-v1.osdp",
-            "sha256": "d966b57652e6c5b3b4876f1ab90db6bfda39bfd185daf5c8f360180a8a7194df",
-            "totalBytes": 5744
-          }
-        }
-      },
-      "steps": [
-        {
-          "stage": "evolve",
-          "title": "1. Start Simple (v0, 2 Lines): ~36% Accuracy",
-          "caption": "Instead of random weights, Heuristic Learning starts with 2 simple lines of code and inspects real mistakes.",
-          "do": [{ "hlFocus": "stage:code" }]
-        },
-        {
-          "stage": "evolve",
-          "title": "2. Search Over Code Versions (Not Gradient Descent)",
-          "caption": "Click any version v0 to v5 to see accepted code improvements climb accuracy while weaker ideas are discarded.",
-          "do": [{ "hlFocus": "stage:tree" }]
-        },
-        {
-          "stage": "evolve",
-          "title": "3. Watch Real Mistakes Flip From Wrong to Right",
-          "caption": "Each 2 to 3 line addition fixes a whole family of mistakes while per-digit tests confirm 0% forgetting.",
-          "do": [{ "hlFocus": "stage:replays" }]
-        },
-        {
-          "stage": "evolve",
-          "title": "4. Pass the Trained CNN in 14 Lines",
-          "caption": "Drag the Version scrubber to watch accuracy cross the 94.8% trained CNN line with zero gradient steps.",
-          "do": [{ "hlFocus": "stage:curves" }]
-        },
-        {
-          "stage": "evolve",
-          "title": "5. Teach Your Own Handwriting in 4 ms",
-          "caption": "Switch to Teach digit, draw a digit, pick its label, and refit the linear weights instantly with 0% forgetting.",
-          "do": [{ "hlFocus": "stage:input" }]
         }
       ]
     }
