@@ -123,7 +123,7 @@ nodes:
   - id: hyp  | 2. Hypothesize Rule    | sub: Propose explicit visual feature in Python       | tone: muted | focus: stage:agent
   - id: edit | 3. Edit Code           | sub: Patch heuristic_digit.py (+diff)                | tone: pine  | focus: stage:code
   - id: run  | 4. Fit Weights & Eval  | sub: 1-shot closed-form Ridge on 3,500 MNIST digits  | tone: pine  | focus: stage:env
-  - id: dec  | 5. Accept or Revert    | sub: Keep gains (v0 -> v5); roll back regressions    | tone: amber | focus: stage:tree
+  - id: dec  | 5. Keep or Undo        | sub: Keep gains (v0 -> v5); roll back regressions    | tone: amber | focus: stage:curves
 edges:
   - obs -> hyp -> edit -> run -> dec
   - dec -> obs
@@ -167,10 +167,9 @@ Switch to **[Frame 2 · How It Learns](frame:evolve)** and control the discovery
         {
           "type": "actions",
           "items": [
-            { "label": "▸ Play loop", "activeLabel": "❚❚ Pause", "activeExpr": "bridge:evolving", "kind": "dispatch", "target": "toggleAgentPlay", "tone": "accent", "solid": true },
-            { "label": "← Prev", "kind": "dispatch", "target": "stepAgentPrev" },
+            { "label": "▶ Train", "activeLabel": "❚❚ Pause", "activeExpr": "bridge:evolving", "kind": "dispatch", "target": "toggleAgentPlay", "tone": "accent", "solid": true },
             { "label": "Step →", "kind": "dispatch", "target": "stepAgentNext" },
-            { "label": "↺ Rewind v0", "kind": "dispatch", "target": "rewindAgent" },
+            { "label": "↺ Reset", "kind": "dispatch", "target": "rewindAgent" },
             { "label": "Test in Frame 1 →", "kind": "dispatch", "target": "testAgentInFrame1" }
           ]
         }
