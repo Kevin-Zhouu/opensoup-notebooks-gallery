@@ -1,9 +1,0 @@
-id: creative-03-doom-raycaster
-status: published
-title: "DOOM-SOUP 3D: Playable Keyboard Raycaster & Dungeon Builder"
-tagline: WASD / Arrows First-Person Walk & Turn · Sliding Wall Collision · Live 8×8 Wall Painter ·
-  Rotary Knobs
-description: A playable first-person 3D raycaster running natively inside OpenSoup. Press WASD or
-  Arrow keys to walk, strafe, sprint, and turn with smooth sliding wall collision against the live
-  8×8 paintable DungeonWallPad.
-updatedAt: 2026-12-23T22:24:45.000Z

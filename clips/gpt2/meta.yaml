@@ -1,0 +1,20 @@
+id: gpt2
+status: published
+title: GPT-2 124M
+shortTitle: GPT-2 124M
+recordings:
+  hero:
+    label: GPT-2 124M
+    durationSec: 6
+    width: 960
+    height: 600
+    caption: Step through real 12-head causal self-attention weights and next-token logits live.
+    alt: Real-rendered OpenSoup canvas stepping through GPT-2 Small 124M 12-head causal self-attention and top-10 next-token predictions
+    light:
+      poster: ./poster-light.webp
+      mp4: r2://v1/media/gpt2-small-124m-v2/hero-light-921bde6d92e2.mp4
+      webm: r2://v1/media/gpt2-small-124m-v2/hero-light-b9dc985a583c.webm
+    dark:
+      poster: ./poster-dark.webp
+      mp4: r2://v1/media/gpt2-small-124m-v2/hero-dark-7720611ce42b.mp4
+      webm: r2://v1/media/gpt2-small-124m-v2/hero-dark-fd0db3127a31.webm

@@ -1,8 +1,0 @@
-id: draft-riemann-hypothesis-readable-v4
-status: published
-title: Riemann Hypothesis · Lean 4 Formalization Map
-tagline: 23,968 Lean 4 declarations (src/Lib + src/New) · compiles with 0 sorry · 3 standard axioms
-description: Interactive dependency map of the 300,000-line lsernau/grh-lean/grh Lean 4
-  formalization targeting Mathlib's RiemannHypothesis (23,968 declarations, compiles with 0 sorry
-  and 3 standard axioms).
-updatedAt: 2026-12-24T09:55:23.000Z

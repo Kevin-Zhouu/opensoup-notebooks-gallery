@@ -1,9 +1,0 @@
-id: creative-09-enigma-m3
-status: published
-title: "ENIGMA M3: Authentic WWII 3-Rotor Cipher Machine"
-tagline: Clickable 26-Lamp QWERTZU Board · Draggable Brass Rotor Wheels · Custom Text Input · UKW-B Wiring
-description: A historically exact Enigma M3 cipher machine built with declarative Canvas2D Atomic
-  Interactive Components (`BrassRotorThumbwheel` & `EnigmaLampKey`). Click any glowing QWERTZU bulb
-  or type custom text to watch real current trace through Rotors III→II→I→UKW-B, drag the brass
-  thumbwheels to change keys, and verify Enigma’s reciprocal self-decryption live.
-updatedAt: 2026-12-23T21:30:50.000Z

@@ -1,8 +1,0 @@
-id: creative-10-neural-playground
-status: published
-title: "NEURAL PLAYGROUND: 20×20 Decision-Boundary MLP & Live Backprop"
-tagline: 400-Cell Live Heatmap · Real 2→3→1 Backpropagation · 2D Draggable Weight & Probe Handles
-description: Watch a real 2→3→1 Multi-Layer Perceptron train via exact analytical backpropagation on
-  XOR and Concentric Circles—rendering a live 20×20 (400-cell) probability heatmap, scaling synapse
-  weights, and exposing 2D draggable Test Probe and Weight Vector handles.
-updatedAt: 2026-12-23T20:11:56.000Z

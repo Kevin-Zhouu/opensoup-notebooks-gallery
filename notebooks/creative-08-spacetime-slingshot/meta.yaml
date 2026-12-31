@@ -1,9 +1,0 @@
-id: creative-08-spacetime-slingshot
-status: published
-title: "SPACETIME SLINGSHOT: Warped Gravity Well & N-Body Physics Engine"
-tagline: Live Nonlinear Spacetime Curvature (Space.map) · 2D Draggable Aim Handle · 144-Tick Verlet
-  Integrator
-description: Drag the 2D launch vector puck across a real-time gravitationally warped spacetime grid
-  to plot a Voyager-style planetary slingshot. Powered by a 144-substep symplectic Velocity-Verlet
-  N-body integrator and live complex coordinate curvature.
-updatedAt: 2026-12-23T19:41:01.000Z

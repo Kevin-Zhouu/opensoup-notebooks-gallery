@@ -1,0 +1,20 @@
+id: cnn
+status: published
+title: Live CNN
+shortTitle: Live CNN
+recordings:
+  hero:
+    label: Live CNN
+    durationSec: 6
+    width: 960
+    height: 600
+    caption: Train a convolutional neural network with analytical autograd and inspect evolving filters.
+    alt: Real-rendered OpenSoup canvas training a live convolutional neural network on MNIST with evolving convolution filters, feature maps, and converging softmax predictions
+    light:
+      poster: ./poster-light.webp
+      mp4: r2://v1/media/live-cnn-vision-v2/hero-light-18706d49e9e6.mp4
+      webm: r2://v1/media/live-cnn-vision-v2/hero-light-6577624eec95.webm
+    dark:
+      poster: ./poster-dark.webp
+      mp4: r2://v1/media/live-cnn-vision-v2/hero-dark-971a46687096.mp4
+      webm: r2://v1/media/live-cnn-vision-v2/hero-dark-4f61292cbd0b.webm

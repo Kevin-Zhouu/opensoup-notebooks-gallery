@@ -1,9 +1,0 @@
-id: creative-06-soup-synth
-status: published
-title: "SOUP-SYNTH OP-8: Modular Synth, Atomic Piano & Harmonic EQ"
-tagline: Canvas2D ui:HarmonicBars · Pressable 13-Key Piano · ui:RotaryKnob Dials · Dual CRT Scopes
-description: A 100% Canvas2D visual modular synthesizer built from declarative Atomic Interactive
-  Components (`ui:HarmonicBars`, `ui:RotaryKnob`, `custom:PianoWhiteKey`, `custom:PianoBlackKey`).
-  Sweep the purple 8-band Harmonic EQ bars, press piano keys directly, and twist rotary knobs for FM
-  Index and XY Phase.
-updatedAt: 2026-12-23T21:30:50.000Z

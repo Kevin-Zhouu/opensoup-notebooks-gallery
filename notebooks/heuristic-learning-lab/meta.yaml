@@ -1,22 +1,15 @@
 id: heuristic-learning-lab
 status: published
-title: "Heuristic Learning Lab: Beating a CNN with 14 Lines of Code"
-shortTitle: Heuristic Learning
-tagline: Draw digits on Frame 1, evolve 14 lines of readable code with zero backprop on Frame 2, and race a real pretrained CNN on Frame 3.
+title: Heuristic Learning Lab
+shortTitle: Heuristic Lab
+tagline: Draw a digit and watch 14 readable lines of code beat a trained CNN without backpropagation.
 description: >-
-  Explore Jiayi Weng's Heuristic Learning paradigm live on 3,900 real MNIST
-  handwritten digits. Draw any digit to watch 14 readable lines of code X-ray
-  loops, stroke angles, and wave harmonics in under 0.5 ms, click any visual
-  lens or code line to trace execution live, evolve the program from 2 lines to
-  14 lines with closed-form Ridge regression and 0% catastrophic forgetting,
-  and race it head-to-head against a real pretrained 1,210-weight CNN.
-tags:
-  - ai
-  - vision
-  - algorithms
-  - interactive-lab
-minEngineVersion: "0.4.0"
-updatedAt: "2026-12-31T01:28:00.000Z"
+  Draw any handwritten digit on a live 16x16 pad and watch 14 readable lines of code
+  inspect topological loops, stroke angles, and wave harmonics in 0.4ms. Click any
+  lens or code line to ablate it live, evolve the program from 2 lines to 14 lines,
+  and race it head-to-head against a pretrained CNN.
+tags: [ai, machine-learning, interactive-lab]
+updatedAt: "2026-12-31T01:30:00.000Z"
 card:
-  image: ./card.webp
-  alt: Heuristic Learning Lab canvas showing a 16x16 digit pad, four geometric lenses, live Ridge weight wires, 0-9 predictions, and the interactive heuristic_digit(X) debugger card
+  image: ./card.jpg
+  alt: Interactive Heuristic Learning Lab showing a drawn digit 6, four geometric lenses, Ridge weight connections, and synchronized Python code

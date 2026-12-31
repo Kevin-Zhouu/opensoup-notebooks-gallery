@@ -1,9 +1,0 @@
-id: creative-01-soup8-computer
-status: published
-title: "SOUP-8: Real 8-Bit Breadboard Computer"
-tagline: Working SAP-1 CPU · 16-Byte RAM · 8-Bit Glowing Bus · ALU · 3-Digit 7-Segment LEDs
-description: A genuinely executing 8-bit breadboard computer built purely from OpenSoup core
-  primitives. Switch between 4 machine-code ROMs (Fibonacci, Multiply, Doubler, Countdown), patch
-  RAM bytes live, and watch real instructions fetch, decode, drive the 8-bit bus, and compute on a
-  true 7-segment LED display.
-updatedAt: 2026-12-23T19:41:01.000Z

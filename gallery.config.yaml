@@ -4,12 +4,11 @@ heroPrimaryId: dna-lab
 
 heroClips:
   - dna-lab
-  - gpt2-small-124m-v2
-  - live-cnn-vision-v2
+  - gpt2
+  - cnn
   - taylor
   - kubernetes
 
 featuredLabs:
   - dna-lab
-  - human-biology-lab
   - heuristic-learning-lab

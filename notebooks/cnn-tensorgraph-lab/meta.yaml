@@ -1,7 +1,0 @@
-id: cnn-tensorgraph-lab
-status: published
-title: Declarative CNN Lab (100% TensorGraph)
-description: Side-by-side 100%-declarative 2-layer MNIST CNN running on OpenSoup's domain-agnostic
-  TensorGraph, Analytical Autograd, OptimizationLoop, ObjectiveLandscapeEngine, and verified
-  OSDP/OSDS Data Packs — zero model-specific TypeScript.
-updatedAt: 2026-12-24T09:55:23.000Z
