@@ -1,12 +1,12 @@
 {
   "version": 1,
   "title": "Heuristic Learning Lab: Beating a CNN with 14 Lines of Code",
-  "subtitle": "Watch 14 readable lines of code evolve from 36% to 97.3% accuracy with zero backprop, then inspect and ablate every feature and line of Python live",
-  "summary": "Draw any digit or step through versions v0 to v5 on Frame 1 to watch 14 readable lines of code overtake a trained CNN with zero backpropagation and 0% forgetting. Switch to Frame 2 to inspect every hand-written feature, toggle features off, and trace heuristic_digit(X, W) line by line.",
-  "topic": "Heuristic Learning: hand-written geometric features, direct linear weights, discrete code evolution without backpropagation, and live MNIST evaluation",
+  "subtitle": "Draw any digit to watch 14 readable lines of code step through each feature directly above a real 1,210-weight trained CNN, then see how the code evolves with zero backprop",
+  "summary": "Draw any handwritten digit on Frame 1 to watch four hand-written features, live Python code, and a real 1,210-weight trained CNN classify the exact same pixels side by side. Switch to Frame 2 to watch the heuristic program grow from 2 lines to 14 lines with zero backpropagation and 0% forgetting.",
+  "topic": "Heuristic Learning vs. Convolutional Neural Networks: hand-written geometric features, direct linear weights, discrete code evolution, and live MNIST evaluation",
   "trust": "computed",
   "inspection": true,
-  "defaultFrame": "evolve",
+  "defaultFrame": "infer",
   "theme": {
     "defaultMode": "light"
   },
@@ -29,16 +29,85 @@
   ],
   "frameLinks": [
     {
-      "type": "drills_into",
-      "from": "evolve",
-      "to": "infer",
-      "label": "inspect every feature & code line"
+      "type": "evolves",
+      "from": "infer",
+      "to": "evolve",
+      "label": "watch the code grow (0 backprop)"
     }
   ],
   "frames": [
     {
+      "id": "infer",
+      "title": "1 · Feature Playground",
+      "tag": "vs. CNN",
+      "stages": [
+        { "id": "xray", "title": "14-Line Heuristic Model, Live Python Code & Trained CNN" }
+      ],
+      "heuristicLab": {
+        "id": "heuristic-lab-infer",
+        "sharedId": "heuristic-mnist-v1",
+        "role": "infer",
+        "initialSampleClass": 6,
+        "initialGeneration": 5,
+        "dataPacks": {
+          "dataset": {
+            "format": "opensoup-datapack-v1",
+            "kind": "dataset",
+            "url": "/models/mnist-16x16-q4.osds",
+            "sha256": "f81579a73fba52a864872fe76328fcdbcec0744732cbf4dce6b54b15f095acba",
+            "totalBytes": 503320
+          },
+          "cnnWeights": {
+            "format": "opensoup-datapack-v1",
+            "kind": "tensors",
+            "url": "/models/cnn-mnist-v1.osdp",
+            "sha256": "d966b57652e6c5b3b4876f1ab90db6bfda39bfd185daf5c8f360180a8a7194df",
+            "totalBytes": 5744
+          }
+        }
+      },
+      "steps": [
+        {
+          "stage": "xray",
+          "title": "1. Draw on the 16x16 Pad",
+          "caption": "Draw any digit (try breaking a loop on 6 or 8) and watch all four hand-written features step through your drawing in real time.",
+          "do": [{ "hlFocus": "stage:input" }]
+        },
+        {
+          "stage": "xray",
+          "title": "2. Step Through heuristic_digit(X, W) Line by Line",
+          "caption": "Click any code line or feature card to highlight them together, or toggle any feature switch off to test its impact.",
+          "do": [{ "hlFocus": "stage:code" }]
+        },
+        {
+          "stage": "xray",
+          "title": "3. Loop Detection Replaces Learned Ring Filters",
+          "caption": "Two lines count enclosed loops and vertical position, separating 0 (middle), 6 (bottom), 8 (two loops), and 9 (top).",
+          "do": [{ "hlFocus": "stage:topology" }]
+        },
+        {
+          "stage": "xray",
+          "title": "4. Edge Angles Replace Conv1's 160 Epochs",
+          "caption": "Computing atan2(gy, gx) directly measures stroke directions on a 4x4 grid without training convolutional filters.",
+          "do": [{ "hlFocus": "stage:hog" }]
+        },
+        {
+          "stage": "xray",
+          "title": "5. One-Step Linear Weights & Score Readout",
+          "caption": "A single direct linear solve maps the normalized features straight to 0-9 class scores with zero backpropagation.",
+          "do": [{ "hlFocus": "stage:evidence" }]
+        },
+        {
+          "stage": "xray",
+          "title": "6. Compare Against the Trained CNN Directly Below",
+          "caption": "Under the code card, a real 1,210-parameter Conv1 -> Conv2 -> Dense CNN trained for 160 epochs runs on the exact same drawn pixels.",
+          "do": [{ "hlFocus": "stage:cnn" }]
+        }
+      ]
+    },
+    {
       "id": "evolve",
-      "title": "1 · How It Learns",
+      "title": "2 · How It Learns",
       "tag": "No Backprop",
       "stages": [
         { "id": "evolve", "title": "Improving Code Step by Step Without Backprop" }
@@ -96,75 +165,6 @@
           "title": "5. Teach Your Own Handwriting in 4 ms",
           "caption": "Switch to Teach digit, draw a digit, pick its label, and refit the linear weights instantly with 0% forgetting.",
           "do": [{ "hlFocus": "stage:input" }]
-        }
-      ]
-    },
-    {
-      "id": "infer",
-      "title": "2 · Feature Playground",
-      "tag": "Interactive",
-      "stages": [
-        { "id": "xray", "title": "Inspect Each Hand-Written Feature & Live Code Line" }
-      ],
-      "heuristicLab": {
-        "id": "heuristic-lab-infer",
-        "sharedId": "heuristic-mnist-v1",
-        "role": "infer",
-        "initialSampleClass": 6,
-        "initialGeneration": 5,
-        "dataPacks": {
-          "dataset": {
-            "format": "opensoup-datapack-v1",
-            "kind": "dataset",
-            "url": "/models/mnist-16x16-q4.osds",
-            "sha256": "f81579a73fba52a864872fe76328fcdbcec0744732cbf4dce6b54b15f095acba",
-            "totalBytes": 503320
-          },
-          "cnnWeights": {
-            "format": "opensoup-datapack-v1",
-            "kind": "tensors",
-            "url": "/models/cnn-mnist-v1.osdp",
-            "sha256": "d966b57652e6c5b3b4876f1ab90db6bfda39bfd185daf5c8f360180a8a7194df",
-            "totalBytes": 5744
-          }
-        }
-      },
-      "steps": [
-        {
-          "stage": "xray",
-          "title": "1. Draw on the 16x16 Pad",
-          "caption": "Draw any digit (try breaking a loop on 6 or 8) and watch all four hand-written features react step by step.",
-          "do": [{ "hlFocus": "stage:input" }]
-        },
-        {
-          "stage": "xray",
-          "title": "2. Step Through heuristic_digit(X, W) Line by Line",
-          "caption": "Click any code line or feature card to highlight them together, or toggle any feature switch off to test its impact.",
-          "do": [{ "hlFocus": "stage:code" }]
-        },
-        {
-          "stage": "xray",
-          "title": "3. Loop Detection Replaces Learned Ring Filters",
-          "caption": "Two lines count enclosed loops and vertical position, separating 0 (middle), 6 (bottom), 8 (two loops), and 9 (top).",
-          "do": [{ "hlFocus": "stage:topology" }]
-        },
-        {
-          "stage": "xray",
-          "title": "4. Edge Angles Replace Conv1's 160 Epochs",
-          "caption": "Computing atan2(gy, gx) directly measures stroke directions on a 4x4 grid without training convolutional filters.",
-          "do": [{ "hlFocus": "stage:hog" }]
-        },
-        {
-          "stage": "xray",
-          "title": "5. One-Step Linear Weights & Score Readout",
-          "caption": "A single direct linear solve maps the normalized features straight to 0-9 class scores with zero backpropagation.",
-          "do": [{ "hlFocus": "stage:evidence" }]
-        },
-        {
-          "stage": "xray",
-          "title": "6. Final Prediction (0.4 ms, 0 Backprop)",
-          "caption": "Inspect the winning class score and margin, or switch back to Frame 1 to watch how the code evolves from v0 to v5.",
-          "do": [{ "hlFocus": "stage:output" }]
         }
       ]
     }
