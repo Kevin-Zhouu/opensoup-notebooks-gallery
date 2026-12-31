@@ -1,14 +1,14 @@
 # Heuristic Learning Lab: Beating a CNN with 14 Lines of Code
 
-> *"No neural nets. No gradient descent. Just code. My bet is that the first AGI will be a neural net—and it'll write the first one that isn't."* — Jiayi Weng (`@Trinkle23897`), *Beating Neural Nets with Code* (2026)
+> *"No neural nets. No gradient descent. Just code. My bet is that the first AGI will be a neural net: and it'll write the first one that isn't."*: Jiayi Weng (`@Trinkle23897`), *Beating Neural Nets with Code* (2026)
 
-Instead of nudging **1,210 opaque floating-point weights** backward for 160 Adam epochs, **Heuristic Learning** optimizes in **discrete code space**: a programmer or coding agent inspects real failures, writes explicit geometric/spectral rules, and solves a single closed-form linear equation—**zero backpropagation, zero vanishing gradients, 100% readable logic**.
+Instead of nudging **1,210 opaque floating-point weights** backward for 160 Adam epochs, **Heuristic Learning** optimizes in **discrete code space**: a programmer or coding agent inspects real failures, writes explicit geometric/spectral rules, and solves a single closed-form linear equation: **zero backpropagation, zero vanishing gradients, 100% readable logic**.
 
 ---
 
 ## 1. Play Live: Draw a Digit & Watch the 14-Line X-Ray
 
-Draw on the `16×16` pad below (or on the big canvas pad to the left). Try drawing an `8` and erasing **just one pixel** from its top loop—watch the amber cavity flood-escape in real time!
+Draw on the `16×16` pad below (or on the big canvas pad to the left). Try drawing an `8` and erasing **just one pixel** from its top loop: watch the amber cavity flood-escape in real time!
 
 ```lab
 {
@@ -130,7 +130,7 @@ edges:
 
 ## 3. Evolve the Code From Scratch (0 Backprop, 0% Forgetting)
 
-Press **`▶ Evolve Code`** (or drag the Generation Scrubber) to watch the codebase grow from **Gen 0 (2 lines · ~36%)** to **Gen 5 (14 lines · 97.5%)**—overtaking the pretrained **94.8% CNN** in just 5 discrete code patches!
+Press **`▶ Evolve Code`** (or drag the Generation Scrubber) to watch the codebase grow from **Gen 0 (2 lines · ~36%)** to **Gen 5 (14 lines · 97.5%)**: overtaking the pretrained **94.8% CNN** in just 5 discrete code patches!
 
 ```lab
 {
@@ -188,7 +188,7 @@ Press **`▶ Evolve Code`** (or drag the Generation Scrubber) to watch the codeb
 
 ## 4. Break It & Race the Pretrained CNN
 
-Click any experiment below to test where Heuristic Learning shines—and where neural nets still fight back:
+Click any experiment below to test where Heuristic Learning shines: and where neural nets still fight back:
 
 ```lab
 {
@@ -227,7 +227,7 @@ Click any experiment below to test where Heuristic Learning shines—and where n
         {
           "id": "holes-break",
           "title": "Topology-Only Mode (Loops Alone!)",
-          "subtitle": "Keep only flood-fill holes & ink mass on an 8—then erase 1 pixel of the loop wall on the pad!",
+          "subtitle": "Keep only flood-fill holes & ink mass on an 8: then erase 1 pixel of the loop wall on the pad!",
           "badge": "▶ Try X-Ray",
           "activeExpr": "bridge:scenarioActive.holesBreak",
           "action": { "label": "▶ Try X-Ray", "kind": "dispatch", "target": "runScenario", "payload": { "id": "holes-break" } }
@@ -285,4 +285,4 @@ the digit classes become almost linearly separable! So instead of rolling slowly
 $$W^* = \left(\Phi^\top \Phi + \lambda I\right)^{-1} \Phi^\top Y$$
 
 - **Why continual patching never forgets:** Adding your custom drawn digit $(x_{\text{new}}, y^*)$ simply updates the Gram matrix $A \leftarrow A + w\,\phi\phi^\top$ and target projection $B \leftarrow B + w\,\phi y^{*\top}$ in **~4 ms** while keeping all 3,500 historical MNIST digits intact in $A$.
-- **Why this matters (Jiayi Weng's thesis):** Historically, hand-crafted heuristics hit a human engineering ceiling—writing and maintaining rules for ImageNet or robotics took years. Modern coding agents shatter that ceiling: they read failure logs, invent classical/mathematical pipelines (Fisher vectors, DCT harmonics, HOG compasses, ridge solvers, multi-shift consensus), and guard every improvement with regression suites—leaving behind tiny, fast, inspectable code that needs **no neural network at runtime**.
+- **Why this matters (Jiayi Weng's thesis):** Historically, hand-crafted heuristics hit a human engineering ceiling: writing and maintaining rules for ImageNet or robotics took years. Modern coding agents shatter that ceiling: they read failure logs, invent classical/mathematical pipelines (Fisher vectors, DCT harmonics, HOG compasses, ridge solvers, multi-shift consensus), and guard every improvement with regression suites: leaving behind tiny, fast, inspectable code that needs **no neural network at runtime**.

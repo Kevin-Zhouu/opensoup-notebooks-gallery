@@ -2,7 +2,7 @@
   "version": 1,
   "title": "Heuristic Learning Lab: Beating a CNN with 14 Lines of Code",
   "subtitle": "No neural nets · No gradient descent · Draw digits on Frame 1 · Evolve code on Frame 2 · Race a real pretrained CNN on Frame 3",
-  "summary": "Explore Jiayi Weng's Heuristic Learning paradigm directly on 3,900 real MNIST handwritten digits. Draw any digit on Frame 1 to watch 14 readable lines of code X-ray loops, stroke angles, and wave harmonics in 0.4ms—click any line to ablate it live. Switch to Frame 2 to evolve the code from 2 lines (36%) to 14 lines (97.5%) via discrete program search and 1-shot closed-form Ridge regression with 0% catastrophic forgetting. Then race your heuristic live against OpenSoup's real pretrained 1,210-weight CNN on Frame 3.",
+  "summary": "Explore Jiayi Weng's Heuristic Learning paradigm directly on 3,900 real MNIST handwritten digits. Draw any digit on Frame 1 to watch 14 readable lines of code X-ray loops, stroke angles, and wave harmonics in 0.4ms: click any line to ablate it live. Switch to Frame 2 to evolve the code from 2 lines (36%) to 14 lines (97.5%) via discrete program search and 1-shot closed-form Ridge regression with 0% catastrophic forgetting. Then race your heuristic live against OpenSoup's real pretrained 1,210-weight CNN on Frame 3.",
   "topic": "Heuristic Learning vs. Convolutional Neural Networks: explicit geometric/spectral code, discrete program evolution, closed-form Ridge regression, and head-to-head MNIST evaluation",
   "trust": "computed",
   "inspection": true,
@@ -94,7 +94,7 @@
         {
           "stage": "xray",
           "title": "4. 4×4 Oriented Edge Compass Replaces Conv1's 160 Epochs",
-          "caption": "Explicit atan2(gy, gx) immediately extracts horizontal, vertical, and diagonal stroke geometry—skipping Conv1 filter birth entirely.",
+          "caption": "Explicit atan2(gy, gx) immediately extracts horizontal, vertical, and diagonal stroke geometry: skipping Conv1 filter birth entirely.",
           "do": [{ "hlFocus": "stage:hog" }]
         },
         {
@@ -157,7 +157,7 @@
         {
           "stage": "evolve",
           "title": "3. Watch Real MNIST Failure Replays Flip from Red ✗ to Green ✓",
-          "caption": "Each 2–3 line code patch cures an entire family of failures—and the 10-class regression suite proves 0% forgetting.",
+          "caption": "Each 2–3 line code patch cures an entire family of failures: and the 10-class regression suite proves 0% forgetting.",
           "do": [{ "hlFocus": "stage:replays" }]
         },
         {
@@ -207,7 +207,7 @@
       "steps": [
         {
           "stage": "arena",
-          "title": "1. One Shared Drawing Pad — Stress-Test Both Paradigms Live",
+          "title": "1. One Shared Drawing Pad: Stress-Test Both Paradigms Live",
           "caption": "Draw any digit or click Shift +2px, + Noise, Thin, or Find Disagreement to feed identical pixels into both engines.",
           "do": [{ "hlFocus": "stage:input" }]
         },
